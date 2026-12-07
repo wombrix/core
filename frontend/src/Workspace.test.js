@@ -75,3 +75,32 @@ test('reports loading and saving errors without discarding the loaded workspace'
   await flushPromises()
   expect(desktop.get('[role=alert]').text()).toContain('gespeichert')
 })
+
+test('the catalog offers all four built-in types and sends the selected stable identifier', async () => {
+  const fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 3, brix: [] }) })
+  fetch.mockImplementation(async (_, request) => {
+    const { revision, brix } = JSON.parse(request.body)
+    return { ok: true, status: 200, json: async () => ({ revision: revision + 1, brix }) }
+  })
+  const desktop = render(fetch)
+  await flushPromises()
+  const catalog = desktop.get('[aria-label="Brix-Katalog"]')
+  const buttons = catalog.findAll('button')
+  expect(buttons.map((button) => button.text())).toEqual([
+    'Link-Sammlung hinzufügen',
+    'Eingebettete Anwendung hinzufügen',
+    'API-Tabelle hinzufügen',
+    'Text und Markdown hinzufügen',
+  ])
+  for (const button of buttons) {
+    await button.trigger('click')
+    await flushPromises()
+  }
+  expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).brix.map(({ type, config }) => ({ type, config }))).toEqual([
+    { type: 'link-collection', config: { title: 'Meine Links', links: [] } },
+    { type: 'embedded-application', config: { title: 'Anwendung', url: '' } },
+    { type: 'api-table', config: { title: 'API-Tabelle', source: '' } },
+    { type: 'markdown', config: { title: 'Notizen', content: '' } },
+  ])
+  expect(desktop.findAll('h2').map((title) => title.text())).toEqual(['Meine Links', 'Anwendung', 'API-Tabelle', 'Notizen'])
+})
