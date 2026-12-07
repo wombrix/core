@@ -1,36 +1,41 @@
-<script setup>
+<script>
 import { computed, ref } from 'vue'
 
-const props = defineProps({
-  config: { type: Object, required: true },
-})
-const emit = defineEmits(['change'])
+export default {
+  props: {
+    config: { type: Object, required: true },
+  },
+  emits: ['change'],
+  setup(props, { emit }) {
+    const title = ref(props.config.title)
+    const links = ref(props.config.links.map((link) => ({ ...link })))
+    const error = ref('')
+    const visibleLinks = computed(() => props.config.links.filter((link) => isWebUrl(link.url)))
 
-const title = ref(props.config.title)
-const links = ref(props.config.links.map((link) => ({ ...link })))
-const error = ref('')
-const visibleLinks = computed(() => props.config.links.filter((link) => isWebUrl(link.url)))
+    function isWebUrl(value) {
+      try {
+        return ['http:', 'https:'].includes(new URL(value).protocol)
+      } catch {
+        return false
+      }
+    }
 
-function isWebUrl(value) {
-  try {
-    return ['http:', 'https:'].includes(new URL(value).protocol)
-  } catch {
-    return false
-  }
-}
+    function addLink() {
+      links.value.push({ title: '', url: '', icon: '' })
+    }
 
-function addLink() {
-  links.value.push({ title: '', url: '', icon: '' })
-}
+    function save() {
+      if (links.value.some((link) => !isWebUrl(link.url))) {
+        error.value = 'Gib für jeden Link eine gültige HTTP- oder HTTPS-Adresse ein.'
+        return
+      }
 
-function save() {
-  if (links.value.some((link) => !isWebUrl(link.url))) {
-    error.value = 'Gib für jeden Link eine gültige HTTP- oder HTTPS-Adresse ein.'
-    return
-  }
+      error.value = ''
+      emit('change', { title: title.value, links: links.value.map((link) => ({ ...link })) })
+    }
 
-  error.value = ''
-  emit('change', { title: title.value, links: links.value.map((link) => ({ ...link })) })
+    return { title, links, error, visibleLinks, addLink, save }
+  },
 }
 </script>
 
