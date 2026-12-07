@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\Request;
 
 final readonly class ApiTables
 {
+    private const MAX_ROWS = 100;
+    private const MAX_COLUMNS = 20;
+
     private array $sources;
 
     public function __construct(array $configured, private Closure|PinnedHttpClient $fetch = new PinnedHttpClient())
@@ -47,14 +50,19 @@ final readonly class ApiTables
         $source = $this->sources[$id];
         $body = ($this->fetch)($source['url'], $source['ip']);
         $rows = json_decode($body ?? '');
-        if (!is_array($rows)) {
+        if (!is_array($rows) || count($rows) > self::MAX_ROWS) {
             return new JsonResponse(['error' => 'invalid_source_response'], 502);
         }
+        $columns = [];
         foreach ($rows as $row) {
             if (!$row instanceof stdClass) {
                 return new JsonResponse(['error' => 'invalid_source_response'], 502);
             }
-            foreach ($row as $value) {
+            foreach ($row as $key => $value) {
+                $columns[$key] = true;
+                if (count($columns) > self::MAX_COLUMNS) {
+                    return new JsonResponse(['error' => 'invalid_source_response'], 502);
+                }
                 if (($value !== null && !is_scalar($value)) || (is_float($value) && !is_finite($value))) {
                     return new JsonResponse(['error' => 'invalid_source_response'], 502);
                 }

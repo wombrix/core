@@ -48,5 +48,13 @@ final class ApiTablesTest extends TestCase
             $response = $invalid;
             self::assertSame(502, $api->handle($request('approved'))->getStatusCode());
         }
+        $response = json_encode(array_fill(0, 100, ['one' => 1]));
+        self::assertSame(200, $api->handle($request('approved'))->getStatusCode());
+        $response = json_encode(array_fill(0, 101, ['one' => 1]));
+        self::assertSame(502, $api->handle($request('approved'))->getStatusCode());
+        $response = json_encode(array_map(static fn (int $index) => ['col'.$index => 1], range(1, 20)));
+        self::assertSame(200, $api->handle($request('approved'))->getStatusCode());
+        $response = json_encode(array_map(static fn (int $index) => ['col'.$index => 1], range(1, 21)));
+        self::assertSame(502, $api->handle($request('approved'))->getStatusCode());
     }
 }
