@@ -4,7 +4,7 @@ import App from './App.vue'
 
 test('shows the WomBrix desktop heading', () => {
   const desktop = mount(App)
-  expect(desktop.get('main h1').text()).toBe('WomBrix')
+  expect(desktop.get('main h1').text()).toBe('WomBrix deliberate CI failure')
 })
 
 test('mounts the desktop into the application root', async () => {
