@@ -11,3 +11,7 @@
 Wähle im Brix-Katalog **Link-Sammlung hinzufügen**. Unter **Links bearbeiten** kannst du den Namen der Sammlung, Linktitel, HTTP- oder HTTPS-Adressen und Symbole ändern. Speichere die Sammlung im Formular. Verschiebe oder entferne Brix über die Schaltflächen an der Sammlung. Mehrere Sammlungen behalten ihre eigenen Einstellungen und werden auf dem Server gespeichert.
 
 Wähle an einer Brix Instance die Breite und Höhe. Das Raster speichert beide Einstellungen. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge im Raster.
+
+## Text und Markdown
+
+Wähle im Brix-Katalog **Text und Markdown hinzufügen**. Unter **Text bearbeiten** kannst du Titel und Inhalt pflegen. Markdown unterstützt unter anderem Listen, Hervorhebungen und Links. Eingebettetes HTML erscheint als Text.

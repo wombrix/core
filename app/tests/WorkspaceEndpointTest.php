@@ -44,6 +44,7 @@ final class WorkspaceEndpointTest extends TestCase
                 ['revision' => 0, 'brix' => [array_replace($item, ['id' => ''])]],
                 ['revision' => 0, 'brix' => [$item, $item]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['type' => 'unknown'])]],
+                ['revision' => 0, 'brix' => [array_replace($item, ['type' => 'markdown'])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['config' => []])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['width' => 3])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['height' => '2'])]],
@@ -61,10 +62,11 @@ final class WorkspaceEndpointTest extends TestCase
             }
             $second = array_replace($item, ['id' => 'b', 'config' => ['title' => 'Privat', 'links' => []]]);
             unset($second['width'], $second['height']);
-            $request = $put(['revision' => 0, 'brix' => [$item, $second]]);
-            self::assertSame(['revision' => 1, 'brix' => [$item, $second]], json_decode($core->handle($request)->getContent(), true));
+            $notes = ['id' => 'c', 'type' => 'markdown', 'config' => ['title' => 'Notizen', 'content' => '**Text**']];
+            $request = $put(['revision' => 0, 'brix' => [$item, $second, $notes]]);
+            self::assertSame(['revision' => 1, 'brix' => [$item, $second, $notes]], json_decode($core->handle($request)->getContent(), true));
             self::assertSame(409, $core->handle($request)->getStatusCode());
-            self::assertSame(['revision' => 1, 'brix' => [$item, $second]], json_decode($core->handle($get)->getContent(), true));
+            self::assertSame(['revision' => 1, 'brix' => [$item, $second, $notes]], json_decode($core->handle($get)->getContent(), true));
             foreach (['{', 'null', '{}', '{"revision":1}', '{"revision":1,"brix":{"id":1}}'] as $invalidState) {
                 file_put_contents($path, $invalidState);
                 self::assertSame(503, $core->handle($get)->getStatusCode());

@@ -67,3 +67,5 @@ Erzeuge einen Passwort-Hash mit PHP password_hash und PASSWORD_DEFAULT. Lege aus
 Lege im gemounteten Datenverzeichnis den Unterordner workspace an und erlaube dem Apache-Benutzer des Containers, ihn exklusiv zu lesen und zu beschreiben. Der interne Endpunkt GET /api/workspace liest den persönlichen Workspace nach Anmeldung. PUT /api/workspace erwartet die geladene Revision und den CSRF-Header. Der Server prüft Instanz-IDs, Typen und Link-Konfiguration. Er ersetzt state.json unter exklusiver Schreibsperre. Eine veraltete Revision ergibt HTTP 409. Sichere den Workspace-Ordner zusammen mit dem Datenverzeichnis.
 
 Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit.
+
+Der Markdown-Typ speichert Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert ihn mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle.

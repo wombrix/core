@@ -46,15 +46,23 @@ final readonly class WorkspaceEndpoint
         $ids = [];
         foreach ($workspace['brix'] as $brix) {
             if (!is_string($brix['id'] ?? null) || $brix['id'] === '' || isset($ids[$brix['id']])
-                || ($brix['type'] ?? null) !== 'link-collection'
                 || !in_array($brix['width'] ?? 1, [1, 2], true)
                 || !in_array($brix['height'] ?? 1, [1, 2], true)) {
                 return false;
             }
             $ids[$brix['id']] = true;
             $config = $brix['config'] ?? null;
-            if (!is_string($config['title'] ?? null) || !is_array($config['links'] ?? null)
-                || !array_is_list($config['links'])) {
+            if (!is_string($config['title'] ?? null)) {
+                return false;
+            }
+            if (($brix['type'] ?? null) === 'markdown') {
+                if (!is_string($config['content'] ?? null)) {
+                    return false;
+                }
+                continue;
+            }
+            if (($brix['type'] ?? null) !== 'link-collection'
+                || !is_array($config['links'] ?? null) || !array_is_list($config['links'])) {
                 return false;
             }
             foreach ($config['links'] as $link) {
