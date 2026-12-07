@@ -18,7 +18,7 @@ COPY --from=dependencies /opt/wombrix/vendor vendor
 COPY app/src app/src
 COPY app/public app/public
 COPY --from=frontend /src/dist/assets app/public/assets
-COPY --from=frontend /src/dist/index.html app/public/desktop.html
+COPY --from=frontend /src/dist/index.html app/desktop.html
 COPY deploy/apache.conf /etc/apache2/sites-available/000-default.conf
 ARG WOMBRIX_VERSION=dev
 ENV WOMBRIX_VERSION=${WOMBRIX_VERSION}
