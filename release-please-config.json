@@ -1,0 +1,11 @@
+{
+  "packages": {
+    ".": {
+      "release-type": "simple"
+    }
+  },
+  "bootstrap-sha": "4e0f5e3931ea0ad579fda7e0adc3620f1de8a4f8",
+  "include-component-in-tag": false,
+  "include-v-in-tag": true,
+  "skip-github-release": true
+}
