@@ -17,7 +17,7 @@ Schütze `main` unter **Settings → Rules → Rulesets** mit verpflichtendem PR
 
 Eine auf `wombrix/core` installierte GitHub App erhält **Contents: Read and write** und **Pull requests: Read and write**. Hinterlege ihre App-ID als Repository-Variable `RELEASE_APP_ID` und den privaten Schlüssel als Actions-Secret `RELEASE_APP_PRIVATE_KEY`. Release Please benötigt einen App-Token, damit der automatisch erzeugte Release-PR reguläre PR-Checks auslöst und den vorgesehenen Auto-Merge aktiviert.
 
-Der Release-PR pflegt SemVer-Version und Changelog. Der Release-Workflow baut aus dem Merge-Commit ein ARM64-Image, prüft es mit Compose und veröffentlicht das Image in GHCR. Erst nach Digest-Smoke-Test und Upload von `compose.yaml` und `deployment.json` veröffentlicht der Workflow das GitHub Release. Das Manifest enthält Version, Commit, Image-Referenz und Compose-Prüfsumme. Der Tag `v<SemVer>` verweist auf den getesteten Commit.
+Der Release-PR pflegt SemVer-Version und Changelog. Der Release-Workflow baut aus dem Merge-Commit ein ARM64-Image, prüft es mit Compose und veröffentlicht das Image in GHCR. Erst nach Digest-Smoke-Test und Upload von `compose.yaml` und `deployment.json` veröffentlicht der Workflow das GitHub Release. Nach der Veröffentlichung entfernt der Workflow das Label `autorelease: pending` vom zugehörigen Release-PR, damit Release Please den nächsten Release-PR anlegen kann. Das Manifest enthält Version, Commit, Image-Referenz und Compose-Prüfsumme. Der Tag `v<SemVer>` verweist auf den getesteten Commit.
 
 ## Raspberry Pi 5 einrichten
 
