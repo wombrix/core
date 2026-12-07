@@ -17,16 +17,23 @@ final class DesktopAccessTest extends TestCase
         $access = new DesktopAccess($session, password_hash('correct', PASSWORD_DEFAULT));
         $core = new Core('1.2.3', '<body><main>Desktop</main></body>', $access);
 
-        self::assertSame('/login', $core->handle(Request::create('https://localhost/'))->headers->get('Location'));
+        $anonymous = $core->handle(Request::create('https://localhost/'));
+        self::assertSame(303, $anonymous->getStatusCode());
+        self::assertSame('/login', $anonymous->headers->get('Location'));
+        self::assertSame(403, $core->handle(Request::create('https://localhost/login', 'POST', ['csrf' => '', 'password' => 'correct']))->getStatusCode());
         self::assertSame(403, $core->handle(Request::create('http://localhost/login'))->getStatusCode());
 
         $form = $core->handle(Request::create('https://localhost/login'));
         self::assertSame(200, $form->getStatusCode());
-        self::assertStringContainsString('type="password"', $form->getContent());
+        self::assertStringContainsString('<main><h1>WomBrix</h1><form method="post" action="/login">', $form->getContent());
+        self::assertStringContainsString('<label>Passwort <input type="password" name="password" required autocomplete="current-password"></label><button>Anmelden</button></form></main></html>', $form->getContent());
         $token = $session->get('csrf');
         self::assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $token);
+        self::assertStringContainsString('<input type="hidden" name="csrf" value="'.$token.'">', $form->getContent());
         self::assertSame(403, $core->handle(Request::create('https://localhost/login', 'POST'))->getStatusCode());
-        self::assertSame(401, $core->handle(Request::create('https://localhost/login', 'POST', ['csrf' => $token, 'password' => 'wrong']))->getStatusCode());
+        $invalid = $core->handle(Request::create('https://localhost/login', 'POST', ['csrf' => $token, 'password' => 'wrong']));
+        self::assertSame(401, $invalid->getStatusCode());
+        self::assertStringContainsString('<p>Anmeldung fehlgeschlagen.</p>', $invalid->getContent());
 
         self::assertSame(403, $core->handle(Request::create('https://localhost/login', 'POST', ['csrf' => ['invalid']]))->getStatusCode());
         self::assertSame(401, $core->handle(Request::create('https://localhost/login', 'POST', ['csrf' => $token]))->getStatusCode());
@@ -35,6 +42,7 @@ final class DesktopAccessTest extends TestCase
 
         $before = $session->getId();
         $response = $core->handle(Request::create('https://localhost/login', 'POST', ['csrf' => $token, 'password' => 'correct']));
+        self::assertSame(303, $response->getStatusCode());
         self::assertSame('/', $response->headers->get('Location'));
         self::assertNotSame($before, $session->getId());
         self::assertNotSame($token, $session->get('csrf'));
@@ -42,9 +50,11 @@ final class DesktopAccessTest extends TestCase
         $desktop = $core->handle(Request::create('https://localhost/'));
         self::assertStringContainsString('<main>Desktop</main>', $desktop->getContent());
         self::assertStringContainsString('no-store', $desktop->headers->get('Cache-Control'));
-        self::assertStringContainsString((string) $session->get('csrf'), $desktop->getContent());
+        self::assertStringContainsString('<form method="post" action="/logout"><input type="hidden" name="csrf" value="'.$session->get('csrf').'"><button>Abmelden</button></form></body>', $desktop->getContent());
         self::assertSame(403, $core->handle(Request::create('https://localhost/logout', 'POST', ['csrf' => $token]))->getStatusCode());
-        self::assertSame('/login', $core->handle(Request::create('https://localhost/logout', 'POST', ['csrf' => $session->get('csrf')]))->headers->get('Location'));
+        $logout = $core->handle(Request::create('https://localhost/logout', 'POST', ['csrf' => $session->get('csrf')]));
+        self::assertSame(303, $logout->getStatusCode());
+        self::assertSame('/login', $logout->headers->get('Location'));
         self::assertSame('/login', $core->handle(Request::create('https://localhost/'))->headers->get('Location'));
     }
 

@@ -53,7 +53,7 @@ final readonly class DesktopAccess
 
     private function submit(Request $request, string $route): Response
     {
-        $token = (string) $this->session->get('csrf', '');
+        $token = $this->session->get('csrf', '');
         $data = $request->request->all();
         $submitted = $data['csrf'] ?? null;
         if ($token === '' || !is_string($submitted) || !hash_equals($token, $submitted)) {
