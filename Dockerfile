@@ -5,12 +5,15 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM php:8.2-apache
-COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+FROM composer:2 AS dependencies
 WORKDIR /opt/wombrix
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --optimize-autoloader --no-progress \
-    && a2enmod rewrite
+COPY app/src app/src
+RUN composer install --no-dev --no-interaction --optimize-autoloader --no-progress
+
+FROM php:8.2-apache
+WORKDIR /opt/wombrix
+COPY --from=dependencies /opt/wombrix/vendor vendor
 COPY app/src app/src
 COPY app/public app/public
 COPY --from=frontend /src/dist/assets app/public/assets

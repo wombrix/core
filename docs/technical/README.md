@@ -13,7 +13,7 @@ Die Lockfiles legen die PHP- und JavaScript-Abhängigkeiten fest. Der Workflow *
 
 ## GitHub und Releases
 
-Die Namen der verfügbaren Pflichtchecks erscheinen nach dem ersten Quality-Lauf im PR. Schütze `main` unter **Settings → Branches** mit verpflichtendem PR, den drei Quality-Checks und Anwendung der Regeln auf Administratoren. Aktiviere **Allow auto-merge** unter **Settings → General → Pull Requests**. Verwende Squash-Merges mit konventionellen Titeln, etwa `fix:` oder `feat:`. Inkompatible Änderungen tragen `!` im Titel oder `BREAKING CHANGE:` im Commit-Text.
+Schütze `main` unter **Settings → Rules → Rulesets** mit verpflichtendem PR und den GitHub-Actions-Pflichtchecks `Backend C1`, `Frontend C1` und `ARM64 Compose smoke`. Verwende für den regulären Ablauf ein aktives Ruleset ohne Bypass. Aktiviere **Allow auto-merge** unter **Settings → General → Pull Requests**. Verwende Squash-Merges mit konventionellen Titeln, etwa `fix:` oder `feat:`. Inkompatible Änderungen tragen `!` im Titel oder `BREAKING CHANGE:` im Commit-Text.
 
 Eine auf `wombrix/core` installierte GitHub App erhält **Contents: Read and write** und **Pull requests: Read and write**. Hinterlege ihre App-ID als Repository-Variable `RELEASE_APP_ID` und den privaten Schlüssel als Actions-Secret `RELEASE_APP_PRIVATE_KEY`. Release Please benötigt einen App-Token, damit der automatisch erzeugte Release-PR reguläre PR-Checks auslöst und den vorgesehenen Auto-Merge aktiviert.
 
