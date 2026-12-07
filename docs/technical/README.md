@@ -1,0 +1,57 @@
+# WomBrix betreiben
+
+Symfony verarbeitet `GET /` und `GET /health`. Vite baut die Vue-Startseite und ihre statischen Assets für das Container-Image. Der Healthcheck antwortet mit HTTP 200 und `{"status":"ok","version":"<SemVer>"}`. Das Image erhält die Version beim Build.
+
+## Qualitätsprüfungen
+
+Die Lockfiles legen die PHP- und JavaScript-Abhängigkeiten fest. Der Workflow **Quality** prüft PHP 8.2, Node.js 22 und das Image auf einem GitHub-gehosteten ARM64-Runner. Dieselben Kommandos stehen in [quality.yml](../../.github/workflows/quality.yml).
+
+- PHPUnit und Xdebug erfassen die C1-Zweigabdeckung in `app/src/`. Der HTTP-Smoke-Test führt den Frontcontroller in `app/public/index.php` mit dem gebauten Frontend im Image aus.
+- Vitest und V8 messen C1 in `frontend/src/`, einschließlich der Vue-Quelldateien und des Browser-Einstiegspunkts. Testdateien sind ausgeschlossen. Beide C1-Prüfungen vergleichen absolute Zweigzahlen.
+- Infection mutiert `app/src/`. Stryker untersucht die JavaScript- und Vue-Quellen unter `frontend/src/`. Die Berichte zeigen auch überlebende oder ungetestete Mutanten. Enthält eine Quelle keine mutierbaren Anweisungen, gibt es dafür keinen MSI.
+- Die ARM64-Prüfung validiert `deploy/compose.yaml`, startet das Image damit und ruft Healthcheck, Startseite und Browser-Asset ab. Dieselbe Datei wird beim Release veröffentlicht.
+
+## GitHub und Releases
+
+Schütze `main` unter **Settings → Rules → Rulesets** mit verpflichtendem PR und den GitHub-Actions-Pflichtchecks `Backend C1`, `Frontend C1` und `ARM64 Compose smoke`. Verwende für den regulären Ablauf ein aktives Ruleset ohne Bypass. Aktiviere **Allow auto-merge** unter **Settings → General → Pull Requests**. Verwende Squash-Merges mit konventionellen Titeln, etwa `fix:` oder `feat:`. Inkompatible Änderungen tragen `!` im Titel oder `BREAKING CHANGE:` im Commit-Text.
+
+Eine auf `wombrix/core` installierte GitHub App erhält **Contents: Read and write** und **Pull requests: Read and write**. Hinterlege ihre App-ID als Repository-Variable `RELEASE_APP_ID` und den privaten Schlüssel als Actions-Secret `RELEASE_APP_PRIVATE_KEY`. Release Please benötigt einen App-Token, damit der automatisch erzeugte Release-PR reguläre PR-Checks auslöst und den vorgesehenen Auto-Merge aktiviert.
+
+Der Release-PR pflegt SemVer-Version und Changelog. Der Release-Workflow baut aus dem Merge-Commit ein ARM64-Image, prüft es mit Compose und veröffentlicht das Image in GHCR. Erst nach Digest-Smoke-Test und Upload von `compose.yaml` und `deployment.json` veröffentlicht der Workflow das GitHub Release. Das Manifest enthält Version, Commit, Image-Referenz und Compose-Prüfsumme. Der Tag `v<SemVer>` verweist auf den getesteten Commit.
+
+## Raspberry Pi 5 einrichten
+
+Der Pi benötigt Docker Engine mit Compose v2, Python 3 und systemd. Der Pi-Admin führt die Einrichtung aus einer geprüften Fassung dieses Repositories aus. `wombrix-dev` bleibt ein normaler Benutzer. Prüfe vor dem Anlegen, ob Projektname, Zielverzeichnis und Port frei sind.
+
+```bash
+sudo docker ps -a --filter label=com.docker.compose.project=wombrix
+sudo ls -ld /usr/docker/images/wombrix
+sudo ss -ltn 'sport = :8082'
+```
+
+Der Updater liest öffentliche Release-Assets. Stelle das GHCR-Paket nach dem ersten Push unter **Package settings → Change visibility** öffentlich, oder hinterlege beim Pi-Admin mit `docker login ghcr.io` Zugangsdaten mit `read:packages`. Repository- oder Paket-Token gehören in die Zugangsdatenverwaltung des Betreibers.
+
+```bash
+sudo install -d -o root -g root -m 0755 /usr/docker/images/wombrix
+sudo install -d -o root -g root -m 0755 /usr/docker/images/wombrix/data /usr/local/lib/wombrix
+sudo sh -c 'umask 077; set -C; printf "%s\n" "WOMBRIX_PORT=8082" "WOMBRIX_DATA_DIR=./data" > /usr/docker/images/wombrix/.env'
+sudo install -o root -g root -m 0755 deploy/update.py /usr/local/lib/wombrix/update.py
+sudo install -o root -g root -m 0644 deploy/wombrix-update.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now wombrix-update.timer
+```
+
+`WOMBRIX_PORT` ist der HTTP-Port auf dem Pi und hat den Standardwert `8082`. `WOMBRIX_DATA_DIR` bestimmt den Bind-Mount für dauerhafte Daten. Der Standard `./data` bezieht sich auf `/usr/docker/images/wombrix/`. Die Erstinstallation legt `.env` nur an, wenn sie fehlt. Der Updater erhält diese Datei und den Datenpfad bei weiteren Releases. Passe vorhandene Werte mit `sudoedit /usr/docker/images/wombrix/.env` an.
+
+## Status und Wiederherstellung
+
+```bash
+systemctl list-timers wombrix-update.timer
+sudo journalctl -u wombrix-update.service --no-pager -n 50
+curl -fsS http://127.0.0.1:8082/health
+sudo cat /usr/docker/images/wombrix/.deployment/installed.json
+```
+
+Der Timer läuft alle fünf Minuten. Der Dienst validiert und lädt jedes neue Release vor dem Wechsel. Die Compose-Aufrufe setzen Projektname und Projektverzeichnis ausdrücklich. Nach dem Wechsel prüft der Dienst Healthcheck und Digest und schreibt dann den bestätigten Stand in `.deployment/installed.json`. Scheitert ein Update, verwendet der Dienst die hinterlegte Compose-Datei mit dem vorherigen Digest, prüft die wiederhergestellte Version und meldet das gescheiterte Update im Journal. Beim nächsten Lauf wird auch ein unterbrochener Wechsel behandelt.
+
+Bei wiederholtem Fehler kannst du den Timer mit `sudo systemctl stop wombrix-update.timer` anhalten, die Meldungen und die lokale Konfiguration prüfen und mit `sudo systemctl start wombrix-update.service` erneut prüfen. Aktiviere danach den Timer wieder mit `sudo systemctl start wombrix-update.timer`. Sichere das Datenverzeichnis und die lokale Konfiguration vor Änderungen durch den Betreiber.

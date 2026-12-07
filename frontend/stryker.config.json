@@ -1,0 +1,6 @@
+{
+  "testRunner": "vitest",
+  "mutate": ["src/**/*.js", "src/**/*.vue", "!src/**/*.test.js"],
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text", "progress", "json"]
+}

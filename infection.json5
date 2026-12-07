@@ -1,0 +1,4 @@
+{
+  "source": {"directories": ["app/src"]},
+  "logs": {"text": "build/infection.log", "summary": "build/infection-summary.log"}
+}

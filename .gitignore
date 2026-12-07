@@ -50,3 +50,10 @@
 
 # Embedded web-server pid file
 /.web-server-pid
+
+/frontend/node_modules/
+/frontend/dist/
+/frontend/coverage/
+/frontend/reports/
+/frontend/.stryker-tmp/
+__pycache__/

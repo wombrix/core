@@ -1,0 +1,11 @@
+name: wombrix
+services:
+  core:
+    image: ${WOMBRIX_IMAGE:?Set WOMBRIX_IMAGE to the release image digest}
+    ports:
+      - "${WOMBRIX_PORT:-8082}:80"
+    volumes:
+      - type: bind
+        source: ${WOMBRIX_DATA_DIR:-./data}
+        target: /var/lib/wombrix
+    restart: unless-stopped
