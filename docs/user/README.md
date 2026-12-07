@@ -15,3 +15,7 @@ Wähle an einer Brix Instance die Breite und Höhe. Das Raster speichert beide E
 ## Text und Markdown
 
 Wähle im Brix-Katalog **Text und Markdown hinzufügen**. Unter **Text bearbeiten** kannst du Titel und Inhalt pflegen. Markdown unterstützt unter anderem Listen, Hervorhebungen und Links. Eingebettetes HTML erscheint als Text.
+
+## Freigegebene Anwendung einbetten
+
+Wähle **Eingebettete Anwendung hinzufügen** und speichere Titel und die vom Betreiber freigegebene HTTPS-Adresse. Manche Anwendungen verweigern die Einbettung oder benötigen Browserfunktionen, die im eingebetteten Fenster gesperrt sind. Wähle dann **Anwendung direkt öffnen**.

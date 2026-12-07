@@ -69,3 +69,5 @@ Lege im gemounteten Datenverzeichnis den Unterordner workspace an und erlaube de
 Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit.
 
 Der Markdown-Typ speichert Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert ihn mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle.
+
+Setze WOMBRIX_EMBEDDED_URLS in der lokalen .env-Datei für Compose auf die durch Kommas getrennten, exakt freigegebenen HTTPS-URLs. Anwendungen müssen die Einbettung durch den WomBrix-Ursprung selbst zulassen. Der Desktop begrenzt Frame-Ursprünge über CSP und verwendet eine Sandbox ohne gegenseitigen Zugriff auf den Browser-Ursprung.

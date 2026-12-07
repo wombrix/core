@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use WomBrix\Core;
 use WomBrix\DesktopAccess;
+use WomBrix\EmbeddedTargets;
 use WomBrix\WorkspaceEndpoint;
 use WomBrix\WorkspaceStore;
 
@@ -18,12 +19,14 @@ final class WorkspaceEndpointTest extends TestCase
         $path = tempnam(sys_get_temp_dir(), 'wombrix-');
         unlink($path);
         $session = new Session(new MockArraySessionStorage());
-        $core = new Core('1', '', new DesktopAccess($session, 'configured', new WorkspaceEndpoint(new WorkspaceStore($path))));
+        $targets = new EmbeddedTargets(['https://files.example:8443/app', 'https://other.example/', 'https://name:secret@files.example/', 'https://name@files.example/', 'http://example.org/', 'bad']);
+        $core = new Core('1', '', new DesktopAccess($session, 'configured', new WorkspaceEndpoint(new WorkspaceStore($path), $targets)));
         $get = Request::create('https://localhost/api/workspace');
         self::assertSame(401, $core->handle($get)->getStatusCode());
 
         $session->set('authenticated', true);
         $session->set('csrf', 'token');
+        self::assertSame("frame-ancestors 'none'; frame-src https://files.example:8443 https://other.example", $core->handle(Request::create('https://localhost/'))->headers->get('Content-Security-Policy'));
         self::assertSame(['revision' => 0, 'brix' => []], json_decode($core->handle($get)->getContent(), true));
         $item = ['id' => 'a', 'type' => 'link-collection', 'width' => 2, 'height' => 2, 'config' => [
             'title' => 'Arbeit',
@@ -63,10 +66,18 @@ final class WorkspaceEndpointTest extends TestCase
             $second = array_replace($item, ['id' => 'b', 'config' => ['title' => 'Privat', 'links' => []]]);
             unset($second['width'], $second['height']);
             $notes = ['id' => 'c', 'type' => 'markdown', 'config' => ['title' => 'Notizen', 'content' => '**Text**']];
-            $request = $put(['revision' => 0, 'brix' => [$item, $second, $notes]]);
-            self::assertSame(['revision' => 1, 'brix' => [$item, $second, $notes]], json_decode($core->handle($request)->getContent(), true));
+            $frame = ['id' => 'frame', 'type' => 'embedded-application', 'config' => ['title' => 'Dateien', 'url' => 'https://files.example:8443/app']];
+            $emptyFrame = ['id' => 'new', 'type' => 'embedded-application', 'config' => ['title' => 'Neue Anwendung', 'url' => '']];
+            foreach ([null, 'https://files.example:8443/not-approved'] as $url) {
+                $invalidFrame = $frame;
+                $invalidFrame['config']['url'] = $url;
+                self::assertSame(422, $core->handle($put(['revision' => 0, 'brix' => [$invalidFrame]]))->getStatusCode());
+            }
+            $brix = [$item, $second, $notes, $frame, $emptyFrame];
+            $request = $put(['revision' => 0, 'brix' => $brix]);
+            self::assertSame(['revision' => 1, 'brix' => $brix], json_decode($core->handle($request)->getContent(), true));
             self::assertSame(409, $core->handle($request)->getStatusCode());
-            self::assertSame(['revision' => 1, 'brix' => [$item, $second, $notes]], json_decode($core->handle($get)->getContent(), true));
+            self::assertSame(['revision' => 1, 'brix' => $brix], json_decode($core->handle($get)->getContent(), true));
             foreach (['{', 'null', '{}', '{"revision":1}', '{"revision":1,"brix":{"id":1}}'] as $invalidState) {
                 file_put_contents($path, $invalidState);
                 self::assertSame(503, $core->handle($get)->getStatusCode());
