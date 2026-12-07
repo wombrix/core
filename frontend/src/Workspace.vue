@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import ApiTable from './ApiTable.vue'
 import EmbeddedApplication from './EmbeddedApplication.vue'
 import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
@@ -10,6 +11,7 @@ const error = ref('')
 const definitions = {
   'link-collection': { title: 'Link-Sammlung', component: LinkCollection, initial: { title: 'Meine Links', links: [] } },
   'embedded-application': { title: 'Eingebettete Anwendung', component: EmbeddedApplication, initial: { title: 'Anwendung', url: '' } },
+  'api-table': { title: 'API-Tabelle', component: ApiTable, initial: { title: 'API-Tabelle', source: '' } },
   markdown: { title: 'Text und Markdown', component: MarkdownBrix, initial: { title: 'Notizen', content: '' } },
 }
 

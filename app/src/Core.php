@@ -28,6 +28,7 @@ final readonly class Core
         $routes->add('login', new Route('/login', methods: ['GET', 'POST']));
         $routes->add('logout', new Route('/logout', methods: ['POST']));
         $routes->add('workspace', new Route('/api/workspace', methods: ['GET', 'PUT']));
+        $routes->add('table', new Route('/api/table', methods: ['GET']));
         $matcher = new UrlMatcher($routes, (new RequestContext())->fromRequest($request));
 
         try {
