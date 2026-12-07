@@ -26,6 +26,7 @@ export default {
       <iframe :src="config.url" :title="config.title" sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer"></iframe>
       <p><a :href="config.url" target="_blank" rel="noopener noreferrer">Anwendung direkt öffnen</a></p>
     </template>
+    <p v-if="config.revoked" role="status">Die bisherige Adresse ist nicht mehr freigegeben.</p>
     <details>
       <summary>Einbettung bearbeiten</summary>
       <form @submit.prevent="save">

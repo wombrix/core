@@ -16,6 +16,7 @@ test('offers a direct link and constrains embedded application capabilities', as
 })
 
 test('starts with an unconfigured frame', () => {
-  const brix = mount(EmbeddedApplication, { props: { config: { title: 'App', url: '' } } })
+  const brix = mount(EmbeddedApplication, { props: { config: { title: 'App', url: '', revoked: true } } })
   expect(brix.find('iframe').exists()).toBe(false)
+  expect(brix.get('[role=status]').text()).toContain('nicht mehr freigegeben')
 })
