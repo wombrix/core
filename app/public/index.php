@@ -7,6 +7,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 use WomBrix\Core;
 use WomBrix\DesktopAccess;
+use WomBrix\WorkspaceEndpoint;
+use WomBrix\WorkspaceStore;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
@@ -25,6 +27,6 @@ $hash = is_readable($hashFile) ? trim((string) file_get_contents($hashFile)) : '
 $core = new Core(
     (string) getenv('WOMBRIX_VERSION'),
     file_get_contents(dirname(__DIR__).'/desktop.html'),
-    new DesktopAccess($session, $hash),
+    new DesktopAccess($session, $hash, new WorkspaceEndpoint(new WorkspaceStore('/var/lib/wombrix/workspace/state.json'))),
 );
 $core->handle($request)->prepare($request)->send();

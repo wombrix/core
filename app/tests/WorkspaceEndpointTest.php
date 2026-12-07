@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use WomBrix\Core;
+use WomBrix\DesktopAccess;
+use WomBrix\WorkspaceEndpoint;
+use WomBrix\WorkspaceStore;
+
+final class WorkspaceEndpointTest extends TestCase
+{
+    public function testOnlyAuthenticatedCsrfProtectedChangesPersist(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'wombrix-');
+        unlink($path);
+        $session = new Session(new MockArraySessionStorage());
+        $core = new Core('1', '', new DesktopAccess($session, 'configured', new WorkspaceEndpoint(new WorkspaceStore($path))));
+        $get = Request::create('https://localhost/api/workspace');
+        self::assertSame(401, $core->handle($get)->getStatusCode());
+
+        $session->set('authenticated', true);
+        $session->set('csrf', 'token');
+        self::assertSame(['revision' => 0, 'brix' => []], json_decode($core->handle($get)->getContent(), true));
+        $item = ['id' => 'a', 'type' => 'link-collection', 'config' => [
+            'title' => 'Arbeit',
+            'links' => [['title' => 'Beispiel', 'url' => 'https://example.org/', 'icon' => '⭐']],
+        ]];
+
+        $put = static fn (mixed $payload, string $csrf = 'token') => Request::create(
+            'https://localhost/api/workspace', 'PUT', server: ['HTTP_X_CSRF_TOKEN' => $csrf], content: json_encode($payload)
+        );
+        try {
+            self::assertSame(403, $core->handle($put(['revision' => 0, 'brix' => [$item]], 'bad'))->getStatusCode());
+            foreach ([
+                [],
+                ['revision' => '0'],
+                ['revision' => 0],
+                ['revision' => 0, 'brix' => ['a' => $item]],
+                ['revision' => 0, 'brix' => [[], $item]],
+                ['revision' => 0, 'brix' => [array_replace($item, ['id' => ''])]],
+                ['revision' => 0, 'brix' => [$item, $item]],
+                ['revision' => 0, 'brix' => [array_replace($item, ['type' => 'unknown'])]],
+                ['revision' => 0, 'brix' => [array_replace($item, ['config' => []])]],
+                ['revision' => 0, 'brix' => [array_replace($item, ['config' => ['title' => 'T']])]],
+                ['revision' => 0, 'brix' => [array_replace($item, ['config' => ['title' => 'T', 'links' => ['a' => []]]])]],
+            ] as $invalid) {
+                self::assertSame(422, $core->handle($put($invalid))->getStatusCode());
+            }
+            foreach ([
+                ['url' => null], ['title' => null], ['icon' => 'unknown'], ['url' => 'javascript:alert(1)'], ['url' => 'https:invalid'],
+            ] as $invalid) {
+                $invalidItem = $item;
+                $invalidItem['config']['links'][0] = array_replace($item['config']['links'][0], $invalid);
+                self::assertSame(422, $core->handle($put(['revision' => 0, 'brix' => [$invalidItem]]))->getStatusCode());
+            }
+            $second = array_replace($item, ['id' => 'b', 'config' => ['title' => 'Privat', 'links' => []]]);
+            $request = $put(['revision' => 0, 'brix' => [$item, $second]]);
+            self::assertSame(['revision' => 1, 'brix' => [$item, $second]], json_decode($core->handle($request)->getContent(), true));
+            self::assertSame(409, $core->handle($request)->getStatusCode());
+            self::assertSame(['revision' => 1, 'brix' => [$item, $second]], json_decode($core->handle($get)->getContent(), true));
+            file_put_contents($path, '{');
+            self::assertSame(503, $core->handle($get)->getStatusCode());
+        } finally {
+            if (is_file($path)) unlink($path);
+            if (is_file($path.'.lock')) unlink($path.'.lock');
+        }
+    }
+}

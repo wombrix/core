@@ -8,13 +8,15 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use WomBrix\Core;
 use WomBrix\DesktopAccess;
+use WomBrix\WorkspaceEndpoint;
+use WomBrix\WorkspaceStore;
 
 final class DesktopAccessTest extends TestCase
 {
     public function testSessionProtectsTheDesktopAndLogout(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $access = new DesktopAccess($session, password_hash('correct', PASSWORD_DEFAULT));
+        $access = new DesktopAccess($session, password_hash('correct', PASSWORD_DEFAULT), new WorkspaceEndpoint(new WorkspaceStore('/unused')));
         $core = new Core('1.2.3', '<body><main>Desktop</main></body>', $access);
 
         $anonymous = $core->handle(Request::create('https://localhost/'));
@@ -60,7 +62,7 @@ final class DesktopAccessTest extends TestCase
 
     public function testMissingConfigurationFailsClosed(): void
     {
-        $core = new Core('1', '', new DesktopAccess(new Session(new MockArraySessionStorage()), ''));
+        $core = new Core('1', '', new DesktopAccess(new Session(new MockArraySessionStorage()), '', new WorkspaceEndpoint(new WorkspaceStore('/unused'))));
         self::assertSame(503, $core->handle(Request::create('https://localhost/'))->getStatusCode());
         self::assertSame(200, $core->handle(Request::create('/health'))->getStatusCode());
     }

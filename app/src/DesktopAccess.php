@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 final readonly class DesktopAccess
 {
-    public function __construct(private SessionInterface $session, private string $passwordHash)
+    public function __construct(private SessionInterface $session, private string $passwordHash, private WorkspaceEndpoint $workspace)
     {
     }
 
@@ -30,6 +30,16 @@ final readonly class DesktopAccess
 
         if ($this->passwordHash === '') {
             return new Response('Desktop access has not been configured', 503);
+        }
+
+        if ($route === 'workspace') {
+            if (!$this->session->get('authenticated', false)) {
+                return new Response('Authentication required', 401);
+            }
+            if ($request->isMethod('PUT') && !hash_equals($this->session->get('csrf'), (string) $request->headers->get('X-CSRF-Token'))) {
+                return new Response('Invalid CSRF token', 403);
+            }
+            return $this->workspace->handle($request);
         }
 
         if ($request->isMethod('POST')) {

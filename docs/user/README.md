@@ -5,3 +5,7 @@
 ## Geschützter Desktop
 
 Öffne die vom Betreiber angegebene HTTPS-Adresse. Gib auf der Anmeldeseite dein Passwort ein. Mit **Abmelden** beendest du die Sitzung. Der Healthcheck bleibt separat erreichbar.
+
+## Link-Sammlungen im Workspace
+
+Wähle im Brix-Katalog **Link-Sammlung hinzufügen**. Unter **Links bearbeiten** kannst du den Namen der Sammlung, Linktitel, HTTP- oder HTTPS-Adressen und Symbole ändern. Speichere die Sammlung im Formular. Verschiebe oder entferne Brix über die Schaltflächen an der Sammlung. Mehrere Sammlungen behalten ihre eigenen Einstellungen und werden auf dem Server gespeichert.

@@ -61,3 +61,7 @@ Bei wiederholtem Fehler kannst du den Timer mit `sudo systemctl stop wombrix-upd
 Der Desktop erwartet HTTPS. Hinter einem TLS-Reverse-Proxy setze in der Compose-Konfiguration den Wert für WOMBRIX_TRUSTED_PROXY auf die konkrete Quell-IP des Proxys aus Sicht des Containers. Der Proxy muss X-Forwarded-Proto selbst setzen und eingehende Client-Werte überschreiben. Beschränke den direkten Zugriff auf den Backend-Port auf den Proxy und die vorgesehenen Betriebschecks.
 
 Erzeuge einen Passwort-Hash mit PHP password_hash und PASSWORD_DEFAULT. Lege ausschließlich den Hash in der Datei password.hash im gemounteten Datenverzeichnis ab. Gib dem Apache-Benutzer des Containers Leserechte und beschränke den Zugriff anderer Benutzer. Ohne Hash bleibt der Desktop gesperrt. Die Sitzungen laufen über sichere, HTTP-only Cookies und werden beim Containerwechsel neu aufgebaut. GET /health bleibt ohne Anmeldung für den Updater verfügbar.
+
+## Workspace-Daten
+
+Lege im gemounteten Datenverzeichnis den Unterordner workspace an und erlaube dem Apache-Benutzer des Containers, ihn zu lesen und zu beschreiben. Der interne Endpunkt GET /api/workspace liest den persönlichen Workspace nach Anmeldung. PUT /api/workspace erwartet die geladene Revision und den CSRF-Header. Der Server prüft Instanz-IDs, Typen und Link-Konfiguration. Er ersetzt state.json unter exklusiver Schreibsperre. Eine veraltete Revision ergibt HTTP 409. Sichere den Workspace-Ordner zusammen mit dem Datenverzeichnis.
