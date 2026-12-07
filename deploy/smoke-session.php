@@ -32,7 +32,7 @@ function check(bool $result, string $description): void
 
 function cookie(array $headers): string
 {
-    foreach ($headers as $header) {
+    foreach (array_reverse($headers) as $header) {
         if (preg_match('/^Set-Cookie: (__Host-wombrix=[^;]+);/i', $header, $match)) {
             check(str_contains(strtolower($header), '; secure'), 'Session cookie must be secure');
             check(str_contains(strtolower($header), '; httponly'), 'Session cookie must be HTTP-only');
@@ -52,7 +52,7 @@ function csrf(string $form): string
 check(str_contains($headers[0], '200'), 'Login form unavailable');
 [$headers] = send('/login', 'POST', [cookie($headers), 'Content-Type: application/x-www-form-urlencoded'],
     http_build_query(['csrf' => csrf($form), 'password' => $password]));
-check(str_contains($headers[0], '303'), 'Password login failed');
+check(str_contains($headers[0], '303') && in_array('Location: /', $headers, true), 'Password login failed');
 $cookieHeader = cookie($headers);
 
 [$headers, $desktop] = send('/', headers: [$cookieHeader]);
