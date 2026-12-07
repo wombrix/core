@@ -2,6 +2,69 @@
 
 WomBrix ist ein selbst gehosteter Web-Desktop für bestehende Webanwendungen und Widgets. Dieses Repository enthält die Hauptanwendung und alles, was zu ihrem Testen, Dokumentieren und Ausliefern gehört.
 
+## Product Vision and Architectural Alignment
+
+WomBrix is developed according to its documented product vision, functional concepts and architectural principles.
+
+Before proposing, planning or implementing changes, agents must consult the relevant project documentation:
+
+- `docs/vision.md` — Product vision and fundamental product principles.
+- `docs/concept.md` — Functional concepts and product capabilities.
+- `docs/architecture.md` — Architectural structure and technical principles.
+- `docs/glossary.md` — Canonical project terminology.
+- `docs/roadmap.md` — Planned development stages.
+- `docs/adr/` — Accepted and proposed architectural decisions.
+
+All proposed changes must be consistent with the documented product vision and accepted architectural decisions.
+
+Potential conflicts must be identified and explicitly addressed before implementation.
+
+Agents must not silently redefine the product vision, introduce new architectural principles or invalidate accepted architectural decisions.
+
+## Separation of Product Vision, Concept and Implementation
+
+A documented product vision describes the intended direction of the product. It does not constitute an implementation request.
+
+Documented concepts, ideas and potential capabilities must not automatically result in:
+
+- Source code changes.
+- New dependencies.
+- Infrastructure changes.
+- Database migrations.
+- Implementation issues.
+- Pull requests.
+- Releases or deployments.
+
+Such actions require an explicit implementation mandate.
+
+During conceptual work, agents should focus on analysis, clarification, documentation, architectural alternatives and the identification of open questions.
+
+## Decision Management
+
+Clearly distinguish between:
+
+- Established product principles.
+- Accepted architectural decisions.
+- Proposed architectural decisions.
+- Conceptual ideas.
+- Assumptions.
+- Open questions.
+- Implementation requirements.
+
+Do not present proposals or assumptions as accepted decisions.
+
+Significant architectural decisions must be documented using Architectural Decision Records.
+
+## Documentation as a First-Class Artifact
+
+Project documentation is an integral part of the product.
+
+Documentation must be maintained alongside the implementation and remain consistent with the actual state of the application.
+
+Avoid unnecessary duplication between documentation files. Reference authoritative documents instead.
+
+The product vision must remain independent of specific implementation technologies wherever possible.
+
 ## Vor der Umsetzung
 
 - Ordne jeden Featurewunsch anhand von [ADR-0001](docs/architecture/adr-0001-artefakte-und-repositories.md) einem Quell-Repository und einem betroffenen Artefakt zu. Das ADR ist maßgeblich für Paketgrenzen und Auslagerungen.
