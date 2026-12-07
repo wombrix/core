@@ -23,32 +23,48 @@ Die [Produktvision](vision.md) hält die Produktprinzipien fest. Die folgenden R
 
 Die Einrichtung ist eine eigene Dimension. Bei manueller Konfiguration hinterlegt der Nutzer die benötigten Angaben selbst. Ein Integration Package bündelt vorbereitete Angaben für eine wiederholbare Einrichtung und soll installierbar sein. Bei nativer Application Discovery stellt eine Anwendung Angaben über ihre Integrationsmöglichkeiten zur Erkennung durch WomBrix bereit. Diese Wege können sich ergänzen.
 
-### Rollen und Verantwortlichkeiten
+### Brix und Darstellung
 
-Eine **Application** bietet Oberflächen oder Daten an. Bei einer Datenintegration beschreibt die **Data Source**, woher die Daten stammen. Der **Connector** übernimmt den Zugriff und die technische Anpassung für WomBrix. Der **Renderer** stellt die für ihn vorgesehenen Daten dar. Ein generischer Renderer kann dieselbe Darstellungsaufgabe für mehrere kompatible Datenquellen übernehmen.
+Ein Brix ist der fachliche Workspace-Baustein. Eine Brix Definition beschreibt den verfügbaren Baustein und seine Konfigurationsmöglichkeiten. Jede Brix Instance ist eine unabhängig konfigurierte Verwendung dieser Definition. Ein Renderer übernimmt die Darstellung. Ein External Widget kann der eingebettete Inhalt eines Brix sein. Beide erfüllen eigenständige technische Aufgaben.
 
-Eine **Brix Definition** beschreibt einen wiederverwendbaren Brix-Typ und seine Konfigurationsmöglichkeiten. Jede **Brix Instance** trägt ihre eigene Konfiguration. Der **Workspace** fasst die Instanzen zu einer Arbeitsfläche zusammen. Beispielsweise können zwei Instanzen einer Listen-Definition mit demselben Renderer unterschiedliche Datenquellen anzeigen. Bei einer Link-Integration kann die Instanz direkt ein Linkziel verwenden.
+Beispiel: Die Definition **Upcoming Events** verwendet CoCa als Datenquelle. Eine Instanz zeigt private Termine für sieben Tage als Liste, eine zweite berufliche Termine für 30 Tage als Tabelle. Kalender, Zeitraum und Renderer sind in diesem Beispiel konfigurierbar.
 
-### Verträge und Sicherheit
+### Einrichtung und Auswahl
 
-Integrationsprotokolle sollen versioniert werden, damit sich die Kompatibilität zwischen Plattform und Integrationen nachvollziehen lässt. SDKs oder Framework-Bibliotheken können später die Verwendung dieser Verträge vereinfachen. ADR-0001 nennt mögliche Artefakte für PHP, Symfony, JavaScript und Vue.
+Standard-Brix und die über manuelle Einrichtung, Integration Packages oder Application Discovery bereitgestellten Definitionen sollen in einer gemeinsamen Brix Registry verfügbar sein. Der Brix Catalog zeigt dem Benutzer die für ihn zulässigen Definitionen. Durch Auswahl und Konfiguration entsteht eine Instanz im eigenen Workspace. Ein öffentlicher Marketplace gehört zu einem möglichen späteren Ausbau.
 
-Externe Integration erfordert geklärte Vertrauensgrenzen. Dazu gehören die Herkunft eingebetteter Inhalte, Zugriff auf externe Daten, der Umgang mit Zugangsdaten und Berechtigungen sowie die Isolation von individuell entwickeltem Widget-Code. Die fachliche Verantwortung für extern verarbeitete Daten und Aktionen bleibt bei der jeweiligen Anwendung.
+| Angabe | Manuell | Package | Discovery |
+|---|---|---|---|
+| Anwendungsname | Benutzer | Vorgegeben | Anwendung |
+| Anwendungs-URL | Benutzer | Benutzer | Ausgangspunkt der Discovery |
+| Authentifizierungsverfahren | Benutzer | Vorgegeben | Von der Anwendung beschrieben |
+| Zugangsdaten | Benutzer | Benutzer | Benutzer oder Autorisierungsprozess |
+| Brix und Datenquellen | Benutzer definiert | Vorgegeben | Anwendung beschreibt sie |
+| Renderer | Benutzer wählt | Vorgegeben oder auswählbar | Anwendung beschreibt unterstützte Renderer |
+| Konfigurationsmöglichkeiten | Generisch | Spezifisch | Von der Anwendung beschrieben |
 
-## Offene technische Alternativen
+Der [ADR-Entwurf zur Registrierung](architecture/adr-0003-brix-registrierung.md) beschreibt das gemeinsame Modell. Die Katalogoberfläche bleibt konzeptionell, einschließlich Kategorien, Filtern und Darstellung.
 
-- **Ausführung und Isolation von Widgets.** Browser-Isolation durch einen separaten Einbettungskontext und Ausführung im Rendering-Kontext des Core sind zu prüfende Alternativen mit unterschiedlichen Vertrauensanforderungen.
-- **Beschreibung von Integrationen.** Statische Metadaten und eine Abfrage bei der Anwendung sind mögliche Wege zur Bereitstellung von Angaben für Discovery. Transport, Formate und Kompatibilitätsregeln bleiben offen.
+### Vorschläge zur Architektur
+
+- [Core, Integration Layer und externe Anwendungen](architecture/adr-0002-integrationsgrenzen.md) beschreibt Verantwortlichkeiten und Abhängigkeitsrichtung.
+- [Brix Registry und Brix Catalog](architecture/adr-0003-brix-registrierung.md) beschreibt die gemeinsame Registrierung und die Benutzersicht.
+- [Integrationsverträge](architecture/adr-0004-integrationsvertraege.md) beschreibt Vertragsgrenzen und den bedarfsgerechten Übergang zu öffentlichen Verträgen.
+- [Vertrauen und Zugriff](architecture/adr-0005-vertrauen-und-zugriff.md) beschreibt Mehrbenutzerfähigkeit, Vertrauensgrenzen und die vorgeschlagenen Verantwortlichkeiten.
+
+### Vision, Architektur und Implementierungsbedarf
+
+Die Vision beschreibt, was WomBrix langfristig ermöglichen soll. Die Architektur soll die dafür nötigen Erweiterungsmöglichkeiten offenhalten. Die Implementierung folgt dem konkreten, beauftragten Bedarf. Discovery, Integration Packages, externe Renderer und SDKs sind daher Gegenstand der Konzeption. Ihr Umfang und Zeitpunkt ergeben sich aus konkreten Anwendungsfällen.
 
 ## Annahmen
 
-- Die fachlichen Rollen können sich je nach Integrationsweg unterschiedlich zusammensetzen. Das Rollenmodell beschreibt Verantwortlichkeiten und lässt ihre technische Abbildung offen.
-- Ein Integration Package wird hier als Bündel zur Einrichtung verstanden. Die Vision sieht installierbare Integration Packages vor. Offen bleiben Installationsform und unabhängige Veröffentlichung.
+- Die fachlichen Rollen können sich je nach Integrationsweg unterschiedlich zusammensetzen.
+- Beispiele mit CoCa und anderen Anwendungen illustrieren Verantwortlichkeiten und Konfiguration. Die Auswahl der ersten Integration bleibt offen.
 
-## Offene Fragen und ADR-Abgleich
+## Verbleibende offene Fragen
 
-- **Core und eingebaute Integrationen.** Die gemeinsame Ablage im Core-Repository ist mit dem anwendungsunabhängigen Core vereinbar. Wo verläuft bei konkreten Integrationen die Grenze zwischen Plattformfunktion, technischer Anbindung und externer Fachlogik?
-- **Einrichtung und Katalog.** Wie greifen manuelle Konfiguration, Packages, Discovery und der in ADR-0001 genannte Widget-Katalog ineinander? Welche Angaben liefert welcher Weg?
-- **Brix und Widget.** Welche Arten von Widgets im Sinne des ADR entsprechen einer Brix Definition? Welche Widgets dienen als eingebundener Inhalt oder Darstellung?
-- **Verträge und Veröffentlichung.** Welcher konkrete Verbraucher benötigt zuerst einen versionierten Vertrag? Welche Kompatibilität muss er bieten, und wann rechtfertigt er ein SDK oder eine Framework-Bibliothek?
-- **Vertrauen und Zugriff.** Wer darf Integrationen einrichten? Welche externen Inhalte, Datenzugriffe und Aktionen benötigen welche Berechtigungen und Schutzmaßnahmen?
+- Wie werden Definitionen aus unterschiedlichen Quellen identifiziert, aktualisiert und bei Konflikten behandelt? Wie wirken Änderungen auf vorhandene Instanzen?
+- Welche Anwendung ist der erste konkrete Verbraucher eines Discovery-Vertrags? Welche Daten und Fähigkeiten muss dieser Anwendungsfall beschreiben?
+- Welche Kompatibilitätszusagen benötigen unabhängig veröffentlichte Komponenten? Welche Teile einer ersten eigenen Integration sind tatsächlich wiederverwendbar?
+- Wie werden administrative Zuständigkeiten, Sichtbarkeit im Katalog und der Geltungsbereich von Zugangsdaten je Benutzer oder Integration konkret abgebildet?
+- Welche technischen Mechanismen erfüllen die Schutzanforderungen für API-Zugriffe, Discovery, iFrames und externe Widgets?

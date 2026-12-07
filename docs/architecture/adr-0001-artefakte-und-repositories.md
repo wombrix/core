@@ -32,3 +32,7 @@ Die folgende Tabelle ordnet Arbeit für den Projektstart zu. Vorgesehene Paketna
 2. Schlage den kleinsten sinnvollen Umfang vor. Halte Quell-Repository, Paketname oder anderes Veröffentlichungsziel, Zuständigkeit für Releases und Kompatibilität zum Core getrennt fest. Ein eigenständig versioniertes Paket kann je nach Entscheidung weiterhin aus dem Core-Repository gebaut werden.
 3. Hole Michis Entscheidung über diese Grenze ein. Aktualisiere diese Zuordnung oder verweise auf ein nachfolgendes ADR. Lege neue Repositories, Paketgerüste und Veröffentlichungsworkflows erst auf dieser Grundlage an.
 4. Überführe Implementierung, Tests und zugehörige Dokumentation gemeinsam. Verknüpfe Core- und Ziel-Issues und prüfe die Integration über die veröffentlichte Schnittstelle.
+
+## Terminologie und weiterführende Entwürfe
+
+Die Artefaktnamen und Veröffentlichungsgrenzen in diesem ADR behalten ihre Bedeutung. „Widget“ bezeichnet hier je nach Beispiel eine technische Integration oder einen darstellbaren Inhalt. Für Workspace-Bausteine gilt die Terminologie im [Glossar](../glossary.md). Der in diesem ADR genannte Widget-Katalog betrifft die Pflege und Veröffentlichung von Katalogeinträgen. Der [Entwurf zur Brix-Registrierung](adr-0003-brix-registrierung.md) beschreibt Registry und Benutzersicht. Der [Entwurf zu Integrationsgrenzen](adr-0002-integrationsgrenzen.md) ergänzt die Repository-Sicht um eine vorgeschlagene Modulgrenze.
