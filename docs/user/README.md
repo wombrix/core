@@ -1,3 +1,3 @@
 # WomBrix benutzen
 
-Öffne die vom Betreiber angegebene HTTP-Adresse im Heimnetz. Die Startseite zeigt den WomBrix-Desktop. Unter `/health` kannst du die Erreichbarkeit und die installierte Version als JSON prüfen.
+Öffne die vom Betreiber angegebene HTTP-Adresse im Heimnetz. Die Startseite zeigt den WomBrix-Desktop. Unten auf der Startseite zeigt der Footer die laufende Version. Vergleiche die Nummer mit dem GitHub Release, etwa `Version 1.1.0` mit dem Tag `v1.1.0`. Unter `/health` kannst du dieselbe Version und die Erreichbarkeit als JSON prüfen.
