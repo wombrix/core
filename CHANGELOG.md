@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/wombrix/core/compare/v1.0.0...v1.1.0) (2026-12-07)
+
+
+### Features
+
+* show the running version in the desktop footer ([#12](https://github.com/wombrix/core/issues/12)) ([cf2ed32](https://github.com/wombrix/core/commit/cf2ed321f39be3e7b7fad6b9f7eb309f58ae132b))
+
+
+### Bug Fixes
+
+* clear the release PR pending label after publication ([#13](https://github.com/wombrix/core/issues/13)) ([54e7393](https://github.com/wombrix/core/commit/54e739374cccbc71b7453761c446a688919b38a6))
+
 ## 1.0.0 (2026-12-07)
 
 
