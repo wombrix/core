@@ -31,7 +31,7 @@ export default {
       }
 
       error.value = ''
-      emit('change', { title: title.value, links: links.value.map((link) => ({ ...link })) })
+      emit('change', { title: title.value, links: links.value.map((link) => ({ ...link, url: new URL(link.url).href })) })
     }
 
     return { title, links, error, visibleLinks, addLink, save }

@@ -58,7 +58,7 @@ Bei wiederholtem Fehler kannst du den Timer mit `sudo systemctl stop wombrix-upd
 
 ## Desktop-Zugriff einrichten
 
-Der Desktop erwartet HTTPS. Hinter einem TLS-Reverse-Proxy setze in der Compose-Konfiguration den Wert für WOMBRIX_TRUSTED_PROXY auf die konkrete Quell-IP des Proxys aus Sicht des Containers. Der Proxy muss X-Forwarded-Proto selbst setzen und eingehende Client-Werte überschreiben. Beschränke den direkten Zugriff auf den Backend-Port auf den Proxy und die vorgesehenen Betriebschecks.
+Der Desktop erwartet HTTPS. Hinter einem TLS-Reverse-Proxy setze in der beim Update erhaltenen lokalen .env-Datei für Compose den Wert für WOMBRIX_TRUSTED_PROXY auf die konkrete Quell-IP des Proxys aus Sicht des Containers. Der Proxy muss X-Forwarded-Proto selbst setzen und eingehende Client-Werte überschreiben. Beschränke den direkten Zugriff auf den Backend-Port auf den Proxy und die vorgesehenen Betriebschecks.
 
 Erzeuge einen Passwort-Hash mit PHP password_hash und PASSWORD_DEFAULT. Lege ausschließlich den Hash in der Datei password.hash im gemounteten Datenverzeichnis ab. Gib dem Apache-Benutzer des Containers Leserechte und beschränke den Zugriff anderer Benutzer. Ohne Hash bleibt der Desktop gesperrt. Die Sitzungen laufen über sichere, HTTP-only Cookies und werden beim Containerwechsel neu aufgebaut. GET /health bleibt ohne Anmeldung für den Updater verfügbar.
 

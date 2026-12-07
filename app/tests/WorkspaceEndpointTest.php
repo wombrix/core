@@ -62,8 +62,10 @@ final class WorkspaceEndpointTest extends TestCase
             self::assertSame(['revision' => 1, 'brix' => [$item, $second]], json_decode($core->handle($request)->getContent(), true));
             self::assertSame(409, $core->handle($request)->getStatusCode());
             self::assertSame(['revision' => 1, 'brix' => [$item, $second]], json_decode($core->handle($get)->getContent(), true));
-            file_put_contents($path, '{');
-            self::assertSame(503, $core->handle($get)->getStatusCode());
+            foreach (['{', 'null', '{}', '{"revision":1}', '{"revision":1,"brix":{"id":1}}'] as $invalidState) {
+                file_put_contents($path, $invalidState);
+                self::assertSame(503, $core->handle($get)->getStatusCode());
+            }
             $unavailable = new WorkspaceEndpoint(new WorkspaceStore($path.'/missing/state'));
             self::assertSame(503, $unavailable->handle($put(['revision' => 0, 'brix' => []]))->getStatusCode());
         } finally {

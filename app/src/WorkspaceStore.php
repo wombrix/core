@@ -23,7 +23,12 @@ final readonly class WorkspaceStore
             throw new RuntimeException('Workspace could not be read');
         }
 
-        return json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
+        $workspace = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
+        if (!is_int($workspace['revision'] ?? null) || !is_array($workspace['brix'] ?? null)
+            || !array_is_list($workspace['brix'])) {
+            throw new RuntimeException('Workspace data is invalid');
+        }
+        return $workspace;
     }
 
     public function save(int $revision, array $brix): ?array

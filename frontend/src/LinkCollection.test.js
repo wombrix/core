@@ -17,11 +17,11 @@ test('renders only web links and edits a collection without changing its input',
   expect(brix.get('a').text()).toBe('🔗 GitHub')
 
   await brix.get('[name=collection-title]').setValue('Privat')
-  await brix.findAll('[name=link-url]')[1].setValue('https://example.org')
+  await brix.findAll('[name=link-url]')[1].setValue('HTTPS://bücher.example')
   await brix.get('form').trigger('submit')
   expect(brix.emitted('change')[0][0]).toEqual({
     title: 'Privat',
-    links: [config.links[0], { title: 'Ungültig', url: 'https://example.org', icon: '' }],
+    links: [config.links[0], { title: 'Ungültig', url: 'https://xn--bcher-kva.example/', icon: '' }],
   })
   expect(config.title).toBe('Arbeit')
 })
@@ -38,7 +38,7 @@ test('adds and removes links and reports invalid URLs', async () => {
   await brix.get('[name=link-url]').setValue('http://example.org')
   await brix.get('form').trigger('submit')
   expect(brix.find('[role=alert]').exists()).toBe(false)
-  expect(brix.emitted('change')[0][0].links[0].url).toBe('http://example.org')
+  expect(brix.emitted('change')[0][0].links[0].url).toBe('http://example.org/')
 
   await brix.get('[data-remove-link]').trigger('click')
   await brix.get('form').trigger('submit')
