@@ -24,7 +24,14 @@ final readonly class WorkspaceEndpoint
     {
         try {
             if ($request->isMethod('GET')) {
-                return new JsonResponse($this->store->load());
+                $workspace = $this->store->load();
+                foreach ($workspace['brix'] as &$brix) {
+                    if ($brix['type'] === 'embedded-application' && !$this->frames->allows($brix['config']['url'])) {
+                        $brix['config']['url'] = '';
+                        $brix['config']['revoked'] = true;
+                    }
+                }
+                return new JsonResponse($workspace);
             }
 
             $workspace = json_decode($request->getContent(), true);

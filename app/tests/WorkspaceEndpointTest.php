@@ -78,6 +78,11 @@ final class WorkspaceEndpointTest extends TestCase
             self::assertSame(['revision' => 1, 'brix' => $brix], json_decode($core->handle($request)->getContent(), true));
             self::assertSame(409, $core->handle($request)->getStatusCode());
             self::assertSame(['revision' => 1, 'brix' => $brix], json_decode($core->handle($get)->getContent(), true));
+            $restricted = new WorkspaceEndpoint(new WorkspaceStore($path), new EmbeddedTargets(['https://files.example:8443/other']));
+            $current = json_decode($restricted->handle($get)->getContent(), true);
+            self::assertSame(['title' => 'Dateien', 'url' => '', 'revoked' => true], $current['brix'][3]['config']);
+            self::assertSame(200, $restricted->handle($put($current))->getStatusCode());
+
             foreach (['{', 'null', '{}', '{"revision":1}', '{"revision":1,"brix":{"id":1}}'] as $invalidState) {
                 file_put_contents($path, $invalidState);
                 self::assertSame(503, $core->handle($get)->getStatusCode());
