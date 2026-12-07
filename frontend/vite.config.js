@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [vue()],
   test: {
     environment: 'jsdom',
+    include: ['src/**/*.test.js'],
     coverage: {
       include: ['src/**/*.{js,vue}'],
       exclude: ['src/**/*.test.js'],

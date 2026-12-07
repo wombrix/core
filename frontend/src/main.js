@@ -1,4 +1,4 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 
-createApp(App).mount('#app')
+createApp(App, { version: import.meta.env.VITE_WOMBRIX_VERSION }).mount('#app')

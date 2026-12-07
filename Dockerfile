@@ -3,7 +3,8 @@ WORKDIR /src
 COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ ./
-RUN npm run build
+ARG WOMBRIX_VERSION=dev
+RUN VITE_WOMBRIX_VERSION="$WOMBRIX_VERSION" npm run build
 
 FROM composer:2 AS dependencies
 WORKDIR /opt/wombrix
@@ -19,6 +20,6 @@ COPY app/public app/public
 COPY --from=frontend /src/dist/assets app/public/assets
 COPY --from=frontend /src/dist/index.html app/public/desktop.html
 COPY deploy/apache.conf /etc/apache2/sites-available/000-default.conf
-ARG WOMBRIX_VERSION
+ARG WOMBRIX_VERSION=dev
 ENV WOMBRIX_VERSION=${WOMBRIX_VERSION}
 EXPOSE 80

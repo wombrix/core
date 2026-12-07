@@ -1,6 +1,6 @@
 # WomBrix betreiben
 
-Symfony verarbeitet `GET /` und `GET /health`. Vite baut die Vue-Startseite und ihre statischen Assets für das Container-Image. Der Healthcheck antwortet mit HTTP 200 und `{"status":"ok","version":"<SemVer>"}`. Das Image erhält die Version beim Build.
+Symfony verarbeitet `GET /` und `GET /health`. Vite baut die Vue-Startseite und ihre statischen Assets für das Container-Image. Der Healthcheck antwortet mit HTTP 200 und `{"status":"ok","version":"<SemVer>"}`. Der Docker-Build übergibt dieselbe Anwendungsversion an PHP für den Healthcheck und über `VITE_WOMBRIX_VERSION` an Vite für den Footer.
 
 ## Qualitätsprüfungen
 
