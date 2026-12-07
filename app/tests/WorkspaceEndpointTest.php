@@ -64,6 +64,8 @@ final class WorkspaceEndpointTest extends TestCase
             self::assertSame(['revision' => 1, 'brix' => [$item, $second]], json_decode($core->handle($get)->getContent(), true));
             file_put_contents($path, '{');
             self::assertSame(503, $core->handle($get)->getStatusCode());
+            $unavailable = new WorkspaceEndpoint(new WorkspaceStore($path.'/missing/state'));
+            self::assertSame(503, $unavailable->handle($put(['revision' => 0, 'brix' => []]))->getStatusCode());
         } finally {
             if (is_file($path)) unlink($path);
             if (is_file($path.'.lock')) unlink($path.'.lock');
