@@ -55,7 +55,7 @@ final readonly class ApiTables
                 return new JsonResponse(['error' => 'invalid_source_response'], 502);
             }
             foreach ($row as $value) {
-                if ($value !== null && !is_scalar($value)) {
+                if (($value !== null && !is_scalar($value)) || (is_float($value) && !is_finite($value))) {
                     return new JsonResponse(['error' => 'invalid_source_response'], 502);
                 }
             }

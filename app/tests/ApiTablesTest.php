@@ -12,7 +12,7 @@ final class ApiTablesTest extends TestCase
     {
         $url = 'https://api.example/data';
         $expectedIp = '192.168.2.100';
-        $response = '[{"name":"Inbox","count":2,"flag":true,"empty":null}]';
+        $response = '[{"name":"Inbox","count":2,"flag":true,"empty":null,"ratio":1.5}]';
         $api = new ApiTables(
             [
                 'approved' => ['url' => $url, 'ip' => $expectedIp],
@@ -36,7 +36,7 @@ final class ApiTablesTest extends TestCase
         );
         $request = static fn (string $id) => Request::create('/api/table?'.http_build_query(['source' => $id]));
         self::assertSame(404, $api->handle($request('https://unapproved.example'))->getStatusCode());
-        self::assertSame(['rows' => [['name' => 'Inbox', 'count' => 2, 'flag' => true, 'empty' => null]]], json_decode($api->handle($request('approved'))->getContent(), true));
+        self::assertSame(['rows' => [['name' => 'Inbox', 'count' => 2, 'flag' => true, 'empty' => null, 'ratio' => 1.5]]], json_decode($api->handle($request('approved'))->getContent(), true));
         self::assertSame(404, $api->handle(Request::create('/api/table'))->getStatusCode());
         self::assertSame(404, $api->handle(Request::create('/api/table?source[]=approved'))->getStatusCode());
         foreach (['missing', 'malformed', 'no_ip', 'ipv6', 'http', 'userinfo', 'numeric_host', 'loopback', 'link_local', 'multicast'] as $id) {
@@ -44,7 +44,7 @@ final class ApiTablesTest extends TestCase
         }
         $response = '[]';
         self::assertSame(['rows' => []], json_decode($api->handle($request('approved'))->getContent(), true));
-        foreach ([null, 'false', '{}', '[[]]', '[{"nested":[]}]', '[["not-an-object"]]', '[null]'] as $invalid) {
+        foreach ([null, 'false', '{}', '[[]]', '[{"nested":[]}]', '[["not-an-object"]]', '[null]', '[{"value":1e309}]'] as $invalid) {
             $response = $invalid;
             self::assertSame(502, $api->handle($request('approved'))->getStatusCode());
         }
