@@ -43,6 +43,19 @@ jobs:
     if: needs.version.outputs.publish != 'true'
     runs-on: ubuntu-24.04
     steps:
+      - name: Check release App configuration
+        env:
+          APP_ID: ${{ vars.RELEASE_APP_ID }}
+          APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          if [[ ! "$APP_ID" =~ ^[0-9]+$ ]]; then
+            echo '::error::Set the numeric App ID in the RELEASE_APP_ID repository variable.'
+            exit 1
+          fi
+          if [[ -z "$APP_KEY" ]]; then
+            echo '::error::Set the App private key in the RELEASE_APP_PRIVATE_KEY repository secret.'
+            exit 1
+          fi
       - uses: actions/create-github-app-token@v2
         id: app
         with:
@@ -55,8 +68,10 @@ jobs:
       - if: steps.release.outputs.pr != ''
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          PR: ${{ fromJSON(steps.release.outputs.pr).number }}
-        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
+          RELEASE_PR: ${{ steps.release.outputs.pr }}
+        run: |
+          pr=$(jq -er '.number | numbers' <<< "$RELEASE_PR")
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --auto --squash
 
   publish:
     name: Verify and publish ARM64 release
