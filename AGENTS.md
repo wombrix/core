@@ -10,10 +10,10 @@ Before proposing, planning or implementing changes, agents must consult the rele
 
 - `docs/vision.md` — Product vision and fundamental product principles.
 - `docs/concept.md` — Functional concepts and product capabilities.
-- `docs/architecture.md` — Architectural structure and technical principles.
 - `docs/glossary.md` — Canonical project terminology.
-- `docs/roadmap.md` — Planned development stages.
-- `docs/adr/` — Accepted and proposed architectural decisions.
+- [`docs/architecture/`](docs/architecture/) — Architectural decision records.
+
+Consult the architecture overview and roadmap once they exist.
 
 All proposed changes must be consistent with the documented product vision and accepted architectural decisions.
 
@@ -35,7 +35,7 @@ Documented concepts, ideas and potential capabilities must not automatically res
 - Pull requests.
 - Releases or deployments.
 
-Such actions require an explicit implementation mandate.
+Feature planning and implementation each require an explicit mandate. A request to review or publish concept documentation authorizes the corresponding documentation review or pull request. It does not authorize feature planning or implementation.
 
 During conceptual work, agents should focus on analysis, clarification, documentation, architectural alternatives and the identification of open questions.
 
