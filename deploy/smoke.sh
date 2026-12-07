@@ -7,11 +7,20 @@ project_dir=$(mktemp -d)
 export WOMBRIX_DATA_DIR="$project_dir/data"
 export WOMBRIX_PORT=18082
 compose=(docker compose --project-name wombrix-smoke --project-directory "$project_dir" -f "$compose_file")
-trap '"${compose[@]}" down --remove-orphans; rm -rf "$project_dir"' EXIT
+cleanup() {
+  local result=$?
+  if (( result != 0 )); then
+    "${compose[@]}" logs --no-color >&2 || true
+  fi
+  "${compose[@]}" down --remove-orphans || true
+  rm -rf "$project_dir"
+  return "$result"
+}
+trap cleanup EXIT
 mkdir "$WOMBRIX_DATA_DIR"
 "${compose[@]}" config --quiet
 "${compose[@]}" up -d --pull never
-curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$WOMBRIX_PORT/health" |
+curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 "http://127.0.0.1:$WOMBRIX_PORT/health" |
   jq -e --arg version "$version" '. == {status: "ok", version: $version}'
 html=$(curl --fail --silent --show-error "http://127.0.0.1:$WOMBRIX_PORT/")
 asset=$(printf '%s\n' "$html" | sed -n 's/.*src="\(\/assets\/[^"]*\.js\)".*/\1/p')
