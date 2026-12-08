@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/wombrix/core/compare/v1.4.0...v1.5.0) (2026-12-08)
+
+
+### Features
+
+* Text und Markdown im Workspace pflegen ([#29](https://github.com/wombrix/core/issues/29)) ([511d741](https://github.com/wombrix/core/commit/511d741715b1b57a14e56303eb13813f85c33dc2))
+
 ## [1.4.0](https://github.com/wombrix/core/compare/v1.3.0...v1.4.0) (2026-12-08)
 
 
