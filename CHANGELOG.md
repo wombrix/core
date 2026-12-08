@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/wombrix/core/compare/v1.6.0...v1.7.0) (2026-12-08)
+
+
+### Features
+
+* Registrierte API-Quellen als Tabelle anzeigen ([#31](https://github.com/wombrix/core/issues/31)) ([b3f11bf](https://github.com/wombrix/core/commit/b3f11bf35b58e6738f29eaf47b24204f1ee8398b))
+
 ## [1.6.0](https://github.com/wombrix/core/compare/v1.5.0...v1.6.0) (2026-12-08)
 
 
