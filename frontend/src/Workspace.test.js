@@ -1,6 +1,8 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, expect, test, vi } from 'vitest'
 import Workspace from './Workspace.vue'
+
+enableAutoUnmount(afterEach)
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -10,7 +12,15 @@ afterEach(() => {
 function render(fetch) {
   document.body.innerHTML = '<form action="/logout"><input name="csrf" value="token"></form>'
   vi.stubGlobal('fetch', fetch)
-  return mount(Workspace)
+  return mount(Workspace, { attachTo: document.body })
+}
+
+function button(wrapper, label) {
+  return wrapper.findAll('button').find((control) => control.text() === label)
+}
+
+async function startEditing(desktop) {
+  await button(desktop, 'Workspace bearbeiten').trigger('click')
 }
 
 test('loads a workspace and saves adding, editing, reordering and removing independent collections', async () => {
@@ -21,6 +31,7 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
   })
   const desktop = render(fetch)
   await flushPromises()
+  await startEditing(desktop)
   const add = desktop.get('[aria-label="Brix-Katalog"] button')
   await add.trigger('click')
   await flushPromises()
@@ -30,10 +41,17 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
   expect(fetch.mock.calls[1][1].headers['X-CSRF-Token']).toBe('token')
 
   const first = desktop.findAll('article')[0]
+  const edit = button(first, 'Bearbeiten')
+  await edit.trigger('click')
+  await flushPromises()
+  expect(document.activeElement).toBe(first.get('[name=collection-title]').element)
+  expect(edit.attributes('aria-expanded')).toBe('true')
   await first.get('[name=collection-title]').setValue('Arbeit')
   await first.get('form').trigger('submit')
   await flushPromises()
   expect(desktop.findAll('h2').map((title) => title.text())).toEqual(['Arbeit', 'Meine Links'])
+  expect(document.activeElement).toBe(edit.element)
+  expect(edit.attributes('aria-expanded')).toBe('false')
 
   await first.get('select[aria-label="Brix-Größe"]').setValue('2')
   await flushPromises()
@@ -45,14 +63,13 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
   expect(desktop.findAll('article')[0].element.style.gridRow).toBe('span 2')
   expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).brix[0].height).toBe(2)
 
-  const button = (article, text) => desktop.findAll('article')[article].findAll('button').find((control) => control.text() === text)
-  await button(0, 'Nach unten').trigger('click')
+  await button(desktop.findAll('article')[0], 'Nach unten').trigger('click')
   await flushPromises()
   expect(desktop.findAll('h2').map((title) => title.text())).toEqual(['Meine Links', 'Arbeit'])
-  await button(1, 'Nach oben').trigger('click')
+  await button(desktop.findAll('article')[1], 'Nach oben').trigger('click')
   await flushPromises()
   expect(desktop.findAll('h2').map((title) => title.text())).toEqual(['Arbeit', 'Meine Links'])
-  await button(1, 'Brix entfernen').trigger('click')
+  await button(desktop.findAll('article')[1], 'Brix entfernen').trigger('click')
   await flushPromises()
   expect(desktop.findAll('h2').map((title) => title.text())).toEqual(['Arbeit'])
 })
@@ -67,6 +84,7 @@ test('reports loading and saving errors without discarding the loaded workspace'
     .mockResolvedValueOnce({ ok: false, status: 500 })
   const desktop = render(fetch)
   await flushPromises()
+  await startEditing(desktop)
   const add = desktop.get('[aria-label="Brix-Katalog"] button')
   await add.trigger('click')
   await flushPromises()
@@ -84,6 +102,7 @@ test('the catalog offers all four built-in types and sends the selected stable i
   })
   const desktop = render(fetch)
   await flushPromises()
+  await startEditing(desktop)
   const catalog = desktop.get('[aria-label="Brix-Katalog"]')
   const buttons = catalog.findAll('button')
   expect(buttons.map((button) => button.text())).toEqual([
@@ -103,4 +122,134 @@ test('the catalog offers all four built-in types and sends the selected stable i
     { type: 'markdown', config: { title: 'Notizen', content: '' } },
   ])
   expect(desktop.findAll('h2').map((title) => title.text())).toEqual(['Meine Links', 'Anwendung', 'API-Tabelle', 'Notizen'])
+})
+
+test('opens a populated workspace in view mode and preserves content and layout when reopened', async () => {
+  let stored = {
+    revision: 1,
+    brix: [{
+      id: 'existing', type: 'link-collection', width: 2, height: 2,
+      config: { title: 'Arbeit', links: [{ title: 'Projekt', url: 'https://example.org/', icon: '' }] },
+    }],
+  }
+  const fetch = vi.fn(async (_, request) => {
+    if (request) {
+      const { revision, brix } = JSON.parse(request.body)
+      stored = { revision: revision + 1, brix }
+    }
+    return { ok: true, json: async () => structuredClone(stored) }
+  })
+  const desktop = render(fetch)
+  await flushPromises()
+  const link = desktop.get('article a')
+  expect(link.attributes('href')).toBe('https://example.org/')
+  expect(link.attributes('target')).toBe('_blank')
+  expect(desktop.findAll('button').map((control) => control.text())).toEqual(['Workspace bearbeiten'])
+  expect(desktop.find('article form, article select, summary').exists()).toBe(false)
+  const article = desktop.get('article')
+  expect(article.element.style.gridColumn).toBe('span 2')
+  expect(article.element.style.gridRow).toBe('span 2')
+  await startEditing(desktop)
+  expect(desktop.get('article a').element).toBe(link.element)
+  expect(desktop.find('article form').exists()).toBe(false)
+  expect(desktop.get('summary').text()).toBe('Brix hinzufügen')
+  await desktop.get('summary').trigger('click')
+  await button(desktop, 'Text und Markdown hinzufügen').trigger('click')
+  await flushPromises()
+  await article.get('[aria-label="Brix-Größe"]').setValue('1')
+  await flushPromises()
+  await button(desktop, 'Fertig').trigger('click')
+  expect(desktop.findAll('button').map((control) => control.text())).toEqual(['Workspace bearbeiten'])
+  desktop.unmount()
+  const reopened = render(fetch)
+  await flushPromises()
+  expect(reopened.findAll('h2').map((heading) => heading.text())).toEqual(['Arbeit', 'Notizen'])
+  expect(reopened.get('article').element.style.gridColumn).toBe('span 1')
+  expect(reopened.find('article form, article select, summary').exists()).toBe(false)
+})
+
+test('keeps invalid drafts and asks before leaving, switching or removing the active Brix', async () => {
+  const confirm = vi.fn()
+  vi.stubGlobal('confirm', confirm)
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({
+      revision: 1, brix: [
+        { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } },
+        { id: 'links', type: 'link-collection', config: { title: 'Links', links: [] } },
+      ],
+    }) })
+    .mockResolvedValueOnce({ ok: false, status: 422 })
+  const desktop = render(fetch)
+  await flushPromises()
+  await startEditing(desktop)
+  const [notes, links] = desktop.findAll('article')
+  await button(notes, 'Bearbeiten').trigger('click')
+  await notes.get('textarea').setValue('Entwurf')
+  await notes.get('form').trigger('submit')
+  await flushPromises()
+  expect(desktop.get('[role=alert]').text()).toContain('Eingaben')
+  expect(notes.get('textarea').element.value).toBe('Entwurf')
+  confirm.mockReturnValue(false)
+  await button(desktop, 'Fertig').trigger('click')
+  await button(links, 'Bearbeiten').trigger('click')
+  await button(notes, 'Brix entfernen').trigger('click')
+  expect(confirm).toHaveBeenCalledTimes(3)
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(desktop.findAll('article form')).toHaveLength(1)
+  expect(notes.get('textarea').element.value).toBe('Entwurf')
+  confirm.mockReturnValue(true)
+  await button(links, 'Bearbeiten').trigger('click')
+  expect(desktop.findAll('article form')).toHaveLength(1)
+  expect(links.find('form').exists()).toBe(true)
+  expect(desktop.find('[role=alert]').exists()).toBe(false)
+  await button(notes, 'Bearbeiten').trigger('click')
+  expect(notes.get('textarea').element.value).toBe('Alt')
+  await notes.get('textarea').setValue('Verwerfen')
+  await button(desktop, 'Fertig').trigger('click')
+  expect(confirm).toHaveBeenCalledTimes(5)
+  expect(desktop.find('article form').exists()).toBe(false)
+  expect(notes.text()).toContain('Alt')
+})
+
+test('keeps the active draft on layout changes and a failed removal, then clears it after removal', async () => {
+  const confirm = vi.fn().mockReturnValue(true)
+  vi.stubGlobal('confirm', confirm)
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({
+      revision: 1, brix: [
+        { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } },
+        { id: 'links', type: 'link-collection', config: { title: 'Links', links: [] } },
+      ],
+    }) })
+    .mockImplementationOnce(async (_, request) => ({
+      ok: true, json: async () => ({ revision: 2, brix: JSON.parse(request.body).brix }),
+    }))
+    .mockResolvedValueOnce({ ok: false, status: 500 })
+    .mockImplementationOnce(async (_, request) => ({
+      ok: true, json: async () => ({ revision: 3, brix: JSON.parse(request.body).brix }),
+    }))
+  const desktop = render(fetch)
+  await flushPromises()
+  await startEditing(desktop)
+  const [notes] = desktop.findAll('article')
+  await button(notes, 'Bearbeiten').trigger('click')
+  await notes.get('textarea').setValue('Entwurf')
+  await notes.get('[aria-label="Brix-Größe"]').setValue('2')
+  await flushPromises()
+  expect(notes.get('textarea').element.value).toBe('Entwurf')
+  expect(JSON.parse(fetch.mock.calls[1][1].body).brix[0].config.content).toBe('Alt')
+  await button(notes, 'Brix entfernen').trigger('click')
+  await flushPromises()
+  expect(confirm).toHaveBeenCalledTimes(1)
+  expect(notes.get('textarea').element.value).toBe('Entwurf')
+  await button(notes, 'Brix entfernen').trigger('click')
+  await flushPromises()
+  expect(desktop.findAll('h2').map((heading) => heading.text())).toEqual(['Links'])
+  const links = desktop.get('article')
+  await button(links, 'Bearbeiten').trigger('click')
+  await links.get('[name=collection-title]').setValue('Entwurf')
+  await links.get('[name=collection-title]').setValue('Links')
+  await button(desktop, 'Fertig').trigger('click')
+  expect(confirm).toHaveBeenCalledTimes(2)
+  expect(desktop.find('article form').exists()).toBe(false)
 })

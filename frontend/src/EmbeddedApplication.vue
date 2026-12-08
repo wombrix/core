@@ -1,20 +1,20 @@
 <script>
-import { ref } from 'vue'
+import { useBrixDraft } from './useBrixDraft.js'
 
 export default {
   props: {
     config: { type: Object, required: true },
+    editing: Boolean,
   },
-  emits: ['change'],
+  emits: ['change', 'dirty'],
   setup(props, { emit }) {
-    const title = ref(props.config.title)
-    const url = ref(props.config.url)
+    const { draft } = useBrixDraft(props, emit)
 
     function save() {
-      emit('change', { title: title.value, url: url.value })
+      emit('change', { title: draft.value.title, url: draft.value.url })
     }
 
-    return { title, url, save }
+    return { draft, save }
   },
 }
 </script>
@@ -27,14 +27,11 @@ export default {
       <p><a :href="config.url" target="_blank" rel="noopener noreferrer">Anwendung direkt öffnen</a></p>
     </template>
     <p v-if="config.revoked" role="status">Die bisherige Adresse ist nicht mehr freigegeben.</p>
-    <details>
-      <summary>Einbettung bearbeiten</summary>
-      <form @submit.prevent="save">
-        <label>Titel <input v-model="title" required></label>
-        <label>Freigegebene Adresse <input v-model="url" type="url"></label>
-        <button type="submit">Einbettung speichern</button>
-      </form>
-    </details>
+    <form v-if="editing" @submit.prevent="save">
+      <label>Titel <input v-model="draft.title" required></label>
+      <label>Freigegebene Adresse <input v-model="draft.url" type="url"></label>
+      <button type="submit">Einbettung speichern</button>
+    </form>
   </section>
 </template>
 

@@ -1,15 +1,15 @@
 <script>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import { useBrixDraft } from './useBrixDraft.js'
 
 export default {
   props: {
     config: { type: Object, required: true },
+    editing: Boolean,
   },
-  emits: ['change'],
+  emits: ['change', 'dirty'],
   setup(props, { emit }) {
-    const title = ref(props.config.title)
-    const links = ref(props.config.links.map((link) => ({ ...link })))
-    const error = ref('')
+    const { draft, error } = useBrixDraft(props, emit)
     const visibleLinks = computed(() => props.config.links.filter((link) => isWebUrl(link.url)))
 
     function isWebUrl(value) {
@@ -21,20 +21,20 @@ export default {
     }
 
     function addLink() {
-      links.value.push({ title: '', url: '', icon: '' })
+      draft.value.links.push({ title: '', url: '', icon: '' })
     }
 
     function save() {
-      if (links.value.some((link) => !isWebUrl(link.url))) {
+      if (draft.value.links.some((link) => !isWebUrl(link.url))) {
         error.value = 'Gib für jeden Link eine gültige HTTP- oder HTTPS-Adresse ein.'
         return
       }
 
       error.value = ''
-      emit('change', { title: title.value, links: links.value.map((link) => ({ ...link, url: new URL(link.url).href })) })
+      emit('change', { title: draft.value.title, links: draft.value.links.map((link) => ({ ...link, url: new URL(link.url).href })) })
     }
 
-    return { title, links, error, visibleLinks, addLink, save }
+    return { draft, error, visibleLinks, addLink, save }
   },
 }
 </script>
@@ -50,29 +50,26 @@ export default {
       </li>
     </ul>
 
-    <details>
-      <summary>Links bearbeiten</summary>
-      <form @submit.prevent="save">
-        <label>Titel der Sammlung <input v-model="title" name="collection-title" required></label>
-        <fieldset v-for="(link, index) in links" :key="index">
-          <legend>Link {{ index + 1 }}</legend>
-          <label>Titel <input v-model="link.title" name="link-title" required></label>
-          <label>Adresse <input v-model="link.url" name="link-url" type="url" required></label>
-          <label>
-            Symbol
-            <select v-model="link.icon">
-              <option value="">Kein Symbol</option>
-              <option value="🔗">Link</option>
-              <option value="📁">Ordner</option>
-              <option value="⭐">Stern</option>
-            </select>
-          </label>
-          <button type="button" data-remove-link @click="links.splice(index, 1)">Link entfernen</button>
-        </fieldset>
-        <p v-if="error" role="alert">{{ error }}</p>
-        <button type="button" data-add-link @click="addLink">Link hinzufügen</button>
-        <button type="submit">Sammlung speichern</button>
-      </form>
-    </details>
+    <form v-if="editing" @submit.prevent="save">
+      <label>Titel der Sammlung <input v-model="draft.title" name="collection-title" required></label>
+      <fieldset v-for="(link, index) in draft.links" :key="index">
+        <legend>Link {{ index + 1 }}</legend>
+        <label>Titel <input v-model="link.title" name="link-title" required></label>
+        <label>Adresse <input v-model="link.url" name="link-url" type="url" required></label>
+        <label>
+          Symbol
+          <select v-model="link.icon">
+            <option value="">Kein Symbol</option>
+            <option value="🔗">Link</option>
+            <option value="📁">Ordner</option>
+            <option value="⭐">Stern</option>
+          </select>
+        </label>
+        <button type="button" data-remove-link @click="draft.links.splice(index, 1)">Link entfernen</button>
+      </fieldset>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <button type="button" data-add-link @click="addLink">Link hinzufügen</button>
+      <button type="submit">Sammlung speichern</button>
+    </form>
   </section>
 </template>
