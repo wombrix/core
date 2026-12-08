@@ -19,6 +19,7 @@ final readonly class DesktopAccess
     {
         $response = $this->respond($request, $route, $desktop);
         $response->headers->set('Cache-Control', 'no-store');
+        $response->headers->set('Content-Security-Policy', $this->workspace->framePolicy());
         return $response;
     }
 

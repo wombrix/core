@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
+import EmbeddedApplication from './EmbeddedApplication.vue'
 import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
 
@@ -8,6 +9,7 @@ const busy = ref(true)
 const error = ref('')
 const definitions = {
   'link-collection': { title: 'Link-Sammlung', component: LinkCollection, initial: { title: 'Meine Links', links: [] } },
+  'embedded-application': { title: 'Eingebettete Anwendung', component: EmbeddedApplication, initial: { title: 'Anwendung', url: '' } },
   markdown: { title: 'Text und Markdown', component: MarkdownBrix, initial: { title: 'Notizen', content: '' } },
 }
 

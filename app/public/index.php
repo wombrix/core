@@ -7,6 +7,7 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 use WomBrix\Core;
 use WomBrix\DesktopAccess;
+use WomBrix\EmbeddedTargets;
 use WomBrix\WorkspaceEndpoint;
 use WomBrix\WorkspaceStore;
 
@@ -24,9 +25,10 @@ $session = new Session(new NativeSessionStorage([
 ]));
 $hashFile = '/var/lib/wombrix/password.hash';
 $hash = is_readable($hashFile) ? trim((string) file_get_contents($hashFile)) : '';
+$frames = new EmbeddedTargets(explode(',', (string) getenv('WOMBRIX_EMBEDDED_URLS')));
 $core = new Core(
     (string) getenv('WOMBRIX_VERSION'),
     file_get_contents(dirname(__DIR__).'/desktop.html'),
-    new DesktopAccess($session, $hash, new WorkspaceEndpoint(new WorkspaceStore('/var/lib/wombrix/workspace/state.json'))),
+    new DesktopAccess($session, $hash, new WorkspaceEndpoint(new WorkspaceStore('/var/lib/wombrix/workspace/state.json'), $frames)),
 );
 $core->handle($request)->prepare($request)->send();

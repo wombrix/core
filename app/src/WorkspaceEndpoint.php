@@ -11,15 +11,27 @@ use Symfony\Component\HttpFoundation\Request;
 
 final readonly class WorkspaceEndpoint
 {
-    public function __construct(private WorkspaceStore $store)
+    public function __construct(private WorkspaceStore $store, private EmbeddedTargets $frames = new EmbeddedTargets([]))
     {
+    }
+
+    public function framePolicy(): string
+    {
+        return $this->frames->framePolicy();
     }
 
     public function handle(Request $request): JsonResponse
     {
         try {
             if ($request->isMethod('GET')) {
-                return new JsonResponse($this->store->load());
+                $workspace = $this->store->load();
+                foreach ($workspace['brix'] as &$brix) {
+                    if ($brix['type'] === 'embedded-application' && !$this->frames->allows($brix['config']['url'])) {
+                        $brix['config']['url'] = '';
+                        $brix['config']['revoked'] = true;
+                    }
+                }
+                return new JsonResponse($workspace);
             }
 
             $workspace = json_decode($request->getContent(), true);
@@ -54,6 +66,12 @@ final readonly class WorkspaceEndpoint
             $config = $brix['config'] ?? null;
             if (!is_string($config['title'] ?? null)) {
                 return false;
+            }
+            if (($brix['type'] ?? null) === 'embedded-application') {
+                if (!is_string($config['url'] ?? null) || !$this->frames->allows($config['url'])) {
+                    return false;
+                }
+                continue;
             }
             if (($brix['type'] ?? null) === 'markdown') {
                 if (!is_string($config['content'] ?? null)) {
