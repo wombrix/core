@@ -1,14 +1,15 @@
 <script>
 import { computed, ref, watch } from 'vue'
+import { useBrixDraft } from './useBrixDraft.js'
 
 export default {
   props: {
     config: { type: Object, required: true },
+    editing: Boolean,
   },
-  emits: ['change'],
+  emits: ['change', 'dirty'],
   setup(props, { emit }) {
-    const title = ref(props.config.title)
-    const source = ref(props.config.source)
+    const { draft } = useBrixDraft(props, emit)
     const state = ref('idle')
     const rows = ref([])
     const columns = computed(() => [...new Set(rows.value.flatMap(Object.keys))])
@@ -35,10 +36,10 @@ export default {
     }, { immediate: true })
 
     function save() {
-      emit('change', { title: title.value, source: source.value })
+      emit('change', { title: draft.value.title, source: draft.value.source })
     }
 
-    return { title, source, state, rows, columns, save }
+    return { draft, state, rows, columns, save }
   },
 }
 </script>
@@ -59,13 +60,10 @@ export default {
       </table>
       <p v-else>Keine Daten vorhanden.</p>
     </template>
-    <details>
-      <summary>Datenquelle bearbeiten</summary>
-      <form @submit.prevent="save">
-        <label>Titel <input v-model="title" required></label>
-        <label>Quell-ID <input v-model="source"></label>
-        <button type="submit">Datenquelle speichern</button>
-      </form>
-    </details>
+    <form v-if="editing" @submit.prevent="save">
+      <label>Titel <input v-model="draft.title" required></label>
+      <label>Quell-ID <input v-model="draft.source"></label>
+      <button type="submit">Datenquelle speichern</button>
+    </form>
   </section>
 </template>

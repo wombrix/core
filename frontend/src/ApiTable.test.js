@@ -8,7 +8,7 @@ test('shows loading, scalar rows and a saved source selection', async () => {
   let finish
   const fetch = vi.fn(() => new Promise((resolve) => { finish = resolve }))
   vi.stubGlobal('fetch', fetch)
-  const brix = mount(ApiTable, { props: { config: { title: 'Tabelle', source: 'work data' } } })
+  const brix = mount(ApiTable, { props: { editing: true, config: { title: 'Tabelle', source: 'work data' } } })
   expect(brix.get('[role=status]').text()).toContain('geladen')
   expect(fetch.mock.calls[0][0]).toBe('/api/table?source=work+data')
   finish({ ok: true, json: async () => ({ rows: [{ Name: '<b>Text</b>' }, { Count: 2 }] }) })
@@ -16,9 +16,10 @@ test('shows loading, scalar rows and a saved source selection', async () => {
   expect(brix.findAll('th').map((header) => header.text())).toEqual(['Name', 'Count'])
   expect(brix.get('td').text()).toBe('<b>Text</b>')
   expect(brix.find('td b').exists()).toBe(false)
+  await brix.get('form input[required]').setValue('Übersicht')
   await brix.get('form input:not([required])').setValue('other')
   await brix.get('form').trigger('submit')
-  expect(brix.emitted('change')[0][0]).toEqual({ title: 'Tabelle', source: 'other' })
+  expect(brix.emitted('change')[0][0]).toEqual({ title: 'Übersicht', source: 'other' })
 })
 
 test('shows no request without a source, distinguishes empty and failed results and ignores stale requests', async () => {
