@@ -1,11 +1,15 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import LinkCollection from './LinkCollection.vue'
+import MarkdownBrix from './MarkdownBrix.vue'
 
 const workspace = ref(null)
 const busy = ref(true)
 const error = ref('')
-const definitions = [{ id: 'link-collection', title: 'Link-Sammlung' }]
+const definitions = {
+  'link-collection': { title: 'Link-Sammlung', component: LinkCollection, initial: { title: 'Meine Links', links: [] } },
+  markdown: { title: 'Text und Markdown', component: MarkdownBrix, initial: { title: 'Notizen', content: '' } },
+}
 
 onMounted(async () => {
   try {
@@ -43,7 +47,7 @@ async function save(brix) {
 }
 
 function add(type) {
-  return save([...workspace.value.brix, { id: crypto.randomUUID(), type, config: { title: 'Meine Links', links: [] } }])
+  return save([...workspace.value.brix, { id: crypto.randomUUID(), type, config: definitions[type].initial }])
 }
 
 function edit(index, config) {
@@ -77,7 +81,7 @@ function remove(index) {
   <fieldset v-if="workspace" :disabled="busy">
     <legend>Workspace</legend>
     <div aria-label="Brix-Katalog">
-      <button v-for="definition in definitions" :key="definition.id" type="button" @click="add(definition.id)">
+      <button v-for="(definition, type) in definitions" :key="type" type="button" @click="add(type)">
         {{ definition.title }} hinzufügen
       </button>
     </div>
@@ -87,7 +91,7 @@ function remove(index) {
         :key="brix.id"
         :style="{ gridColumn: 'span ' + (brix.width ?? 1), gridRow: 'span ' + (brix.height ?? 1) }"
       >
-        <LinkCollection :config="brix.config" @change="edit(index, $event)" />
+        <component :is="definitions[brix.type].component" :config="brix.config" @change="edit(index, $event)" />
         <label>
           Breite
           <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
