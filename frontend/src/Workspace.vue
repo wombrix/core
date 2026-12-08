@@ -52,6 +52,12 @@ function edit(index, config) {
   return save(brix)
 }
 
+function resize(index, dimension, value) {
+  const brix = [...workspace.value.brix]
+  brix[index] = { ...brix[index], [dimension]: Number(value) }
+  return save(brix)
+}
+
 function move(from, to) {
   const brix = [...workspace.value.brix]
   const [item] = brix.splice(from, 1)
@@ -75,11 +81,49 @@ function remove(index) {
         {{ definition.title }} hinzufügen
       </button>
     </div>
-    <article v-for="(brix, index) in workspace.brix" :key="brix.id">
-      <LinkCollection :config="brix.config" @change="edit(index, $event)" />
-      <button type="button" :disabled="index === 0" @click="move(index, index - 1)">Nach oben</button>
-      <button type="button" :disabled="index === workspace.brix.length - 1" @click="move(index, index + 1)">Nach unten</button>
-      <button type="button" @click="remove(index)">Brix entfernen</button>
-    </article>
+    <div class="workspace-grid">
+      <article
+        v-for="(brix, index) in workspace.brix"
+        :key="brix.id"
+        :style="{ gridColumn: 'span ' + (brix.width ?? 1), gridRow: 'span ' + (brix.height ?? 1) }"
+      >
+        <LinkCollection :config="brix.config" @change="edit(index, $event)" />
+        <label>
+          Breite
+          <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
+            <option value="1">Einspaltig</option>
+            <option value="2">Zweispaltig</option>
+          </select>
+        </label>
+        <label>
+          Höhe
+          <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
+            <option value="1">Kompakt</option>
+            <option value="2">Hoch</option>
+          </select>
+        </label>
+        <button type="button" :disabled="index === 0" @click="move(index, index - 1)">Nach oben</button>
+        <button type="button" :disabled="index === workspace.brix.length - 1" @click="move(index, index + 1)">Nach unten</button>
+        <button type="button" @click="remove(index)">Brix entfernen</button>
+      </article>
+    </div>
   </fieldset>
 </template>
+
+<style scoped>
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(9rem, auto);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+article {
+  border: 1px solid #8a94a5;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+</style>

@@ -46,7 +46,9 @@ final readonly class WorkspaceEndpoint
         $ids = [];
         foreach ($workspace['brix'] as $brix) {
             if (!is_string($brix['id'] ?? null) || $brix['id'] === '' || isset($ids[$brix['id']])
-                || ($brix['type'] ?? null) !== 'link-collection') {
+                || ($brix['type'] ?? null) !== 'link-collection'
+                || !in_array($brix['width'] ?? 1, [1, 2], true)
+                || !in_array($brix['height'] ?? 1, [1, 2], true)) {
                 return false;
             }
             $ids[$brix['id']] = true;

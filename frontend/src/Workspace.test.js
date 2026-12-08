@@ -35,6 +35,16 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
   await flushPromises()
   expect(desktop.findAll('h2').map((title) => title.text())).toEqual(['Arbeit', 'Meine Links'])
 
+  await first.get('select[aria-label="Brix-Größe"]').setValue('2')
+  await flushPromises()
+  expect(desktop.findAll('article')[0].attributes('style')).toContain('span 2')
+  expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).brix[0].width).toBe(2)
+
+  await first.get('select[aria-label="Brix-Höhe"]').setValue('2')
+  await flushPromises()
+  expect(desktop.findAll('article')[0].element.style.gridRow).toBe('span 2')
+  expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).brix[0].height).toBe(2)
+
   const button = (article, text) => desktop.findAll('article')[article].findAll('button').find((control) => control.text() === text)
   await button(0, 'Nach unten').trigger('click')
   await flushPromises()

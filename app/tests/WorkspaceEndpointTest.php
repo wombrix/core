@@ -25,7 +25,7 @@ final class WorkspaceEndpointTest extends TestCase
         $session->set('authenticated', true);
         $session->set('csrf', 'token');
         self::assertSame(['revision' => 0, 'brix' => []], json_decode($core->handle($get)->getContent(), true));
-        $item = ['id' => 'a', 'type' => 'link-collection', 'config' => [
+        $item = ['id' => 'a', 'type' => 'link-collection', 'width' => 2, 'height' => 2, 'config' => [
             'title' => 'Arbeit',
             'links' => [['title' => 'Beispiel', 'url' => 'https://example.org/', 'icon' => '⭐']],
         ]];
@@ -45,6 +45,8 @@ final class WorkspaceEndpointTest extends TestCase
                 ['revision' => 0, 'brix' => [$item, $item]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['type' => 'unknown'])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['config' => []])]],
+                ['revision' => 0, 'brix' => [array_replace($item, ['width' => 3])]],
+                ['revision' => 0, 'brix' => [array_replace($item, ['height' => '2'])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['config' => ['title' => 'T']])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['config' => ['title' => 'T', 'links' => ['a' => []]]])]],
             ] as $invalid) {
@@ -58,6 +60,7 @@ final class WorkspaceEndpointTest extends TestCase
                 self::assertSame(422, $core->handle($put(['revision' => 0, 'brix' => [$invalidItem]]))->getStatusCode());
             }
             $second = array_replace($item, ['id' => 'b', 'config' => ['title' => 'Privat', 'links' => []]]);
+            unset($second['width'], $second['height']);
             $request = $put(['revision' => 0, 'brix' => [$item, $second]]);
             self::assertSame(['revision' => 1, 'brix' => [$item, $second]], json_decode($core->handle($request)->getContent(), true));
             self::assertSame(409, $core->handle($request)->getStatusCode());
