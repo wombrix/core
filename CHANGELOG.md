@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/wombrix/core/compare/v1.7.0...v1.8.0) (2026-12-08)
+
+
+### Features
+
+* Workspace ansehen und bearbeiten ([#39](https://github.com/wombrix/core/issues/39)) ([d88ddd1](https://github.com/wombrix/core/commit/d88ddd17fb6696ee949bdabf465ae1719b1f5c26))
+
 ## [1.7.0](https://github.com/wombrix/core/compare/v1.6.0...v1.7.0) (2026-12-08)
 
 
