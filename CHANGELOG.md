@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/wombrix/core/compare/v1.5.0...v1.6.0) (2026-12-08)
+
+
+### Features
+
+* Freigegebene Anwendungen einbetten ([#30](https://github.com/wombrix/core/issues/30)) ([22c9fce](https://github.com/wombrix/core/commit/22c9fce2e6f3b1352b7e0b46d1c9e9f2e6db71bb))
+
 ## [1.5.0](https://github.com/wombrix/core/compare/v1.4.0...v1.5.0) (2026-12-08)
 
 
