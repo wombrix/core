@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/wombrix/core/compare/v1.3.0...v1.4.0) (2026-12-08)
+
+
+### Features
+
+* Brix im Workspace-Raster skalieren ([#28](https://github.com/wombrix/core/issues/28)) ([bf4aecb](https://github.com/wombrix/core/commit/bf4aecbfeb0a5bf96f2fd1146f5f578667b6f027))
+
 ## [1.3.0](https://github.com/wombrix/core/compare/v1.2.0...v1.3.0) (2026-12-08)
 
 
