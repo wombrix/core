@@ -20,7 +20,10 @@ function button(wrapper, label) {
 }
 
 async function startEditing(desktop) {
-  await button(desktop, 'Workspace bearbeiten').trigger('click')
+  const control = button(desktop, 'Workspace bearbeiten')
+  expect(control.element.closest('fieldset').disabled).toBe(false)
+  expect(desktop.find('[role=alert]').exists()).toBe(false)
+  await control.trigger('click')
 }
 
 test('loads a workspace and saves adding, editing, reordering and removing independent collections', async () => {
@@ -38,7 +41,12 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
   await add.trigger('click')
   await flushPromises()
   expect(desktop.findAll('article')).toHaveLength(2)
-  expect(fetch.mock.calls[1][1].headers['X-CSRF-Token']).toBe('token')
+  expect(fetch.mock.calls[0]).toEqual(['/api/workspace'])
+  expect(fetch.mock.calls[1]).toEqual(['/api/workspace', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': 'token' },
+    body: expect.any(String),
+  }])
 
   const first = desktop.findAll('article')[0]
   const edit = button(first, 'Bearbeiten')
@@ -69,19 +77,27 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
   await button(desktop.findAll('article')[1], 'Nach oben').trigger('click')
   await flushPromises()
   expect(desktop.findAll('h2').map((title) => title.text())).toEqual(['Arbeit', 'Meine Links'])
+  await button(first, 'Bearbeiten').trigger('click')
+  await first.get('[name=collection-title]').setValue('Entwurf')
+  const confirm = vi.fn().mockReturnValue(false)
+  vi.stubGlobal('confirm', confirm)
   await button(desktop.findAll('article')[1], 'Brix entfernen').trigger('click')
   await flushPromises()
+  expect(confirm).not.toHaveBeenCalled()
+  expect(first.get('[name=collection-title]').element.value).toBe('Entwurf')
   expect(desktop.findAll('h2').map((title) => title.text())).toEqual(['Arbeit'])
 })
 
 test('reports loading and saving errors without discarding the loaded workspace', async () => {
-  const failed = render(vi.fn().mockResolvedValue({ ok: false }))
+  const failed = render(vi.fn().mockResolvedValue({
+    ok: false, json: async () => ({ revision: 1, brix: [] }),
+  }))
   await flushPromises()
   expect(failed.get('[role=alert]').text()).toContain('geladen')
   const fetch = vi.fn()
     .mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 0, brix: [] }) })
     .mockResolvedValueOnce({ ok: false, status: 409 })
-    .mockResolvedValueOnce({ ok: false, status: 500 })
+    .mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({ revision: 1, brix: [] }) })
   const desktop = render(fetch)
   await flushPromises()
   await startEditing(desktop)
@@ -194,6 +210,7 @@ test('keeps invalid drafts and asks before leaving, switching or removing the ac
   await button(links, 'Bearbeiten').trigger('click')
   await button(notes, 'Brix entfernen').trigger('click')
   expect(confirm).toHaveBeenCalledTimes(3)
+  expect(confirm).toHaveBeenCalledWith('Ungespeicherte Eingaben verwerfen?')
   expect(fetch).toHaveBeenCalledTimes(2)
   expect(desktop.findAll('article form')).toHaveLength(1)
   expect(notes.get('textarea').element.value).toBe('Entwurf')
@@ -252,4 +269,20 @@ test('keeps the active draft on layout changes and a failed removal, then clears
   await button(desktop, 'Fertig').trigger('click')
   expect(confirm).toHaveBeenCalledTimes(2)
   expect(desktop.find('article form').exists()).toBe(false)
+})
+
+test('disables write controls while a workspace save is pending and enables them afterward', async () => {
+  let complete
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 0, brix: [] }) })
+    .mockImplementationOnce(() => new Promise((resolve) => { complete = resolve }))
+  const desktop = render(fetch)
+  await flushPromises()
+  await startEditing(desktop)
+  await button(desktop, 'Text und Markdown hinzufügen').trigger('click')
+  expect(desktop.get('fieldset').element.disabled).toBe(true)
+  complete({ ok: true, json: async () => ({ revision: 1, brix: [] }) })
+  await flushPromises()
+  expect(desktop.get('fieldset').element.disabled).toBe(false)
+  expect(button(desktop, 'Fertig')).toBeDefined()
 })
