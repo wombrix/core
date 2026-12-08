@@ -8,6 +8,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use WomBrix\Core;
 use WomBrix\DesktopAccess;
+use WomBrix\WorkspaceEndpoint;
+use WomBrix\WorkspaceStore;
 
 final class CoreTest extends TestCase
 {
@@ -39,6 +41,6 @@ final class CoreTest extends TestCase
 
     private function core(): Core
     {
-        return new Core('1.2.3', '', new DesktopAccess(new Session(new MockArraySessionStorage()), ''));
+        return new Core('1.2.3', '', new DesktopAccess(new Session(new MockArraySessionStorage()), '', new WorkspaceEndpoint(new WorkspaceStore('/unused'))));
     }
 }

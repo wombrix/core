@@ -65,23 +65,6 @@ Avoid unnecessary duplication between documentation files. Reference authoritati
 
 The product vision must remain independent of specific implementation technologies wherever possible.
 
-## Autonomous and Incremental Implementation
-
-Once an implementation scope has been explicitly approved, agents are expected to proceed autonomously within that scope.
-
-- Do not introduce redundant approval steps.
-- Prefer working software over speculative conceptual completeness.
-- Resolve reversible implementation decisions independently.
-- Validate experimental questions through implementation.
-- Defer questions that are irrelevant to the current increment.
-- Continue independent work when individual tasks are blocked.
-- Deliver small, usable and deployable increments as early as possible.
-- Feed practical findings back into the project documentation and architecture.
-
-An unresolved conceptual question is not an implementation blocker unless it prevents a correct, secure or reasonably reversible implementation.
-
-Existing security requirements, repository policies, mandatory reviews and quality gates must not be bypassed.
-
 ## Vor der Umsetzung
 
 - Ordne jeden Featurewunsch anhand von [ADR-0001](docs/architecture/adr-0001-artefakte-und-repositories.md) einem Quell-Repository und einem betroffenen Artefakt zu. Das ADR ist maßgeblich für Paketgrenzen und Auslagerungen.

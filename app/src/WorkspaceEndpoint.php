@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WomBrix;
+
+use JsonException;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+
+final readonly class WorkspaceEndpoint
+{
+    public function __construct(private WorkspaceStore $store)
+    {
+    }
+
+    public function handle(Request $request): JsonResponse
+    {
+        try {
+            if ($request->isMethod('GET')) {
+                return new JsonResponse($this->store->load());
+            }
+
+            $workspace = json_decode($request->getContent(), true);
+            if (!$this->isValid($workspace)) {
+                return new JsonResponse(['error' => 'invalid_workspace'], 422);
+            }
+
+            $saved = $this->store->save($workspace['revision'], $workspace['brix']);
+            return $saved === null
+                ? new JsonResponse(['error' => 'revision_conflict'], 409)
+                : new JsonResponse($saved);
+        } catch (RuntimeException | JsonException) {
+            return new JsonResponse(['error' => 'storage_unavailable'], 503);
+        }
+    }
+
+    private function isValid(mixed $workspace): bool
+    {
+        if (!is_int($workspace['revision'] ?? null) || !is_array($workspace['brix'] ?? null)
+            || !array_is_list($workspace['brix'])) {
+            return false;
+        }
+
+        $ids = [];
+        foreach ($workspace['brix'] as $brix) {
+            if (!is_string($brix['id'] ?? null) || $brix['id'] === '' || isset($ids[$brix['id']])
+                || ($brix['type'] ?? null) !== 'link-collection') {
+                return false;
+            }
+            $ids[$brix['id']] = true;
+            $config = $brix['config'] ?? null;
+            if (!is_string($config['title'] ?? null) || !is_array($config['links'] ?? null)
+                || !array_is_list($config['links'])) {
+                return false;
+            }
+            foreach ($config['links'] as $link) {
+                if (!is_string($link['url'] ?? null) || !is_string($link['title'] ?? null)
+                    || !in_array($link['icon'] ?? null, ['', '🔗', '📁', '⭐'], true)
+                    || !in_array(parse_url($link['url'], PHP_URL_SCHEME), ['http', 'https'], true)
+                    || !filter_var($link['url'], FILTER_VALIDATE_URL)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+}

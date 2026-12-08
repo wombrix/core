@@ -1,5 +1,11 @@
 # WomBrix benutzen
 
-Öffne die vom Betreiber angegebene HTTPS-Adresse. Gib auf der Anmeldeseite dein Passwort ein. Mit **Abmelden** beendest du die Sitzung.
+Öffne die vom Betreiber angegebene HTTP-Adresse im Heimnetz. Die Startseite zeigt den WomBrix-Desktop. Unten auf der Startseite zeigt der Footer die laufende Version. Vergleiche die Nummer mit dem GitHub Release, etwa `Version 1.1.0` mit dem Tag `v1.1.0`. Unter `/health` kannst du dieselbe Version und die Erreichbarkeit als JSON prüfen.
 
-Im Footer siehst du die laufende Version. Vergleiche sie mit dem GitHub Release, etwa `Version 1.1.0` mit dem Tag `v1.1.0`. Der Healthcheck unter `/health` meldet dieselbe Version und die Erreichbarkeit als JSON.
+## Geschützter Desktop
+
+Öffne die vom Betreiber angegebene HTTPS-Adresse. Gib auf der Anmeldeseite dein Passwort ein. Mit **Abmelden** beendest du die Sitzung. Der Healthcheck bleibt separat erreichbar.
+
+## Link-Sammlungen im Workspace
+
+Wähle im Brix-Katalog **Link-Sammlung hinzufügen**. Unter **Links bearbeiten** kannst du den Namen der Sammlung, Linktitel, HTTP- oder HTTPS-Adressen und Symbole ändern. Speichere die Sammlung im Formular. Verschiebe oder entferne Brix über die Schaltflächen an der Sammlung. Mehrere Sammlungen behalten ihre eigenen Einstellungen und werden auf dem Server gespeichert.
