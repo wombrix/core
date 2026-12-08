@@ -33,14 +33,14 @@ final readonly class DesktopAccess
             return new Response('Desktop access has not been configured', 503);
         }
 
-        if ($route === 'workspace') {
+        if ($route === 'workspace' || $route === 'table') {
             if (!$this->session->get('authenticated', false)) {
                 return new Response('Authentication required', 401);
             }
             if ($request->isMethod('PUT') && !hash_equals($this->session->get('csrf'), (string) $request->headers->get('X-CSRF-Token'))) {
                 return new Response('Invalid CSRF token', 403);
             }
-            return $this->workspace->handle($request);
+            return $route === 'table' ? $this->workspace->table($request) : $this->workspace->handle($request);
         }
 
         if ($request->isMethod('POST')) {

@@ -13,6 +13,7 @@ COPY app/src app/src
 RUN composer install --no-dev --no-interaction --optimize-autoloader --no-progress
 
 FROM php:8.2-apache
+RUN php --ri curl > /dev/null
 WORKDIR /opt/wombrix
 COPY --from=dependencies /opt/wombrix/vendor vendor
 COPY app/src app/src

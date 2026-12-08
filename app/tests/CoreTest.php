@@ -39,6 +39,17 @@ final class CoreTest extends TestCase
         }
     }
 
+    public function testLogoutAndTablesOnlyAcceptTheirIntendedMethods(): void
+    {
+        $core = $this->core();
+        $logout = $core->handle(Request::create('/logout'));
+        self::assertSame(405, $logout->getStatusCode());
+        self::assertSame('POST', $logout->headers->get('Allow'));
+        $table = $core->handle(Request::create('/api/table', 'POST'));
+        self::assertSame(405, $table->getStatusCode());
+        self::assertSame('GET', $table->headers->get('Allow'));
+    }
+
     private function core(): Core
     {
         return new Core('1.2.3', '', new DesktopAccess(new Session(new MockArraySessionStorage()), '', new WorkspaceEndpoint(new WorkspaceStore('/unused'))));

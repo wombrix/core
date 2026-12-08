@@ -19,3 +19,7 @@ Wähle im Brix-Katalog **Text und Markdown hinzufügen**. Unter **Text bearbeite
 ## Freigegebene Anwendung einbetten
 
 Wähle **Eingebettete Anwendung hinzufügen** und speichere Titel und die vom Betreiber freigegebene HTTPS-Adresse. Manche Anwendungen verweigern die Einbettung oder benötigen Browserfunktionen, die im eingebetteten Fenster gesperrt sind. Wähle dann **Anwendung direkt öffnen**.
+
+## API-Tabelle
+
+Wähle **API-Tabelle hinzufügen** und gib unter **Datenquelle bearbeiten** die vom Betreiber genannte Quell-ID an. Beim Öffnen des Workspace lädt WomBrix die Daten. Eine leere Antwort und ein Ladefehler erscheinen getrennt.

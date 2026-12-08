@@ -11,13 +11,18 @@ use Symfony\Component\HttpFoundation\Request;
 
 final readonly class WorkspaceEndpoint
 {
-    public function __construct(private WorkspaceStore $store, private EmbeddedTargets $frames = new EmbeddedTargets([]))
+    public function __construct(private WorkspaceStore $store, private EmbeddedTargets $frames = new EmbeddedTargets([]), private ApiTables $tables = new ApiTables([]))
     {
     }
 
     public function framePolicy(): string
     {
         return $this->frames->framePolicy();
+    }
+
+    public function table(Request $request): JsonResponse
+    {
+        return $this->tables->handle($request);
     }
 
     public function handle(Request $request): JsonResponse
@@ -69,6 +74,12 @@ final readonly class WorkspaceEndpoint
             }
             if (($brix['type'] ?? null) === 'embedded-application') {
                 if (!is_string($config['url'] ?? null) || !$this->frames->allows($config['url'])) {
+                    return false;
+                }
+                continue;
+            }
+            if (($brix['type'] ?? null) === 'api-table') {
+                if (!is_string($config['source'] ?? null)) {
                     return false;
                 }
                 continue;

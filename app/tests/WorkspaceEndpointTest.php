@@ -24,7 +24,9 @@ final class WorkspaceEndpointTest extends TestCase
         $get = Request::create('https://localhost/api/workspace');
         self::assertSame(401, $core->handle($get)->getStatusCode());
 
+        self::assertSame(401, $core->handle(Request::create('https://localhost/api/table?source=unknown'))->getStatusCode());
         $session->set('authenticated', true);
+        self::assertSame(404, $core->handle(Request::create('https://localhost/api/table?source=unknown'))->getStatusCode());
         $session->set('csrf', 'token');
         self::assertSame("frame-ancestors 'none'; frame-src https://files.example:8443 https://other.example", $core->handle(Request::create('https://localhost/'))->headers->get('Content-Security-Policy'));
         self::assertSame(['revision' => 0, 'brix' => []], json_decode($core->handle($get)->getContent(), true));
@@ -48,6 +50,7 @@ final class WorkspaceEndpointTest extends TestCase
                 ['revision' => 0, 'brix' => [$item, $item]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['type' => 'unknown'])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['type' => 'markdown'])]],
+                ['revision' => 0, 'brix' => [array_replace($item, ['type' => 'api-table'])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['config' => []])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['width' => 3])]],
                 ['revision' => 0, 'brix' => [array_replace($item, ['height' => '2'])]],
@@ -73,7 +76,8 @@ final class WorkspaceEndpointTest extends TestCase
                 $invalidFrame['config']['url'] = $url;
                 self::assertSame(422, $core->handle($put(['revision' => 0, 'brix' => [$invalidFrame]]))->getStatusCode());
             }
-            $brix = [$item, $second, $notes, $frame, $emptyFrame];
+            $table = ['id' => 'table', 'type' => 'api-table', 'config' => ['title' => 'Tabelle', 'source' => 'orders']];
+            $brix = [$item, $second, $notes, $frame, $emptyFrame, $table];
             $request = $put(['revision' => 0, 'brix' => $brix]);
             self::assertSame(['revision' => 1, 'brix' => $brix], json_decode($core->handle($request)->getContent(), true));
             self::assertSame(409, $core->handle($request)->getStatusCode());
