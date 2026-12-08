@@ -22,7 +22,9 @@ mkdir "$WOMBRIX_DATA_DIR"
 "${compose[@]}" up -d --pull never
 curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 "http://127.0.0.1:$WOMBRIX_PORT/health" |
   jq -e --arg version "$version" '. == {status: "ok", version: $version}'
-html=$(curl --fail --silent --show-error "http://127.0.0.1:$WOMBRIX_PORT/")
+test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:$WOMBRIX_PORT/")" = 403
+test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:$WOMBRIX_PORT/desktop.html")" = 404
+html=$("${compose[@]}" exec -T core cat /opt/wombrix/app/desktop.html)
 asset=$(printf '%s\n' "$html" | sed -n 's/.*src="\(\/assets\/[^"]*\.js\)".*/\1/p')
 test -n "$asset"
 curl --fail --silent --show-error "http://127.0.0.1:$WOMBRIX_PORT$asset" -o /dev/null

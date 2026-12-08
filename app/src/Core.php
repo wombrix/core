@@ -16,7 +16,7 @@ use Symfony\Component\Routing\RouteCollection;
 
 final readonly class Core
 {
-    public function __construct(private string $version, private string $desktop)
+    public function __construct(private string $version, private string $desktop, private DesktopAccess $access)
     {
     }
 
@@ -25,6 +25,8 @@ final readonly class Core
         $routes = new RouteCollection();
         $routes->add('desktop', new Route('/', methods: ['GET']));
         $routes->add('health', new Route('/health', methods: ['GET']));
+        $routes->add('login', new Route('/login', methods: ['GET', 'POST']));
+        $routes->add('logout', new Route('/logout', methods: ['POST']));
         $matcher = new UrlMatcher($routes, (new RequestContext())->fromRequest($request));
 
         try {
@@ -35,8 +37,8 @@ final readonly class Core
             return new Response('', 404);
         }
 
-        return $route === 'desktop'
-            ? new Response($this->desktop)
-            : new JsonResponse(['status' => 'ok', 'version' => $this->version]);
+        return $route === 'health'
+            ? new JsonResponse(['status' => 'ok', 'version' => $this->version])
+            : $this->access->handle($request, $route, $this->desktop);
     }
 }

@@ -4,6 +4,8 @@ services:
     image: ${WOMBRIX_IMAGE:?Set WOMBRIX_IMAGE to the release image digest}
     ports:
       - "${WOMBRIX_PORT:-8082}:80"
+    environment:
+      WOMBRIX_TRUSTED_PROXY: ${WOMBRIX_TRUSTED_PROXY:-}
     volumes:
       - type: bind
         source: ${WOMBRIX_DATA_DIR:-./data}
