@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0](https://github.com/wombrix/core/compare/v1.2.0...v1.3.0) (2026-12-08)
+
+
+### Features
+
+* Persönlichen Workspace mit Link-Sammlungen speichern ([#27](https://github.com/wombrix/core/issues/27)) ([0e66534](https://github.com/wombrix/core/commit/0e6653475034852760404aa2ee19af5c1933f886))
+
+## [1.2.0](https://github.com/wombrix/core/compare/v1.1.0...v1.2.0) (2026-12-08)
+
+
+### Features
+
+* Desktop mit Betreiberanmeldung schützen ([#26](https://github.com/wombrix/core/issues/26)) ([ec5de4a](https://github.com/wombrix/core/commit/ec5de4a3b96de9cb6a562c2406bffc37410ceb1c))
+
 ## [1.1.0](https://github.com/wombrix/core/compare/v1.0.0...v1.1.0) (2026-12-07)
 
 
