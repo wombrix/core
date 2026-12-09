@@ -55,6 +55,8 @@ final class DesktopAccessTest extends TestCase
         self::assertStringContainsString('<main>Desktop</main>', $desktop->getContent());
         self::assertStringContainsString('no-store', $desktop->headers->get('Cache-Control'));
         self::assertStringContainsString('<form method="post" action="/logout"><input type="hidden" name="csrf" value="'.$session->get('csrf').'"><button type="submit" class="icon-button" aria-label="Abmelden" title="Abmelden">', $desktop->getContent());
+        self::assertStringContainsString('<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="', $desktop->getContent());
+        self::assertStringContainsString('</svg></button></form></body>', $desktop->getContent());
         self::assertSame(403, $core->handle(Request::create('https://localhost/logout', 'POST', ['csrf' => $token]))->getStatusCode());
         $logout = $core->handle(Request::create('https://localhost/logout', 'POST', ['csrf' => $session->get('csrf')]));
         self::assertSame(303, $logout->getStatusCode());
