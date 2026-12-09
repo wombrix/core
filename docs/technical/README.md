@@ -82,7 +82,9 @@ Die Vue-Komponente `Workspace` startet bei jedem Aufruf im Ansichtsmodus und ver
 
 Maximieren und Einklappen sind Ansichtsstatus im Browser. Das Rasterelement bleibt an seiner Position. CSS positioniert die maximierte Kachel über dem Raster und blendet beim Einklappen den Inhalt aus. Die Brix-Komponente samt iframe bleibt dabei eingehängt.
 
-Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit.
+Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit. Jeder Tab kann `columns` als positive, in JavaScript exakt darstellbare ganze Zahl speichern. Ohne das Feld gelten zwei Spalten. Die Einstellung wird mit dem Tab im persönlichen Workspace gespeichert. PUT lehnt ungültige Spaltenzahlen mit HTTP 422 ab.
+
+Die Rasterbreite berücksichtigt alle konfigurierten Spalten mit einer Mindestbreite von `14rem` und einem Abstand von `1rem`. Angelegt werden nur CSS-Grid-Spuren, die vorhandene Brix belegen können. Bei weniger Platz scrollt der Tab horizontal. Ist eine Brix breiter als ihr Tab, begrenzt die Oberfläche nur die sichtbare Spaltenbelegung.
 
 Der Markdown-Typ speichert `title` und `content` als Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert den gespeicherten Inhalt mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle. Der visuelle Editor verwendet ProseMirror mit denselben Markdown-Tokens, wobei er Linkziele auch bei der Eingabe und beim Einfügen aus der Zwischenablage prüft.
 
