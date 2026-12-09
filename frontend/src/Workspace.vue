@@ -7,6 +7,7 @@ import EmbeddedApplication from './EmbeddedApplication.vue'
 import IconButton from './IconButton.vue'
 import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
+import WorkspaceColumns from './WorkspaceColumns.vue'
 import WorkspaceTabs from './WorkspaceTabs.vue'
 import { imageStyle } from './imageStyle.js'
 import { defaultWorkspaceTheme, themeStyles } from './workspaceTheme.js'
@@ -26,6 +27,13 @@ const tabAction = ref('')
 const tabIdPrefix = useId()
 const activeIndex = computed(() => workspace.value.tabs.findIndex((tab) => tab.id === activeId.value))
 const activeTab = computed(() => workspace.value.tabs[activeIndex.value])
+const activeColumns = computed(() => activeTab.value.columns ?? 2)
+const activeGrid = computed(() => {
+  const columns = activeColumns.value
+  const totalWidth = activeTab.value.brix.reduce((sum, item) => sum + (item.width ?? 1), 0)
+  // The grid width accounts for every column. CSS tracks are only needed where Brix can be placed.
+  return { '--column-count': columns, '--track-count': Math.min(columns, Math.max(1, totalWidth)) }
+})
 const otherTabs = computed(() => workspace.value.tabs.filter((tab) => tab.id !== activeId.value))
 let editorButton
 const collapsed = ref(new Set())
@@ -104,6 +112,12 @@ async function save(tabs, selected = activeId.value, settings = workspace.value.
 function replaceActiveBrix(brix) {
   const tabs = [...workspace.value.tabs]
   tabs[activeIndex.value] = { ...activeTab.value, brix }
+  return save(tabs)
+}
+
+function updateColumns(columns) {
+  const tabs = [...workspace.value.tabs]
+  tabs[activeIndex.value] = { ...activeTab.value, columns }
   return save(tabs)
 }
 
@@ -302,6 +316,7 @@ async function remove(index) {
         :label="editing ? 'Fertig' : 'Workspace bearbeiten'"
         @click="toggleMode"
       />
+      <WorkspaceColumns v-if="editing && !settingsActive" :key="activeId" :columns="activeColumns" @save="updateColumns" />
       <details v-if="editing && !settingsActive">
         <summary>Brix hinzufügen</summary>
         <div aria-label="Brix-Katalog">
@@ -320,11 +335,11 @@ async function remove(index) {
       :hidden="settingsActive || tabIndex !== activeIndex"
       tabindex="0"
     >
-      <div v-if="!settingsActive && tabIndex === activeIndex" class="workspace-grid">
+      <div v-if="!settingsActive && tabIndex === activeIndex" class="workspace-grid" :style="activeGrid">
         <article
           v-for="(brix, index) in tab.brix"
           :key="brix.id"
-          :style="{ gridColumn: 'span ' + (brix.width ?? 1), gridRow: 'span ' + (brix.height ?? 1) }"
+          :style="{ gridColumn: 'span ' + Math.min(brix.width ?? 1, activeColumns), gridRow: 'span ' + (brix.height ?? 1) }"
           :inert.attr="maximized !== null && maximized !== brix.id ? '' : null"
         >
           <div class="brix-panel" :style="brixAppearance(brix.appearance)" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
@@ -446,6 +461,10 @@ article :deep(a) {
   color: inherit;
 }
 
+[role='tabpanel'] {
+  overflow-x: auto;
+}
+
 .brix-actions {
   display: flex;
   flex-wrap: wrap;
@@ -460,15 +479,22 @@ article :deep(a) {
 
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.75rem;
 }
 
 .workspace-grid {
+  --column-min: 14rem;
+  --grid-gap: 1rem;
+  --total-gap: calc((var(--column-count) - 1) * var(--grid-gap));
+  --minimum-width: calc(var(--column-count) * var(--column-min) + var(--total-gap));
+  --column-width: max(var(--column-min), calc((100% - var(--total-gap)) / var(--column-count)));
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  inline-size: max(100%, var(--minimum-width));
+  grid-template-columns: repeat(var(--track-count), var(--column-width));
   grid-auto-rows: minmax(9rem, auto);
-  gap: 1rem;
+  gap: var(--grid-gap);
   margin-top: 1rem;
 }
 

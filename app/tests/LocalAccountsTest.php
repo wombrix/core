@@ -63,7 +63,7 @@ final class LocalAccountsTest extends TestCase
         self::assertSame(['revision' => 0, 'tabs' => [$emptyTab]], $this->workspace($ellaCore, $workspace));
 
         $brix = [['id' => 'notes', 'type' => 'markdown', 'config' => ['title' => 'Private', 'content' => 'Only Ella']]];
-        $tabs = [$emptyTab, ['id' => 'private', 'title' => 'Privat', 'brix' => $brix]];
+        $tabs = [$emptyTab, ['id' => 'private', 'title' => 'Privat', 'brix' => $brix, 'columns' => 5]];
         $ellaSettings = ['title' => 'Ellas Workspace'];
         $payload = ['revision' => 0, 'tabs' => $tabs, 'settings' => $ellaSettings, 'account' => 'operator'];
         $write = Request::create(

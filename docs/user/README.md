@@ -22,6 +22,8 @@ Mit dem Haken **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular ge
 
 Die Symbole oben an einer Brix maximieren oder klappen die Kachel ein. Maximiert füllt sie das App-Fenster. Mit dem Wiederherstellen-Symbol oder **Escape** (bei Fokus in WomBrix) kehrst du zur Rasteransicht zurück. Im eingeklappten Zustand bleiben Titel und Ansichtsaktionen erreichbar. Das Rasterlayout bleibt gespeichert.
 
+Im Bearbeitungsmodus änderst du mit **Spalten** und **Spalten speichern** die Spaltenzahl des aktuellen Tabs. Ältere Tabs ohne Einstellung und neu angelegte Tabs beginnen mit zwei Spalten. Bei wenig Platz kannst du im Tab horizontal scrollen. In einem einspaltigen Tab erscheint auch eine zweispaltig eingestellte Brix in einer Spalte. Ihre eingestellte Breite bleibt beim Wechsel zu einem breiteren Raster erhalten.
+
 ## Workspace-Titel ändern
 
 Öffne **Workspace bearbeiten** und wähle den System-Tab **Einstellungen** am Ende der Tab-Leiste. Gib unter **Workspace-Titel** den gewünschten Namen ein und wähle **Titel speichern**. Der Name erscheint als Überschrift und bleibt beim nächsten Öffnen deines Workspace erhalten. Der Standardtitel lautet **WomBrix**. Mit **Fertig** verlässt du die Einstellungen und kehrst zu deinem zuletzt geöffneten Inhaltstab zurück.

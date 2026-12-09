@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.10.0](https://github.com/wombrix/core/compare/v1.9.0...v1.10.0) (2026-12-09)
+
+
+### Features
+
+* Lokale Konten und getrennte Workspace-Daten ([#53](https://github.com/wombrix/core/issues/53)) ([1e770a2](https://github.com/wombrix/core/commit/1e770a27c3839a4dde6d4e18383c0d275e4bda94))
+* Markdown-Brix visuell bearbeiten ([#55](https://github.com/wombrix/core/issues/55)) ([8597b77](https://github.com/wombrix/core/commit/8597b77e13a00be2450bb342811b99b9f246836d))
+
 ## [1.9.0](https://github.com/wombrix/core/compare/v1.8.0...v1.9.0) (2026-12-09)
 
 
