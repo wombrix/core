@@ -19,6 +19,7 @@ test('replaces an image and clears it independently', async () => {
     }
   })
   const input = view.get('input')
+  expect(view.get('fieldset').element.disabled).toBe(false)
   expect(input.attributes('accept')).toBe('image/png,image/jpeg,image/webp')
   await choose(input, [])
   expect(view.emitted('change')).toBeUndefined()
@@ -27,7 +28,7 @@ test('replaces an image and clears it independently', async () => {
   await choose(input, [new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'big.png', { type: 'image/png' })])
   expect(view.get('[role=alert]').text()).toContain('2 MiB')
 
-  const file = new File(['test'], 'new.png', { type: 'image/png' })
+  const file = new File([new Uint8Array(2 * 1024 * 1024)], 'new.png', { type: 'image/png' })
   await choose(input, [file])
   expect(reader.file).toBe(file)
   expect(view.get('fieldset').element.disabled).toBe(true)
@@ -52,6 +53,10 @@ test('replaces an image and clears it independently', async () => {
   await view.vm.$nextTick()
   expect(view.emitted('change')).toEqual([['data:image/png;base64,def']])
   expect(view.find('[role=alert]').exists()).toBe(false)
+  expect(view.get('fieldset').element.disabled).toBe(false)
+  await choose(input, [new File(['test'], 'invalid.svg', { type: 'image/svg+xml' })])
+  expect(view.get('[role=alert]').text()).toContain('PNG')
   await view.get('button').trigger('click')
+  expect(view.find('[role=alert]').exists()).toBe(false)
   expect(view.emitted('change').at(-1)).toEqual([null])
 })
