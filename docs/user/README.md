@@ -22,7 +22,9 @@ Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit 
 
 ## Text und Markdown
 
-Wähle im Brix-Katalog **Text und Markdown hinzufügen**. Unter **Bearbeiten** kannst du Titel und Inhalt pflegen. Markdown unterstützt unter anderem Listen, Hervorhebungen und Links. Eingebettetes HTML erscheint als Text.
+Wähle im Brix-Katalog **Text und Markdown hinzufügen** und öffne **Bearbeiten**. Im Modus **Visuell** schreibst du direkt im formatierten Text. Mit der Werkzeugleiste stellst du Absätze, Überschriften, Aufzählungen, Nummerierungen und Codeblöcke ein. Markiere Text für Fett, Kursiv oder Inline-Code. Für einen Link markierst du den Linktext, gibst die Adresse ein und wählst **Link einfügen**. Bei leerer Auswahl fügt der Editor die Adresse als Linktext ein.
+
+Mit **Markdown-Quelltext** bearbeitest du die gespeicherte Schreibweise direkt. Wenn sich der Quelltext nicht exakt als visuelles Dokument zurückschreiben lässt, bleibt er im Quelltextmodus bearbeitbar. Das betrifft zum Beispiel Referenzlinks, Tabellen und manche alternativen Markdown-Schreibweisen. Mit **Text speichern** übernimmst du den Titel und den Inhalt aus dem aktuellen Entwurf. Eingebettetes HTML erscheint bei der Darstellung als Text.
 
 ## Freigegebene Anwendung einbetten
 

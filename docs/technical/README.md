@@ -70,7 +70,9 @@ Die Vue-Komponente `Workspace` startet bei jedem Aufruf im Ansichtsmodus und ver
 
 Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit.
 
-Der Markdown-Typ speichert Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert ihn mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle.
+Der Markdown-Typ speichert `title` und `content` als Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert den gespeicherten Inhalt mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle. Der visuelle Editor verwendet ProseMirror mit denselben Markdown-Tokens, wobei er Linkziele auch bei der Eingabe und beim Einfügen aus der Zwischenablage prüft.
+
+Der Quelltext bleibt der lokale Entwurf. Der Wechsel zur visuellen Bearbeitung setzt voraus, dass die Rückkonvertierung denselben Quelltext ergibt. Ein abschließender Zeilenumbruch ist optional und bleibt beim bloßen Wechsel erhalten. Syntax außerhalb dieses Bereichs bleibt im Quelltextmodus verfügbar. Änderungen am visuellen Dokument werden als Markdown in den Entwurf geschrieben.
 
 Setze WOMBRIX_EMBEDDED_URLS in der lokalen .env-Datei für Compose auf die durch Kommas getrennten, exakt freigegebenen HTTPS-URLs. Anwendungen müssen die Einbettung durch den WomBrix-Ursprung selbst zulassen. Der Desktop begrenzt Frame-Ursprünge über CSP und verwendet eine Sandbox ohne gegenseitigen Zugriff auf den Browser-Ursprung.
 
