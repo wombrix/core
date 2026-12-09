@@ -4,6 +4,7 @@ import ApiTable from './ApiTable.vue'
 import BrixColors from './BrixColors.vue'
 import WorkspaceImage from './WorkspaceImage.vue'
 import EmbeddedApplication from './EmbeddedApplication.vue'
+import IconButton from './IconButton.vue'
 import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
 import WorkspaceTabs from './WorkspaceTabs.vue'
@@ -27,6 +28,31 @@ const activeIndex = computed(() => workspace.value.tabs.findIndex((tab) => tab.i
 const activeTab = computed(() => workspace.value.tabs[activeIndex.value])
 const otherTabs = computed(() => workspace.value.tabs.filter((tab) => tab.id !== activeId.value))
 let editorButton
+const collapsed = ref(new Set())
+const maximized = ref(null)
+let maximizeButton
+
+function toggleCollapsed(id) {
+  if (collapsed.value.has(id)) collapsed.value.delete(id)
+  else collapsed.value.add(id)
+}
+
+function restoreMaximized() {
+  if (maximized.value === null) return
+  maximized.value = null
+  maximizeButton.focus()
+}
+
+function toggleMaximized(id, event) {
+  if (maximized.value === id) {
+    restoreMaximized()
+    return
+  }
+  collapsed.value.delete(id)
+  maximizeButton = event.currentTarget
+  maximized.value = id
+  maximizeButton.focus()
+}
 const definitions = {
   'link-collection': { title: 'Link-Sammlung', component: LinkCollection, initial: { title: 'Meine Links', links: [] } },
   'embedded-application': { title: 'Eingebettete Anwendung', component: EmbeddedApplication, initial: { title: 'Anwendung', url: '' } },
@@ -153,7 +179,9 @@ async function moveBrixToTab(index, event) {
     if (tab.id === targetId) return { ...tab, brix: [...tab.brix, item] }
     return tab
   })
-  if (await save(tabs) && movesEditor) setEditor(null)
+  if (!await save(tabs)) return
+  if (movesEditor) setEditor(null)
+  if (maximized.value === item.id) restoreMaximized()
 }
 
 function add(type) {
@@ -240,31 +268,40 @@ async function remove(index) {
   const [removed] = brix.splice(index, 1)
   const removesEditor = editor.value === removed.id
   if (removesEditor && !canDiscard()) return
-  if (await replaceActiveBrix(brix) && removesEditor) setEditor(null)
+  if (!await replaceActiveBrix(brix)) return
+  if (removesEditor) setEditor(null)
+  collapsed.value.delete(removed.id)
+  if (maximized.value === removed.id) restoreMaximized()
 }
 </script>
 
 <template>
   <h1>{{ workspaceTitle }}</h1>
   <p v-if="error" role="alert">{{ error }}</p>
-  <fieldset v-if="workspace" class="workspace-surface" :style="{ ...themeStyles(workspaceSettings.theme), backgroundImage: imageStyle(workspaceSettings.backgroundImage) }" :disabled="busy">
+  <fieldset v-if="workspace" class="workspace-surface" :style="{ ...themeStyles(workspaceSettings.theme), backgroundImage: imageStyle(workspaceSettings.backgroundImage) }" :disabled="busy" @keydown.esc="restoreMaximized">
     <legend>Workspace</legend>
-    <WorkspaceTabs
-      v-model:action="tabAction"
-      :tabs="workspace.tabs"
-      :active-index="activeIndex"
-      :other-tabs="otherTabs"
-      :editing="editing"
-      :settings-active="settingsActive"
-      :id-prefix="tabIdPrefix"
-      @select="selectTab"
-      @add="addTab"
-      @rename="renameTab"
-      @move="reorderTab"
-      @remove="removeTab"
-    />
-    <header>
-      <button type="button" @click="toggleMode">{{ editing ? 'Fertig' : 'Workspace bearbeiten' }}</button>
+    <nav :inert.attr="maximized !== null ? '' : null" aria-label="Workspace-Navigation">
+      <WorkspaceTabs
+        v-model:action="tabAction"
+        :tabs="workspace.tabs"
+        :active-index="activeIndex"
+        :other-tabs="otherTabs"
+        :editing="editing"
+        :settings-active="settingsActive"
+        :id-prefix="tabIdPrefix"
+        @select="selectTab"
+        @add="addTab"
+        @rename="renameTab"
+        @move="reorderTab"
+        @remove="removeTab"
+      />
+    </nav>
+    <header :inert.attr="maximized !== null ? '' : null">
+      <IconButton
+        :icon="editing ? 'done' : 'edit'"
+        :label="editing ? 'Fertig' : 'Workspace bearbeiten'"
+        @click="toggleMode"
+      />
       <details v-if="editing && !settingsActive">
         <summary>Brix hinzufügen</summary>
         <div aria-label="Brix-Katalog">
@@ -287,59 +324,82 @@ async function remove(index) {
         <article
           v-for="(brix, index) in tab.brix"
           :key="brix.id"
-          :style="{ ...brixAppearance(brix.appearance), gridColumn: 'span ' + (brix.width ?? 1), gridRow: 'span ' + (brix.height ?? 1) }"
+          :style="{ gridColumn: 'span ' + (brix.width ?? 1), gridRow: 'span ' + (brix.height ?? 1) }"
+          :inert.attr="maximized !== null && maximized !== brix.id ? '' : null"
         >
-          <component
-            :is="definitions[brix.type].component"
-            :config="brix.config"
-            :editing="editor === brix.id"
-            @change="edit(index, $event)"
-            @dirty="updateDirty(brix.id, $event)"
-          />
-          <div v-if="editing">
-            <button
-              type="button"
-              :disabled="editor === brix.id"
-              :aria-expanded="editor === brix.id"
-              @click="openEditor(brix.id, $event)"
-            >Bearbeiten</button>
-              <details>
-                <summary>Kachelgestaltung</summary>
-                <BrixColors
-                  :appearance="brix.appearance ?? {}"
-                  :theme="{ ...defaultWorkspaceTheme, ...workspaceSettings.theme }"
-                  @change="setBrixAppearance(index, $event)"
+          <div class="brix-panel" :style="brixAppearance(brix.appearance)" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
+            <div class="brix-actions" aria-label="Kachelansicht" role="group">
+              <h2 v-if="collapsed.has(brix.id)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
+              <IconButton
+                :icon="maximized === brix.id ? 'restore' : 'maximize'"
+                :label="maximized === brix.id ? 'Normale Brix-Größe wiederherstellen' : 'Brix maximieren'"
+                @click="toggleMaximized(brix.id, $event)"
+              />
+              <IconButton
+                v-if="maximized !== brix.id"
+                :icon="collapsed.has(brix.id) ? 'expand' : 'collapse'"
+                :label="collapsed.has(brix.id) ? 'Brix ausklappen' : 'Brix einklappen'"
+                :aria-expanded="!collapsed.has(brix.id)"
+                @click="toggleCollapsed(brix.id)"
+              />
+            </div>
+            <div v-show="!collapsed.has(brix.id)">
+              <div v-if="editing" class="brix-actions" aria-label="Brix-Aktionen" role="group">
+                <IconButton
+                  icon="edit"
+                  label="Bearbeiten"
+                  :disabled="editor === brix.id"
+                  :aria-expanded="editor === brix.id"
+                  @click="openEditor(brix.id, $event)"
                 />
-                <WorkspaceImage
-                  label="Kachelhintergrundbild"
-                  :image="brix.appearance?.image"
-                  @change="setBrixAppearance(index, { image: $event })"
-                />
-              </details>
-            <label>
-              Breite
-              <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
-                <option value="1">Einspaltig</option>
-                <option value="2">Zweispaltig</option>
-              </select>
-            </label>
-            <label>
-              Höhe
-              <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
-                <option value="1">Kompakt</option>
-                <option value="2">Hoch</option>
-              </select>
-            </label>
-            <button type="button" :disabled="index === 0" @click="move(index, index - 1)">Nach oben</button>
-            <button type="button" :disabled="index === tab.brix.length - 1" @click="move(index, index + 1)">Nach unten</button>
-            <label v-if="otherTabs.length">
-              Tab wechseln
-              <select aria-label="Brix in Tab verschieben" @change="moveBrixToTab(index, $event)">
-                <option value="" disabled selected>Zieltab wählen</option>
-                <option v-for="other in otherTabs" :key="other.id" :value="other.id">{{ other.title }}</option>
-              </select>
-            </label>
-            <button type="button" @click="remove(index)">Brix entfernen</button>
+                <IconButton icon="up" label="Nach oben" :disabled="index === 0" @click="move(index, index - 1)" />
+                <IconButton icon="down" label="Nach unten" :disabled="index === tab.brix.length - 1" @click="move(index, index + 1)" />
+                <IconButton icon="remove" label="Brix entfernen" @click="remove(index)" />
+              </div>
+              <component
+                :is="definitions[brix.type].component"
+                :config="brix.config"
+                :editing="editor === brix.id"
+                @change="edit(index, $event)"
+                @dirty="updateDirty(brix.id, $event)"
+              />
+              <div v-if="editing">
+                <details>
+                  <summary>Kachelgestaltung</summary>
+                  <BrixColors
+                    :appearance="brix.appearance ?? {}"
+                    :theme="{ ...defaultWorkspaceTheme, ...workspaceSettings.theme }"
+                    @change="setBrixAppearance(index, $event)"
+                  />
+                  <WorkspaceImage
+                    label="Kachelhintergrundbild"
+                    :image="brix.appearance?.image"
+                    @change="setBrixAppearance(index, { image: $event })"
+                  />
+                </details>
+                <label>
+                  Breite
+                  <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
+                    <option value="1">Einspaltig</option>
+                    <option value="2">Zweispaltig</option>
+                  </select>
+                </label>
+                <label>
+                  Höhe
+                  <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
+                    <option value="1">Kompakt</option>
+                    <option value="2">Hoch</option>
+                  </select>
+                </label>
+                <label v-if="otherTabs.length">
+                  Tab wechseln
+                  <select aria-label="Brix in Tab verschieben" @change="moveBrixToTab(index, $event)">
+                    <option value="" disabled selected>Zieltab wählen</option>
+                    <option v-for="other in otherTabs" :key="other.id" :value="other.id">{{ other.title }}</option>
+                  </select>
+                </label>
+              </div>
+            </div>
           </div>
         </article>
       </div>
@@ -378,6 +438,24 @@ article :deep(a) {
   color: inherit;
 }
 
+.brix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.brix-collapsed-title {
+  margin: 0 auto 0 0;
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -387,6 +465,12 @@ article :deep(a) {
 }
 
 article {
+  min-width: 0;
+}
+
+.brix-panel {
+  box-sizing: border-box;
+  min-block-size: 100%;
   background-color: var(--tile-background, var(--brix-background));
   color: var(--tile-text, var(--brix-text));
   background-size: cover;
@@ -396,5 +480,16 @@ article {
   padding: 0.75rem;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.brix-collapsed {
+  min-block-size: auto;
+}
+
+.brix-maximized {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  border-radius: 0;
 }
 </style>
