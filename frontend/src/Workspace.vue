@@ -13,6 +13,31 @@ const editing = ref(false)
 const editor = ref(null)
 const dirty = ref(false)
 let editorButton
+const collapsed = ref(new Set())
+const maximized = ref(null)
+let maximizeButton
+
+function toggleCollapsed(id) {
+  if (collapsed.value.has(id)) collapsed.value.delete(id)
+  else collapsed.value.add(id)
+}
+
+function restoreMaximized() {
+  if (maximized.value === null) return
+  maximized.value = null
+  maximizeButton.focus()
+}
+
+function toggleMaximized(id, event) {
+  if (maximized.value === id) {
+    restoreMaximized()
+    return
+  }
+  collapsed.value.delete(id)
+  maximizeButton = event.currentTarget
+  maximized.value = id
+  maximizeButton.focus()
+}
 const definitions = {
   'link-collection': { title: 'Link-Sammlung', component: LinkCollection, initial: { title: 'Meine Links', links: [] } },
   'embedded-application': { title: 'Eingebettete Anwendung', component: EmbeddedApplication, initial: { title: 'Anwendung', url: '' } },
@@ -124,15 +149,18 @@ async function remove(index) {
   const [removed] = brix.splice(index, 1)
   const removesEditor = editor.value === removed.id
   if (removesEditor && !canDiscard()) return
-  if (await save(brix) && removesEditor) setEditor(null)
+  if (!await save(brix)) return
+  if (removesEditor) setEditor(null)
+  collapsed.value.delete(removed.id)
+  if (maximized.value === removed.id) restoreMaximized()
 }
 </script>
 
 <template>
   <p v-if="error" role="alert">{{ error }}</p>
-  <fieldset v-if="workspace" :disabled="busy">
+  <fieldset v-if="workspace" :disabled="busy" @keydown.esc="restoreMaximized">
     <legend>Workspace</legend>
-    <header>
+    <header :inert.attr="maximized !== null ? '' : null">
       <IconButton
         :icon="editing ? 'done' : 'edit'"
         :label="editing ? 'Fertig' : 'Workspace bearbeiten'"
@@ -152,41 +180,61 @@ async function remove(index) {
         v-for="(brix, index) in workspace.brix"
         :key="brix.id"
         :style="{ gridColumn: 'span ' + (brix.width ?? 1), gridRow: 'span ' + (brix.height ?? 1) }"
+        :inert.attr="maximized !== null && maximized !== brix.id ? '' : null"
       >
-        <div v-if="editing" class="brix-actions" aria-label="Brix-Aktionen" role="group">
-          <IconButton
-            icon="edit"
-            label="Bearbeiten"
-            :disabled="editor === brix.id"
-            :aria-expanded="editor === brix.id"
-            @click="openEditor(brix.id, $event)"
-          />
-          <IconButton icon="up" label="Nach oben" :disabled="index === 0" @click="move(index, index - 1)" />
-          <IconButton icon="down" label="Nach unten" :disabled="index === workspace.brix.length - 1" @click="move(index, index + 1)" />
-          <IconButton icon="remove" label="Brix entfernen" @click="remove(index)" />
-        </div>
-        <component
-          :is="definitions[brix.type].component"
-          :config="brix.config"
-          :editing="editor === brix.id"
-          @change="edit(index, $event)"
-          @dirty="updateDirty(brix.id, $event)"
-        />
-        <div v-if="editing">
-          <label>
-            Breite
-            <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
-              <option value="1">Einspaltig</option>
-              <option value="2">Zweispaltig</option>
-            </select>
-          </label>
-          <label>
-            Höhe
-            <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
-              <option value="1">Kompakt</option>
-              <option value="2">Hoch</option>
-            </select>
-          </label>
+        <div class="brix-panel" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
+          <div class="brix-actions" aria-label="Kachelansicht" role="group">
+            <h2 v-if="collapsed.has(brix.id)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
+            <IconButton
+              :icon="maximized === brix.id ? 'restore' : 'maximize'"
+              :label="maximized === brix.id ? 'Normale Brix-Größe wiederherstellen' : 'Brix maximieren'"
+              @click="toggleMaximized(brix.id, $event)"
+            />
+            <IconButton
+              v-if="maximized !== brix.id"
+              :icon="collapsed.has(brix.id) ? 'expand' : 'collapse'"
+              :label="collapsed.has(brix.id) ? 'Brix ausklappen' : 'Brix einklappen'"
+              :aria-expanded="!collapsed.has(brix.id)"
+              @click="toggleCollapsed(brix.id)"
+            />
+          </div>
+          <div v-show="!collapsed.has(brix.id)">
+            <div v-if="editing" class="brix-actions" aria-label="Brix-Aktionen" role="group">
+              <IconButton
+                icon="edit"
+                label="Bearbeiten"
+                :disabled="editor === brix.id"
+                :aria-expanded="editor === brix.id"
+                @click="openEditor(brix.id, $event)"
+              />
+              <IconButton icon="up" label="Nach oben" :disabled="index === 0" @click="move(index, index - 1)" />
+              <IconButton icon="down" label="Nach unten" :disabled="index === workspace.brix.length - 1" @click="move(index, index + 1)" />
+              <IconButton icon="remove" label="Brix entfernen" @click="remove(index)" />
+            </div>
+            <component
+              :is="definitions[brix.type].component"
+              :config="brix.config"
+              :editing="editor === brix.id"
+              @change="edit(index, $event)"
+              @dirty="updateDirty(brix.id, $event)"
+            />
+            <div v-if="editing">
+              <label>
+                Breite
+                <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
+                  <option value="1">Einspaltig</option>
+                  <option value="2">Zweispaltig</option>
+                </select>
+              </label>
+              <label>
+                Höhe
+                <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
+                  <option value="1">Kompakt</option>
+                  <option value="2">Hoch</option>
+                </select>
+              </label>
+            </div>
+          </div>
         </div>
       </article>
     </div>
@@ -199,6 +247,11 @@ async function remove(index) {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.375rem;
+  align-items: center;
+}
+
+.brix-collapsed-title {
+  margin: 0 auto 0 0;
 }
 
 header {
@@ -216,10 +269,28 @@ header {
 }
 
 article {
+  min-width: 0;
+}
+
+.brix-panel {
+  box-sizing: border-box;
+  min-block-size: 100%;
+  background-color: Canvas;
   border: 1px solid #8a94a5;
   border-radius: 0.5rem;
   padding: 0.75rem;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.brix-collapsed {
+  min-block-size: auto;
+}
+
+.brix-maximized {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  border-radius: 0;
 }
 </style>

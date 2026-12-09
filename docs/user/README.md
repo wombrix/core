@@ -16,6 +16,10 @@ Hinzufügen und Layoutänderungen werden unmittelbar gespeichert. Im Formular sp
 
 Mit dem Haken **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular geändert hast, fragt WomBrix vor dem Verlassen oder dem Wechsel zu einem anderen Formular, ob du die ungespeicherten Eingaben verwerfen willst.
 
+## Kachelansicht ändern
+
+Die Symbole oben an einer Brix maximieren oder klappen die Kachel ein. Maximiert füllt sie das App-Fenster. Mit dem Wiederherstellen-Symbol oder **Escape** (bei Fokus in WomBrix) kehrst du zur Rasteransicht zurück. Im eingeklappten Zustand bleiben Titel und Ansichtsaktionen erreichbar. Das Rasterlayout bleibt gespeichert.
+
 ## Link-Sammlungen
 
 Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit **Bearbeiten** kannst du den Namen der Sammlung, Linktitel, HTTP- oder HTTPS-Adressen und Symbole ändern. Mehrere Sammlungen behalten ihre eigenen Einstellungen.
