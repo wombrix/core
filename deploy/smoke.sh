@@ -18,7 +18,7 @@ cleanup() {
   return "$result"
 }
 trap cleanup EXIT
-mkdir "$WOMBRIX_DATA_DIR"
+mkdir -p "$WOMBRIX_DATA_DIR/accounts"
 "${compose[@]}" config --quiet
 "${compose[@]}" up -d --pull never
 curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 "http://127.0.0.1:$WOMBRIX_PORT/health" |
