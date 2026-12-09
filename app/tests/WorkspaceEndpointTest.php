@@ -119,6 +119,12 @@ final class WorkspaceEndpointTest extends TestCase
             $migrated['revision'] = 11;
             self::assertSame($migrated, json_decode(file_get_contents($path), true));
 
+            array_pop($migrated['tabs'][0]['brix']);
+            $response = $core->handle($put($migrated));
+            self::assertSame(200, $response->getStatusCode());
+            $migrated['revision'] = 12;
+            self::assertSame($migrated, json_decode($response->getContent(), true));
+
             foreach (['{', 'null', '{}', '{"revision":1}', '{"revision":1,"brix":{"id":1}}', '{"revision":1,"tabs":[]}'] as $invalidState) {
                 file_put_contents($path, $invalidState);
                 self::assertSame(503, $core->handle($get)->getStatusCode());

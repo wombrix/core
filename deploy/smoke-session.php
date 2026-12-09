@@ -58,9 +58,13 @@ $cookieHeader = cookie($headers);
 [$headers, $desktop] = send('/', headers: [$cookieHeader]);
 check(str_contains($headers[0], '200'), 'Authenticated desktop unavailable');
 $workspaceHeaders = [$cookieHeader, 'Content-Type: application/json', 'X-CSRF-Token: '.csrf($desktop)];
-$state = ['revision' => 0, 'brix' => [['id' => 'smoke', 'type' => 'link-collection', 'config' => [
+$brix = ['id' => 'smoke', 'type' => 'link-collection', 'config' => [
     'title' => 'WomBrix', 'links' => [['title' => 'Core', 'url' => 'https://github.com/wombrix/core', 'icon' => '']],
-]]]];
+]];
+$state = ['revision' => 0, 'tabs' => [
+    ['id' => 'workspace', 'title' => 'Workspace', 'brix' => []],
+    ['id' => 'smoke-tab', 'title' => 'Smoke', 'brix' => [$brix]],
+]];
 [$headers, $saved] = send('/api/workspace', 'PUT', $workspaceHeaders, json_encode($state, JSON_THROW_ON_ERROR));
 check(str_contains($headers[0], '200'), 'Workspace update failed');
 $state['revision'] = 1;
