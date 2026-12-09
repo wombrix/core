@@ -89,7 +89,7 @@ export default {
 
 <template>
   <div class="emoji-picker" role="group" aria-label="Emoji-Auswahl" @keydown.esc.stop="$emit('close')">
-    <label>Emoji suchen <input ref="search" v-model="query" name="emoji-search" type="search"></label>
+    <label>Emoji suchen <input ref="search" v-model="query" name="emoji-search" type="search" @keydown.enter.prevent></label>
     <label>
       Kategorie
       <select v-model="category" name="emoji-category">
