@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/wombrix/core/compare/v1.10.0...v1.11.0) (2026-12-09)
+
+
+### Features
+
+* add workspace content tabs ([#56](https://github.com/wombrix/core/issues/56)) ([d074487](https://github.com/wombrix/core/commit/d074487f4c25483271b6b7410ea810d7cb2762dc))
+
 ## [1.10.0](https://github.com/wombrix/core/compare/v1.9.0...v1.10.0) (2026-12-09)
 
 
