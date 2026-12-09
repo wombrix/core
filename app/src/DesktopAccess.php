@@ -11,8 +11,12 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 final readonly class DesktopAccess
 {
-    public function __construct(private SessionInterface $session, private string $passwordHash, private WorkspaceEndpoint $workspace)
-    {
+    public function __construct(
+        private SessionInterface $session,
+        private LocalAccounts $accounts,
+        private AccountStorage $storage,
+        private WorkspaceEndpoint $workspace,
+    ) {
     }
 
     public function handle(Request $request, string $route, string $desktop): Response
@@ -29,18 +33,21 @@ final readonly class DesktopAccess
             return new Response('HTTPS required', 403);
         }
 
-        if ($this->passwordHash === '') {
+        if (!$this->accounts->contains(LocalAccounts::OPERATOR)) {
             return new Response('Desktop access has not been configured', 503);
         }
 
         if ($route === 'workspace' || $route === 'table') {
-            if (!$this->session->get('authenticated', false)) {
+            $account = $this->currentAccount();
+            if ($account === null) {
                 return new Response('Authentication required', 401);
             }
             if ($request->isMethod('PUT') && !hash_equals($this->session->get('csrf'), (string) $request->headers->get('X-CSRF-Token'))) {
                 return new Response('Invalid CSRF token', 403);
             }
-            return $route === 'table' ? $this->workspace->table($request) : $this->workspace->handle($request);
+            return $route === 'table'
+                ? $this->workspace->table($request)
+                : $this->workspace->handle($request, new WorkspaceStore($this->storage->directory($account).'/state.json'));
         }
 
         if ($request->isMethod('POST')) {
@@ -54,7 +61,7 @@ final readonly class DesktopAccess
             return $this->loginForm(200);
         }
 
-        if (!$this->session->get('authenticated', false)) {
+        if ($this->currentAccount() === null) {
             return new RedirectResponse('/login', 303);
         }
 
@@ -78,15 +85,29 @@ final readonly class DesktopAccess
             return new RedirectResponse('/login', 303);
         }
 
-        $password = $data['password'] ?? null;
-        if (!is_string($password) || !password_verify($password, $this->passwordHash)) {
+        $account = $this->accounts->authenticate($data['username'] ?? '', $data['password'] ?? null);
+        if ($account === null) {
             return $this->loginForm(401);
         }
 
         $this->session->migrate(true);
-        $this->session->set('authenticated', true);
+        $this->session->set('account', $account);
+        $this->session->set('account_credentials', $this->accounts->fingerprint($account));
         $this->renewToken();
         return new RedirectResponse('/', 303);
+    }
+
+    private function currentAccount(): ?string
+    {
+        $account = $this->session->get('account');
+        if (!is_string($account)) {
+            return null;
+        }
+
+        $fingerprint = $this->accounts->fingerprint($account);
+        return $fingerprint !== null && $fingerprint === $this->session->get('account_credentials')
+            ? $account
+            : null;
     }
 
     private function loginForm(int $status): Response
@@ -94,6 +115,7 @@ final readonly class DesktopAccess
         $message = $status === 401 ? '<p>Anmeldung fehlgeschlagen.</p>' : '';
         return new Response('<!doctype html><html lang="de"><meta charset="utf-8"><title>WomBrix</title>'
             .'<main><h1>WomBrix</h1>'.$message.'<form method="post" action="/login">'.$this->tokenField()
+            .'<label>Benutzername <input name="username" value="operator" autocomplete="username"></label>'
             .'<label>Passwort <input type="password" name="password" required autocomplete="current-password"></label>'
             .'<button>Anmelden</button></form></main></html>', $status);
     }

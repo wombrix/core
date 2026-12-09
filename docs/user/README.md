@@ -1,14 +1,14 @@
 # WomBrix benutzen
 
-Öffne die vom Betreiber angegebene HTTP-Adresse im Heimnetz. Die Startseite zeigt den WomBrix-Desktop. Unten auf der Startseite zeigt der Footer die laufende Version. Vergleiche die Nummer mit dem GitHub Release, etwa `Version 1.1.0` mit dem Tag `v1.1.0`. Unter `/health` kannst du dieselbe Version und die Erreichbarkeit als JSON prüfen.
+Öffne die vom Betreiber angegebene HTTPS-Adresse. Unten auf der Startseite zeigt der Footer die laufende Version. Vergleiche die Nummer mit dem GitHub Release, etwa `Version 1.1.0` mit dem Tag `v1.1.0`. Unter `/health` kannst du dieselbe Version und die Erreichbarkeit als JSON prüfen.
 
 ## Geschützter Desktop
 
-Öffne die vom Betreiber angegebene HTTPS-Adresse. Gib auf der Anmeldeseite dein Passwort ein. Mit dem Logout-Symbol **Abmelden** beendest du die Sitzung. Der Healthcheck bleibt separat erreichbar.
+Gib auf der Anmeldeseite den Benutzernamen und das Passwort ein, die du vom Betreiber erhalten hast. Nutzt du das bisherige Betreiberpasswort, verwende den vorbelegten Benutzernamen `operator`. Der bestehende Workspace ist weiterhin über dieses Konto verfügbar. Mit dem Logout-Symbol **Abmelden** beendest du die Sitzung.
 
 ## Workspace ansehen und bearbeiten
 
-Nach der Anmeldung öffnet sich der Workspace in der Ansicht mit dem ersten Inhaltstab. Wähle einen Tab unter **Workspace**, um seine Brix anzuzeigen. Bei fokussierter Tab-Leiste wechselst du mit Pfeil links und rechts zwischen den Tabs. Pos1 und Ende wählen den ersten beziehungsweise letzten Tab. Deine bereits gespeicherten Brix erscheinen nach dem Update mit ihrem bisherigen Layout im Tab **Workspace**.
+Nach der Anmeldung öffnet sich dein eigener Workspace in der Ansicht mit dem ersten Inhaltstab. Ein neu eingerichtetes Konto startet mit einem leeren Inhaltstab. Wähle einen Tab unter **Workspace**, um seine Brix anzuzeigen. Bei fokussierter Tab-Leiste wechselst du mit Pfeil links und rechts zwischen den Tabs. Pos1 und Ende wählen den ersten beziehungsweise letzten Tab. Deine bereits gespeicherten Brix erscheinen nach dem Update mit ihrem bisherigen Layout im Tab **Workspace**.
 
 Mit dem Stift **Workspace bearbeiten** wechselst du zur Bearbeitung. Du kannst Tabs hinzufügen, umbenennen und nach links oder rechts schieben. Ein neuer Tab öffnet sich beim Speichern. Unter **Brix hinzufügen** findest du die Typen, die du im gerade geöffneten Tab anlegen kannst. An jeder Brix öffnet der Stift **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du direkt an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. Bei mehreren Tabs kannst du an der Brix unter **Tab wechseln** einen Zieltab wählen. Die Brix wird am Ende des Zieltabs eingefügt und behält ihre Größe und Konfiguration. **Brix entfernen** entfernt die Instanz aus dem Workspace.
 
@@ -30,7 +30,9 @@ Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit 
 
 ## Text und Markdown
 
-Wähle im Brix-Katalog **Text und Markdown hinzufügen**. Unter **Bearbeiten** kannst du Titel und Inhalt pflegen. Markdown unterstützt unter anderem Listen, Hervorhebungen und Links. Eingebettetes HTML erscheint als Text.
+Wähle im Brix-Katalog **Text und Markdown hinzufügen** und öffne **Bearbeiten**. Im Modus **Visuell** schreibst du direkt im formatierten Text. Mit der Werkzeugleiste stellst du Absätze, Überschriften, Aufzählungen, Nummerierungen und Codeblöcke ein. Markiere Text für Fett, Kursiv oder Inline-Code. Für einen Link markierst du den Linktext, gibst die Adresse ein und wählst **Link einfügen**. Bei leerer Auswahl fügt der Editor die Adresse als Linktext ein.
+
+Mit **Markdown-Quelltext** bearbeitest du die gespeicherte Schreibweise direkt. Wenn sich der Quelltext nicht exakt als visuelles Dokument zurückschreiben lässt, bleibt er im Quelltextmodus bearbeitbar. Das betrifft zum Beispiel Referenzlinks, Tabellen und manche alternativen Markdown-Schreibweisen. Mit **Text speichern** übernimmst du den Titel und den Inhalt aus dem aktuellen Entwurf. Eingebettetes HTML erscheint bei der Darstellung als Text.
 
 ## Freigegebene Anwendung einbetten
 
