@@ -24,11 +24,15 @@ Mit **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular geändert ha
 
 ## Workspace-Farben
 
-Unter **Einstellungen** stellst du den Workspace-Hintergrund sowie Standardwerte für Kachelhintergrund und Kacheltext ein. Die Vorschau zeigt die gewählten Farben. Wähle **Farben speichern**, um die Änderung zu übernehmen. **Standardfarben wiederherstellen** setzt die Farbwahl zurück. Die Standardfarben gelten für alle Kacheln.
+Unter **Einstellungen** stellst du den Workspace-Hintergrund sowie Standardwerte für Kachelhintergrund und Kacheltext ein. Die Vorschau zeigt die gewählten Farben. Wähle **Farben speichern**, um die Änderung zu übernehmen. **Standardfarben wiederherstellen** setzt die Farbwahl zurück. Kacheln ohne individuelle Farbe übernehmen die Standardfarben.
 
 ## Workspace-Hintergrundbild
 
 Im Bearbeitungsmodus unter **Einstellungen** kannst du ein PNG-, JPEG- oder WebP-Bild bis 2 MiB auswählen. Die Auswahl ersetzt ein vorhandenes Bild. Mit **Bild entfernen** erscheint wieder die gespeicherte Hintergrundfarbe.
+
+## Einzelne Kachel gestalten
+
+Öffne im Bearbeitungsmodus **Kachelgestaltung** an der gewünschten Brix. Wähle Farben oder ein Hintergrundbild. Die Änderung gilt nur für diese Kachel. Mit **Kachelhintergrund erben** und **Kacheltext erben** gelten wieder die Standardfarben. **Bild entfernen** zeigt wieder den Kachelhintergrund. Die Gestaltung betrifft den Rahmen und Inhalt von WomBrix. Eine eingebettete Anwendung gestaltet ihre Oberfläche selbst.
 
 ## Link-Sammlungen
 

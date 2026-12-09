@@ -85,6 +85,9 @@ final readonly class WorkspaceEndpoint
                 || !in_array($brix['height'] ?? 1, [1, 2], true)) {
                 return false;
             }
+            if (array_key_exists('appearance', $brix) && !BrixAppearance::isValid($brix['appearance'])) {
+                return false;
+            }
             $ids[$brix['id']] = true;
             $config = $brix['config'] ?? null;
             if (!is_string($config['title'] ?? null)) {
