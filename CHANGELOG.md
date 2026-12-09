@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/wombrix/core/compare/v1.13.0...v1.14.0) (2026-12-09)
+
+
+### Features
+
+* iFrame-Brix im privaten Workspace selbst freigeben ([#72](https://github.com/wombrix/core/issues/72)) ([6d371d8](https://github.com/wombrix/core/commit/6d371d89cdb52b3c4c603c67c19a592f66e90741))
+
 ## [1.13.0](https://github.com/wombrix/core/compare/v1.12.0...v1.13.0) (2026-12-09)
 
 
