@@ -1,5 +1,12 @@
 <script>
 const paths = {
+  bold: 'M6 4h7a4 4 0 0 1 0 8H6m7 0h1a4 4 0 0 1 0 8H6V4',
+  italic: 'M11 4h8M5 20h8M15 4 9 20',
+  bullets: 'M10 6h10M10 12h10M10 18h10M4 6h.01M4 12h.01M4 18h.01',
+  numbering: 'M11 7h9m-9 10h9M4 4h2v6m-2 0h4m-4 4h2a2 2 0 0 1 0 4l-2 2h4',
+  inlineCode: 'm8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18',
+  codeBlock: 'M3 5h18v14H3zm6 4-3 3 3 3m6-6 3 3-3 3',
+  link: 'M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m3 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2',
   edit: 'M12 20h9M16 4l4 4M4 20l4-.9L21 6l-4-4L4 15z',
   done: 'm4 12 5 5L20 6',
   up: 'm6 11 6-6 6 6M12 5v14',

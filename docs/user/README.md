@@ -10,7 +10,7 @@ Gib auf der Anmeldeseite den Benutzernamen und das Passwort ein, die du vom Betr
 
 Nach der Anmeldung öffnet sich dein eigener Workspace in der Ansicht mit dem ersten Inhaltstab. Ein neu eingerichtetes Konto startet mit einem leeren Inhaltstab. Wähle einen Tab unter **Workspace**, um seine Brix anzuzeigen. Bei fokussierter Tab-Leiste wechselst du mit Pfeil links und rechts zwischen den Tabs. Pos1 und Ende wählen den ersten beziehungsweise letzten Tab. Deine bereits gespeicherten Brix erscheinen nach dem Update mit ihrem bisherigen Layout im Tab **Workspace**.
 
-Mit dem Stift **Workspace bearbeiten** wechselst du zur Bearbeitung. Du kannst Tabs hinzufügen, umbenennen und nach links oder rechts schieben. Ein neuer Tab öffnet sich beim Speichern. Unter **Brix hinzufügen** findest du die Typen, die du im gerade geöffneten Tab anlegen kannst. An jeder Brix öffnet der Stift **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du direkt an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. Bei mehreren Tabs kannst du an der Brix unter **Tab wechseln** einen Zieltab wählen. Die Brix wird am Ende des Zieltabs eingefügt und behält ihre Größe und Konfiguration. **Brix entfernen** entfernt die Instanz aus dem Workspace.
+Mit dem Stift **Workspace bearbeiten** wechselst du zur Bearbeitung. Du kannst Tabs hinzufügen, umbenennen und nach links oder rechts schieben. Ein neuer Tab öffnet sich beim Speichern. Unter **Brix hinzufügen** findest du die Typen, die du im gerade geöffneten Tab anlegen kannst. An jeder Brix öffnet der Stift **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du unter **Kacheleinstellungen** an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. Bei mehreren Tabs kannst du an der Brix unter **Tab wechseln** einen Zieltab wählen. Die Brix wird am Ende des Zieltabs eingefügt und behält ihre Größe und Konfiguration. **Brix entfernen** entfernt die Instanz aus dem Workspace.
 
 Mit **Tab entfernen** entfernst du den geöffneten Tab. Enthält er Brix, wähle zuerst einen Zieltab und bestätige mit **Brix verschieben und Tab entfernen**. Die Brix werden in ihrer bisherigen Reihenfolge an den Zieltab angehängt. Der Workspace behält mindestens einen Inhaltstab.
 
@@ -38,7 +38,7 @@ Im Bearbeitungsmodus unter **Einstellungen** kannst du ein PNG-, JPEG- oder WebP
 
 ## Einzelne Kachel gestalten
 
-Öffne im Bearbeitungsmodus **Kachelgestaltung** an der gewünschten Brix. Wähle Farben oder ein Hintergrundbild. Die Änderung gilt nur für diese Kachel. Mit **Kachelhintergrund erben** und **Kacheltext erben** gelten wieder die Standardfarben. **Bild entfernen** zeigt wieder den Kachelhintergrund. Die Gestaltung betrifft den Rahmen und Inhalt von WomBrix. Eine eingebettete Anwendung gestaltet ihre Oberfläche selbst.
+Öffne im Bearbeitungsmodus **Kacheleinstellungen** an der gewünschten Brix. Wähle Farben oder ein Hintergrundbild. Die Änderung gilt nur für diese Kachel. Mit **Kachelhintergrund erben** und **Kacheltext erben** gelten wieder die Standardfarben. **Bild entfernen** zeigt wieder den Kachelhintergrund. Die Gestaltung betrifft den Rahmen und Inhalt von WomBrix. Eine eingebettete Anwendung gestaltet ihre Oberfläche selbst.
 
 ## Link-Sammlungen
 
@@ -46,9 +46,11 @@ Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit 
 
 ## Text und Markdown
 
-Wähle im Brix-Katalog **Text und Markdown hinzufügen** und öffne **Bearbeiten**. Im Modus **Visuell** schreibst du direkt im formatierten Text. Mit der Werkzeugleiste stellst du Absätze, Überschriften, Aufzählungen, Nummerierungen und Codeblöcke ein. Markiere Text für Fett, Kursiv oder Inline-Code. Für einen Link markierst du den Linktext, gibst die Adresse ein und wählst **Link einfügen**. Bei leerer Auswahl fügt der Editor die Adresse als Linktext ein.
+Wähle im Brix-Katalog **Text und Markdown hinzufügen** und öffne **Bearbeiten**. Titel und **Text speichern** stehen oben. In **Visuell** schreibst du direkt im formatierten Text. Wähle **Absatz**, **Überschrift 1** oder **Überschrift 2** im Feld für das Blockformat. Die Symbole daneben steuern Fett, Kursiv, Aufzählung, Nummerierung, Inline-Code und Codeblock. Aktive Formate sind hervorgehoben. Zeige mit der Maus auf ein Symbol oder fokussiere es mit der Tastatur, um seine Beschriftung zu sehen.
 
-Mit **Markdown-Quelltext** bearbeitest du die gespeicherte Schreibweise direkt. Wenn sich der Quelltext nicht exakt als visuelles Dokument zurückschreiben lässt, bleibt er im Quelltextmodus bearbeitbar. Das betrifft zum Beispiel Referenzlinks, Tabellen und manche alternativen Markdown-Schreibweisen. Mit **Text speichern** übernimmst du den Titel und den Inhalt aus dem aktuellen Entwurf. Eingebettetes HTML erscheint bei der Darstellung als Text.
+Markiere für einen Link den gewünschten Text und wähle das Linksymbol. Gib im eingeblendeten Feld die Adresse ein und wähle **Übernehmen** oder drücke die Eingabetaste. Bei leerer Auswahl fügt der Editor die Adresse als Linktext ein. Mit **Abbrechen** oder Escape kehrst du zur Schreibfläche zurück.
+
+Unter **Markdown** bearbeitest du den Quelltext in Festbreitenschrift. In beiden Modi nutzt die Schreibfläche die Breite der Kachel und scrollt bei langen Notizen in sich. Beim Moduswechsel bleibt der Entwurf erhalten. Referenzlinks, Tabellen und andere Schreibweisen, die sich visuell nicht genau zurückschreiben lassen, bleiben im Quelltextmodus bearbeitbar. Erst **Text speichern** übernimmt Titel und Inhalt. Eingebettetes HTML erscheint in der Ansicht als Text.
 
 ## Freigegebene Anwendung einbetten
 

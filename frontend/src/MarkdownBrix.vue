@@ -18,6 +18,7 @@ export default {
     const sourceNotice = ref(false)
 
     function openVisual() {
+      if (visual.value) return
       visual.value = visualDocument(draft.value.content)
       sourceNotice.value = !visual.value
     }
@@ -28,7 +29,10 @@ export default {
     }
 
     watch(() => props.editing, (editing) => {
-      if (editing) openVisual()
+      if (editing) {
+        visual.value = null
+        openVisual()
+      }
     }, { immediate: true })
 
     function save() {
@@ -41,19 +45,105 @@ export default {
 </script>
 
 <template>
-  <section>
-    <h2>{{ config.title }}</h2>
-    <div v-html="rendered"></div>
-    <form v-if="editing" @submit.prevent="save">
-      <label>Titel <input v-model="draft.title" required></label>
-      <div role="group" aria-label="Bearbeitungsmodus">
-        <button type="button" data-mode="visual" :aria-pressed="!!visual" :disabled="!!visual" @click="openVisual">Visuell</button>
-        <button type="button" data-mode="source" :aria-pressed="!visual" @click="openSource">Markdown-Quelltext</button>
+  <section class="markdown-note">
+    <form v-if="editing" class="markdown-form" @submit.prevent="save">
+      <div class="markdown-title-row">
+        <label>Titel <input v-model="draft.title" required></label>
+        <button type="submit" class="markdown-save">Text speichern</button>
       </div>
-      <p v-if="sourceNotice" role="status">Dieser Inhalt bleibt im Quelltext bearbeitbar, damit die Markdown-Syntax erhalten bleibt.</p>
-      <MarkdownVisualEditor v-if="visual" :document="visual" @update="draft.content = $event" />
-      <label v-else>Markdown <textarea v-model="draft.content"></textarea></label>
-      <button type="submit">Text speichern</button>
+      <div class="markdown-mode" role="group" aria-label="Bearbeitungsmodus">
+        <button type="button" data-mode="visual" :aria-pressed="!!visual" @click="openVisual">Visuell</button>
+        <button type="button" data-mode="source" aria-label="Markdown-Quelltext" :aria-pressed="!visual" @click="openSource">Markdown</button>
+      </div>
+      <MarkdownVisualEditor :document="visual" @update="draft.content = $event">
+        <textarea v-model="draft.content" class="markdown-source" aria-label="Markdown-Quelltext" spellcheck="false"></textarea>
+      </MarkdownVisualEditor>
+      <p v-if="sourceNotice" class="markdown-notice" role="status">Dieser Inhalt bleibt im Quelltext bearbeitbar, damit die Markdown-Syntax erhalten bleibt.</p>
     </form>
+    <template v-else>
+      <h2>{{ config.title }}</h2>
+      <div v-html="rendered"></div>
+    </template>
   </section>
 </template>
+
+<style scoped>
+.markdown-form {
+  display: grid;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.markdown-title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.375rem;
+}
+
+.markdown-title-row label {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.markdown-title-row input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.markdown-mode {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.markdown-mode button,
+.markdown-save {
+  min-block-size: 30px;
+  padding-inline: 0.5rem;
+}
+
+.markdown-mode button[aria-pressed='true'] {
+  background: CanvasText;
+  color: Canvas;
+  border-color: CanvasText;
+}
+
+.markdown-mode button:focus-visible,
+.markdown-save:focus-visible,
+.markdown-title-row input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.markdown-source {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 0.875rem/1.5 ui-monospace, monospace;
+  padding: 0.5rem;
+  overflow: auto;
+  resize: none;
+}
+
+.markdown-source:focus {
+  outline: none;
+}
+
+.markdown-notice {
+  margin: 0;
+}
+
+@media (pointer: coarse) {
+  .markdown-mode button,
+  .markdown-save {
+    min-block-size: 44px;
+  }
+}
+</style>

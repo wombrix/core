@@ -67,12 +67,14 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
   expect(document.activeElement).toBe(edit.element)
   expect(edit.attributes('aria-expanded')).toBe('false')
 
-  await first.get('select[aria-label="Brix-Größe"]').setValue('2')
+  const tileSettings = first.get('details')
+  expect(tileSettings.get('summary').text()).toBe('Kacheleinstellungen')
+  await tileSettings.get('select[aria-label="Brix-Größe"]').setValue('2')
   await flushPromises()
   expect(desktop.findAll('article')[0].attributes('style')).toContain('span 2')
   expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).tabs[0].brix[0].width).toBe(2)
 
-  await first.get('select[aria-label="Brix-Höhe"]').setValue('2')
+  await tileSettings.get('select[aria-label="Brix-Höhe"]').setValue('2')
   await flushPromises()
   expect(desktop.findAll('article')[0].element.style.gridRow).toBe('span 2')
   expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).tabs[0].brix[0].height).toBe(2)

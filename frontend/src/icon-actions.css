@@ -33,6 +33,24 @@
   stroke-linejoin: round;
 }
 
+.compact-icons .icon-button {
+  min-inline-size: 30px;
+  min-block-size: 30px;
+  padding: 0;
+}
+
+.compact-icons .icon-button svg {
+  inline-size: 17px;
+  block-size: 17px;
+}
+
+@media (pointer: coarse) {
+  .compact-icons .icon-button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
 form[action="/logout"] {
   margin-block: 0.75rem;
 }

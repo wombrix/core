@@ -1,12 +1,12 @@
 import { DOMParser } from 'prosemirror-model'
 import { TextSelection } from 'prosemirror-state'
 import { expect, test, vi } from 'vitest'
-import { formatCommands, linkCommand, markdown, mountMarkdownEditor, visualDocument } from './markdownEditor.js'
+import { editorFormatting, formatCommands, linkCommand, markdown, mountMarkdownEditor, visualDocument } from './markdownEditor.js'
 
 function edit(content, run) {
   const host = document.createElement('div')
   const changes = vi.fn()
-  const editor = mountMarkdownEditor(host, visualDocument(content), changes)
+  const editor = mountMarkdownEditor(host, visualDocument(content), changes, vi.fn())
   try {
     run({ editor, changes })
   } finally {
@@ -88,5 +88,15 @@ test('supports keyboard formatting, undo and redo', () => {
     expect(changes).toHaveBeenLastCalledWith('**Wort**')
     shortcut('i')
     expect(changes).toHaveBeenLastCalledWith('***Wort***')
+  })
+})
+
+test('reads formatting from selected text and the innermost list', () => {
+  edit('1. **Eins**\n   - *Zwei*', ({ editor, changes }) => {
+    expect(editorFormatting(editor.state)).toMatchObject({ block: 'paragraph', bold: true, italic: false, numbering: true, bullets: false })
+    const inner = 11
+    editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, inner, inner + 4)))
+    expect(editorFormatting(editor.state)).toMatchObject({ bold: false, italic: true, numbering: false, bullets: true })
+    expect(changes).not.toHaveBeenCalled()
   })
 })

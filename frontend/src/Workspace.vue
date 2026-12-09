@@ -343,7 +343,7 @@ async function remove(index) {
           :inert.attr="maximized !== null && maximized !== brix.id ? '' : null"
         >
           <div class="brix-panel" :style="brixAppearance(brix.appearance)" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
-            <div class="brix-actions" aria-label="Kachelansicht" role="group">
+            <div class="brix-actions compact-icons" aria-label="Kachelansicht" role="group">
               <h2 v-if="collapsed.has(brix.id)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
               <IconButton
                 :icon="maximized === brix.id ? 'restore' : 'maximize'"
@@ -359,7 +359,7 @@ async function remove(index) {
               />
             </div>
             <div v-show="!collapsed.has(brix.id)">
-              <div v-if="editing" class="brix-actions" aria-label="Brix-Aktionen" role="group">
+              <div v-if="editing" class="brix-actions compact-icons" aria-label="Brix-Aktionen" role="group">
                 <IconButton
                   icon="edit"
                   label="Bearbeiten"
@@ -380,7 +380,21 @@ async function remove(index) {
               />
               <div v-if="editing">
                 <details>
-                  <summary>Kachelgestaltung</summary>
+                  <summary>Kacheleinstellungen</summary>
+                  <label>
+                    Breite
+                    <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
+                      <option value="1">Einspaltig</option>
+                      <option value="2">Zweispaltig</option>
+                    </select>
+                  </label>
+                  <label>
+                    Höhe
+                    <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
+                      <option value="1">Kompakt</option>
+                      <option value="2">Hoch</option>
+                    </select>
+                  </label>
                   <BrixColors
                     :appearance="brix.appearance ?? {}"
                     :theme="{ ...defaultWorkspaceTheme, ...workspaceSettings.theme }"
@@ -392,20 +406,6 @@ async function remove(index) {
                     @change="setBrixAppearance(index, { image: $event })"
                   />
                 </details>
-                <label>
-                  Breite
-                  <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
-                    <option value="1">Einspaltig</option>
-                    <option value="2">Zweispaltig</option>
-                  </select>
-                </label>
-                <label>
-                  Höhe
-                  <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
-                    <option value="1">Kompakt</option>
-                    <option value="2">Hoch</option>
-                  </select>
-                </label>
                 <label v-if="otherTabs.length">
                   Tab wechseln
                   <select aria-label="Brix in Tab verschieben" @change="moveBrixToTab(index, $event)">
