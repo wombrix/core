@@ -21,8 +21,15 @@ test('starts visually, keeps the exact source across mode changes, and saves Mar
   const brix = mount(MarkdownBrix, {
     props: { editing: true, config: { title: 'Notizen', content: '**Projekt**\n' } },
   })
-  expect(brix.get('[contenteditable]').html()).toContain('<strong>Projekt</strong>')
+  const editor = brix.get('[role="textbox"][aria-label="Visueller Markdown-Editor"][aria-multiline="true"]')
+  expect(editor.html()).toContain('<strong>Projekt</strong>')
+  const toolbar = brix.get('[aria-label="Text formatieren"]')
+  expect(toolbar.findAll('button').map((button) => button.text())).toEqual([
+    'Absatz', 'Überschrift 1', 'Überschrift 2', 'Fett', 'Kursiv', 'Aufzählung', 'Nummerierung', 'Inline-Code', 'Codeblock', 'Link einfügen',
+  ])
   await brix.get('[data-mode="source"]').trigger('click')
+  expect(editor.element.parentElement).toBeNull()
+  expect(brix.find('[role="status"]').exists()).toBe(false)
   expect(brix.get('textarea').element.value).toBe('**Projekt**\n')
   await brix.get('textarea').setValue('# Bericht\n\n- Eins\n- Zwei')
   await brix.get('[data-mode="visual"]').trigger('click')
@@ -59,6 +66,8 @@ test('adds a link visually, marks the draft dirty, and resets it on reopening', 
   expect(brix.find('form').exists()).toBe(false)
   await brix.setProps({ editing: true })
   const linkAddress = brix.get('input:not([required])')
+  expect(linkAddress.element.value).toBe('')
+  expect(brix.find('[role="alert"]').exists()).toBe(false)
   await linkAddress.setValue('javascript:alert(1)')
   const addLink = brix.findAll('button').find((button) => button.text() === 'Link einfügen')
   await addLink.trigger('mousedown')
@@ -68,6 +77,7 @@ test('adds a link visually, marks the draft dirty, and resets it on reopening', 
   expect(brix.emitted('dirty')).toBeUndefined()
   await linkAddress.setValue('https://example.test/')
   await linkAddress.trigger('keydown.enter')
+  expect(linkAddress.element.value).toBe('')
   expect(brix.find('[role="alert"]').exists()).toBe(false)
   expect(brix.get('[contenteditable] a').attributes('href')).toBe('https://example.test/')
   expect(brix.emitted('dirty')).toEqual([[true]])

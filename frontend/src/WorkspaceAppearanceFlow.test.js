@@ -82,3 +82,44 @@ test('replaces and removes the workspace image without resetting colors', async 
   expect(app.get('.workspace-surface').element.style.backgroundImage).toBe('none')
   expect(app.get('.workspace-surface').element.style.getPropertyValue('--workspace-background')).toBe('#eeccaa')
 })
+
+test('overrides Kachel colors and images independently and returns to inheritance', async () => {
+  let stored = {
+    revision: 1,
+    settings: { theme: { tileBackground: '#ffeecc', tileText: '#000000' } },
+    tabs: [{ id: 'tab', title: 'Mein Tab', brix: [
+      { id: 'one', type: 'markdown', config: { title: 'Erste', content: 'Hallo' } },
+      { id: 'two', type: 'markdown', config: { title: 'Zweite', content: 'Hallo' } },
+    ] }],
+  }
+  const fetch = vi.fn(async (_, request) => {
+    if (request) stored = { ...JSON.parse(request.body), revision: stored.revision + 1 }
+    return { ok: true, json: async () => structuredClone(stored) }
+  })
+  const app = render(fetch)
+  await flushPromises()
+  await app.get('header button').trigger('click')
+  const [first, second] = app.findAll('article')
+  await first.get('details summary').trigger('click')
+  await first.findAll('input[type=color]')[0].setValue('#003366')
+  await flushPromises()
+  expect(stored.tabs[0].brix[0].appearance).toEqual({ background: '#003366' })
+  expect(stored.tabs[0].brix[1]).not.toHaveProperty('appearance')
+  const firstStyle = first.find('.brix-panel').exists() ? first.get('.brix-panel').element.style : first.element.style
+  expect(firstStyle.getPropertyValue('--tile-background')).toBe('#003366')
+  expect(second.findAll('input[type=color]')[0].element.value).toBe('#ffeecc')
+
+  const input = first.get('input[type=file]')
+  Object.defineProperty(input.element, 'files', { value: [new File(['tile'], 'tile.png', { type: 'image/png' })] })
+  await input.trigger('change')
+  await vi.waitFor(() => expect(stored.tabs[0].brix[0].appearance.image).toBe('data:image/png;base64,dGlsZQ=='))
+  expect(firstStyle.backgroundImage).toContain('dGlsZQ==')
+  const button = (label) => first.findAll('button').find((control) => control.text() === label)
+  await button('Bild entfernen').trigger('click')
+  await flushPromises()
+  await button('Kachelhintergrund erben').trigger('click')
+  await flushPromises()
+  expect(stored.tabs[0].brix[0].appearance).toEqual({ background: null, image: null })
+  expect(first.findAll('input[type=color]')[0].element.value).toBe('#ffeecc')
+  expect(second.findAll('input[type=color]')[0].element.value).toBe('#ffeecc')
+})

@@ -88,6 +88,8 @@ Der optionale Wert `settings.theme` enthält die Hex-Farben `background`, `tileB
 
 Der optionale Wert `settings.backgroundImage` speichert ein PNG-, JPEG- oder WebP-Bild bis 2 MiB als geprüfte Base64-Daten-URL. Die Servervalidierung prüft Kodierung, Größe und den erkannten Bildtyp. Die Revision bindet Bild und Einstellungen an denselben atomaren Schreibvorgang im Datenverzeichnis des angemeldeten Kontos. `null` entfernt das Bild. Externe Bild-URLs werden abgewiesen.
 
+Das optionale Objekt `brix.appearance` speichert `background`, `text` und `image` im revisionsgeschützten Workspace. Ein fehlender oder auf `null` gesetzter Farbwert erbt die Workspace-Palette. Das Hintergrundbild wird nur bei gesetztem `image` gerendert. Die Validierung teilt sich die Farb- und Bildprüfungen mit den Workspace-Einstellungen. Styles werden an der Kachel gesetzt und greifen nur bis zur Grenze eines eingebetteten Dokuments.
+
 Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit. Jeder Tab kann `columns` als positive, in JavaScript exakt darstellbare ganze Zahl speichern. Ohne das Feld gelten zwei Spalten. Die Einstellung wird mit dem Tab im persönlichen Workspace gespeichert. PUT lehnt ungültige Spaltenzahlen mit HTTP 422 ab.
 
 Die Rasterbreite berücksichtigt alle konfigurierten Spalten mit einer Mindestbreite von `14rem` und einem Abstand von `1rem`. Angelegt werden nur CSS-Grid-Spuren, die vorhandene Brix belegen können. Bei weniger Platz scrollt der Tab horizontal. Ist eine Brix breiter als ihr Tab, begrenzt die Oberfläche nur die sichtbare Spaltenbelegung.

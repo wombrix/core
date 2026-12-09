@@ -1,6 +1,8 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, useId } from 'vue'
 import ApiTable from './ApiTable.vue'
+import BrixColors from './BrixColors.vue'
+import WorkspaceImage from './WorkspaceImage.vue'
 import EmbeddedApplication from './EmbeddedApplication.vue'
 import IconButton from './IconButton.vue'
 import LinkCollection from './LinkCollection.vue'
@@ -8,7 +10,7 @@ import MarkdownBrix from './MarkdownBrix.vue'
 import WorkspaceColumns from './WorkspaceColumns.vue'
 import WorkspaceTabs from './WorkspaceTabs.vue'
 import { imageStyle } from './imageStyle.js'
-import { themeStyles } from './workspaceTheme.js'
+import { defaultWorkspaceTheme, themeStyles } from './workspaceTheme.js'
 
 const workspace = ref(null)
 const busy = ref(true)
@@ -246,6 +248,22 @@ async function edit(index, config) {
   }
 }
 
+function setBrixAppearance(index, patch) {
+  const brix = [...activeTab.value.brix]
+  const item = brix[index]
+  brix[index] = { ...item, appearance: { ...item.appearance, ...patch } }
+  return replaceActiveBrix(brix)
+}
+
+function brixAppearance(appearance = {}) {
+  const { background, text, image } = appearance
+  return {
+    '--tile-background': background,
+    '--tile-text': text,
+    backgroundImage: imageStyle(image),
+  }
+}
+
 function resize(index, dimension, value) {
   const brix = [...activeTab.value.brix]
   brix[index] = { ...brix[index], [dimension]: Number(value) }
@@ -324,7 +342,7 @@ async function remove(index) {
           :style="{ gridColumn: 'span ' + Math.min(brix.width ?? 1, activeColumns), gridRow: 'span ' + (brix.height ?? 1) }"
           :inert.attr="maximized !== null && maximized !== brix.id ? '' : null"
         >
-          <div class="brix-panel" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
+          <div class="brix-panel" :style="brixAppearance(brix.appearance)" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
             <div class="brix-actions" aria-label="Kachelansicht" role="group">
               <h2 v-if="collapsed.has(brix.id)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
               <IconButton
@@ -361,6 +379,19 @@ async function remove(index) {
                 @dirty="updateDirty(brix.id, $event)"
               />
               <div v-if="editing">
+                <details>
+                  <summary>Kachelgestaltung</summary>
+                  <BrixColors
+                    :appearance="brix.appearance ?? {}"
+                    :theme="{ ...defaultWorkspaceTheme, ...workspaceSettings.theme }"
+                    @change="setBrixAppearance(index, $event)"
+                  />
+                  <WorkspaceImage
+                    label="Kachelhintergrundbild"
+                    :image="brix.appearance?.image"
+                    @change="setBrixAppearance(index, { image: $event })"
+                  />
+                </details>
                 <label>
                   Breite
                   <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
@@ -474,8 +505,10 @@ article {
 .brix-panel {
   box-sizing: border-box;
   min-block-size: 100%;
-  background-color: var(--brix-background);
-  color: var(--brix-text);
+  background-color: var(--tile-background, var(--brix-background));
+  color: var(--tile-text, var(--brix-text));
+  background-size: cover;
+  background-position: center;
   border: 1px solid #8a94a5;
   border-radius: 0.5rem;
   padding: 0.75rem;

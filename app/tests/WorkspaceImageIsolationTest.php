@@ -58,6 +58,12 @@ final class WorkspaceImageIsolationTest extends TestCase
             [$alice, $aliceCsrf] = $login('alice');
             $first = $read($operator, 'alice');
             $second = $read($alice, 'operator');
+            $brix = static fn (string $image): array => [
+                'id' => 'same-tile-id', 'type' => 'markdown', 'config' => ['title' => 'Notiz', 'content' => ''],
+                'appearance' => ['image' => $image],
+            ];
+            $first['tabs'][0]['brix'] = [$brix(self::WEBP)];
+            $second['tabs'][0]['brix'] = [$brix(self::PNG)];
             $operatorSettings = ['title' => 'Betreiber', 'theme' => ['background' => '#114477'], 'backgroundImage' => self::PNG];
             $aliceSettings = ['title' => 'Alice', 'theme' => ['background' => '#ee8877'], 'backgroundImage' => self::WEBP];
             self::assertSame(200, $save($operator, $operatorCsrf, [...$first, 'settings' => $operatorSettings]));
@@ -66,6 +72,8 @@ final class WorkspaceImageIsolationTest extends TestCase
             self::assertSame($operatorSettings, $read($operator, 'alice')['settings']);
             $second = $read($alice, 'operator');
             self::assertSame($aliceSettings, $second['settings']);
+            self::assertSame([$brix(self::PNG)], $second['tabs'][0]['brix']);
+            self::assertSame([$brix(self::WEBP)], $read($operator, 'alice')['tabs'][0]['brix']);
             $second['settings']['backgroundImage'] = null;
             self::assertSame(200, $save($alice, $aliceCsrf, $second));
             self::assertNull($read($alice, 'operator')['settings']['backgroundImage']);
