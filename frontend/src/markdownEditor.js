@@ -92,7 +92,28 @@ export function linkCommand(value) {
   }
 }
 
-export function mountMarkdownEditor(target, doc, onChange) {
+export function editorFormatting(state) {
+  const { $from, from, to, empty } = state.selection
+  const parent = $from.parent
+  const activeMarks = state.storedMarks ?? $from.marks()
+  const hasMark = (type) => empty ? Boolean(type.isInSet(activeMarks)) : state.doc.rangeHasMark(from, to, type)
+  const ancestors = Array.from({ length: $from.depth }, (_, index) => $from.node(index + 1).type)
+  const listType = ancestors.findLast((type) => type === nodes.bullet_list || type === nodes.ordered_list)
+  const block = parent.type === nodes.heading ? `heading${parent.attrs.level}` : parent.type.name
+
+  return {
+    block,
+    bold: hasMark(marks.strong),
+    italic: hasMark(marks.em),
+    bullets: listType === nodes.bullet_list,
+    numbering: listType === nodes.ordered_list,
+    inlineCode: hasMark(marks.code),
+    codeBlock: parent.type === nodes.code_block,
+    link: hasMark(marks.link),
+  }
+}
+
+export function mountMarkdownEditor(target, doc, onChange, onState) {
   return new EditorView(target, {
     attributes: { role: 'textbox', 'aria-label': 'Visueller Markdown-Editor', 'aria-multiline': 'true' },
     state: EditorState.create({
@@ -102,6 +123,7 @@ export function mountMarkdownEditor(target, doc, onChange) {
     dispatchTransaction(transaction) {
       const state = this.state.apply(transaction)
       this.updateState(state)
+      onState(state)
       if (transaction.docChanged) onChange(defaultMarkdownSerializer.serialize(state.doc))
     },
   })

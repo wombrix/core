@@ -34,9 +34,11 @@ Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit 
 
 ## Text und Markdown
 
-Wähle im Brix-Katalog **Text und Markdown hinzufügen** und öffne **Bearbeiten**. Im Modus **Visuell** schreibst du direkt im formatierten Text. Mit der Werkzeugleiste stellst du Absätze, Überschriften, Aufzählungen, Nummerierungen und Codeblöcke ein. Markiere Text für Fett, Kursiv oder Inline-Code. Für einen Link markierst du den Linktext, gibst die Adresse ein und wählst **Link einfügen**. Bei leerer Auswahl fügt der Editor die Adresse als Linktext ein.
+Wähle im Brix-Katalog **Text und Markdown hinzufügen** und öffne **Bearbeiten**. Titel und **Text speichern** stehen oben. In **Visuell** schreibst du direkt im formatierten Text. Wähle **Absatz**, **Überschrift 1** oder **Überschrift 2** im Feld für das Blockformat. Die Symbole daneben steuern Fett, Kursiv, Aufzählung, Nummerierung, Inline-Code und Codeblock. Aktive Formate sind hervorgehoben. Zeige mit der Maus auf ein Symbol oder fokussiere es mit der Tastatur, um seine Beschriftung zu sehen.
 
-Mit **Markdown-Quelltext** bearbeitest du die gespeicherte Schreibweise direkt. Wenn sich der Quelltext nicht exakt als visuelles Dokument zurückschreiben lässt, bleibt er im Quelltextmodus bearbeitbar. Das betrifft zum Beispiel Referenzlinks, Tabellen und manche alternativen Markdown-Schreibweisen. Mit **Text speichern** übernimmst du den Titel und den Inhalt aus dem aktuellen Entwurf. Eingebettetes HTML erscheint bei der Darstellung als Text.
+Markiere für einen Link den gewünschten Text und wähle das Linksymbol. Gib im eingeblendeten Feld die Adresse ein und wähle **Übernehmen** oder drücke die Eingabetaste. Bei leerer Auswahl fügt der Editor die Adresse als Linktext ein. Mit **Abbrechen** oder Escape kehrst du zur Schreibfläche zurück.
+
+Unter **Markdown** bearbeitest du den Quelltext in Festbreitenschrift. In beiden Modi nutzt die Schreibfläche die Breite der Kachel und scrollt bei langen Notizen in sich. Beim Moduswechsel bleibt der Entwurf erhalten. Referenzlinks, Tabellen und andere Schreibweisen, die sich visuell nicht genau zurückschreiben lassen, bleiben im Quelltextmodus bearbeitbar. Erst **Text speichern** übernimmt Titel und Inhalt. Eingebettetes HTML erscheint in der Ansicht als Text.
 
 ## Freigegebene Anwendung einbetten
 
