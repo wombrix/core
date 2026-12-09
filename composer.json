@@ -6,7 +6,10 @@
   "require": {
     "php": "^8.2",
     "symfony/http-foundation": "^7.4",
-    "symfony/routing": "^7.4"
+    "symfony/routing": "^7.4",
+    "symfony/yaml": "^7.4",
+    "ext-zip": "*",
+    "ext-gd": "*"
   },
   "require-dev": {
     "phpunit/phpunit": "^11.5",

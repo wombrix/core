@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace WomBrix;
 
 use DomainException;
+use InvalidArgumentException;
 use JsonException;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -48,6 +51,59 @@ final readonly class WorkspaceEndpoint
             return $this->save($store, $workspace, $grants === $previousGrants ? null : $grants);
         } catch (DomainException) {
             return new JsonResponse(['error' => 'populated_tab'], 422);
+        } catch (RuntimeException | JsonException) {
+            return new JsonResponse(['error' => 'storage_unavailable'], 503);
+        }
+    }
+
+    public function exportWorkspace(WorkspaceStore $store): Response
+    {
+        try {
+            $archive = WorkspaceArchive::export($store->load());
+            return (new BinaryFileResponse($archive, headers: ['Content-Type' => 'application/zip'], public: false))
+                ->setContentDisposition('attachment', 'workspace.zip')
+                ->deleteFileAfterSend();
+        } catch (InvalidArgumentException) {
+            return new JsonResponse(['error' => 'invalid_archive'], 422);
+        } catch (RuntimeException | JsonException) {
+            return new JsonResponse(['error' => 'storage_unavailable'], 503);
+        }
+    }
+
+    public function importWorkspace(Request $request, WorkspaceStore $store): JsonResponse
+    {
+        $file = $request->files->get('archive');
+        $revision = filter_var($request->request->all()['revision'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if (!$file instanceof UploadedFile || !$file->isValid()
+            || $file->getSize() > WorkspaceArchive::MAX_ARCHIVE_BYTES || $revision === false) {
+            return new JsonResponse(['error' => 'invalid_archive'], 422);
+        }
+
+        try {
+            $workspace = WorkspaceArchive::import($file->getPathname());
+            $workspace['revision'] = $revision;
+            if (!$this->isValid($workspace)) {
+                return new JsonResponse(['error' => 'invalid_archive'], 422);
+            }
+
+            foreach ($workspace['tabs'] as &$tab) {
+                foreach ($tab['brix'] as &$brix) {
+                    if ($brix['type'] === 'embedded-application') {
+                        $url = $brix['config']['url'];
+                        $brix['config'] = ['title' => $brix['config']['title'], 'url' => $url];
+                    }
+                    $brix['id'] = bin2hex(random_bytes(16));
+                }
+                unset($brix);
+            }
+            unset($tab);
+
+            $saved = $store->replaceDocument($revision, $workspace);
+            return $saved === null
+                ? new JsonResponse(['error' => 'revision_conflict'], 409)
+                : new JsonResponse($this->project($saved));
+        } catch (InvalidArgumentException) {
+            return new JsonResponse(['error' => 'invalid_archive'], 422);
         } catch (RuntimeException | JsonException) {
             return new JsonResponse(['error' => 'storage_unavailable'], 503);
         }
@@ -187,6 +243,8 @@ final readonly class WorkspaceEndpoint
         foreach ($items as $brix) {
             if (!is_string($brix['id'] ?? null) || $brix['id'] === '' || isset($ids[$brix['id']])
                 || !WorkspaceDocument::isValidGridSpan($brix['width'] ?? 1)
+                || (array_key_exists('rowSpan', $brix) && !WorkspaceDocument::isValidGridSpan($brix['rowSpan']))
+                || (array_key_exists('collapsedByDefault', $brix) && !is_bool($brix['collapsedByDefault']))
                 || !in_array($brix['height'] ?? 1, [1, 2], true)) {
                 return false;
             }

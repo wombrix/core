@@ -37,6 +37,29 @@ final readonly class WorkspaceStore
 
     public function save(int $revision, array $tabs, ?array $settings = null, ?array $frameGrants = null): ?array
     {
+        return $this->update($revision, static function (array $workspace) use ($tabs, $settings, $frameGrants): array {
+            if (!WorkspaceDocument::preservesBrixFromRemovedTabs($workspace['tabs'], $tabs)) {
+                throw new DomainException('A populated tab cannot be removed without moving its Brix');
+            }
+
+            $workspace['tabs'] = $tabs;
+            if ($settings !== null) {
+                $workspace['settings'] = $settings;
+            }
+            if ($frameGrants !== null) {
+                $workspace['frameGrants'] = $frameGrants;
+            }
+            return $workspace;
+        });
+    }
+
+    public function replaceDocument(int $revision, array $workspace): ?array
+    {
+        return $this->update($revision, static fn (): array => $workspace);
+    }
+
+    private function update(int $revision, callable $transform): ?array
+    {
         $lock = @fopen($this->path.'.lock', 'c');
         if ($lock === false) {
             throw new RuntimeException('Workspace lock could not be opened');
@@ -52,18 +75,8 @@ final readonly class WorkspaceStore
                 return null;
             }
 
-            if (!WorkspaceDocument::preservesBrixFromRemovedTabs($workspace['tabs'], $tabs)) {
-                throw new DomainException('A populated tab cannot be removed without moving its Brix');
-            }
-
+            $workspace = $transform($workspace);
             $workspace['revision'] = $revision + 1;
-            $workspace['tabs'] = $tabs;
-            if ($settings !== null) {
-                $workspace['settings'] = $settings;
-            }
-            if ($frameGrants !== null) {
-                $workspace['frameGrants'] = $frameGrants;
-            }
             $this->replace(json_encode($workspace, JSON_THROW_ON_ERROR));
             return $workspace;
         } finally {

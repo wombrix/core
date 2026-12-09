@@ -28,6 +28,8 @@ final readonly class Core
         $routes->add('login', new Route('/login', methods: ['GET', 'POST']));
         $routes->add('logout', new Route('/logout', methods: ['POST']));
         $routes->add('workspace', new Route('/api/workspace', methods: ['GET', 'PUT']));
+        $routes->add('workspace-export', new Route('/api/workspace/export', methods: ['GET']));
+        $routes->add('workspace-import', new Route('/api/workspace/import', methods: ['POST']));
         $routes->add('frame', new Route('/api/frame', methods: ['GET']));
         $routes->add('frame-consent', new Route('/api/workspace/frame', methods: ['POST']));
         $routes->add('table', new Route('/api/table', methods: ['GET']));

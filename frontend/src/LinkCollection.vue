@@ -1,5 +1,5 @@
 <script>
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, h, ref, shallowRef, useId, watch } from 'vue'
 import IconButton from './IconButton.vue'
 import { useBrixDraft } from './useBrixDraft.js'
 
@@ -13,20 +13,13 @@ const icons = new Map([
   ['icon:home', { label: 'Haus', path: 'm3 11 9-8 9 8M5 10v11h14V10m-9 11v-7h4v7' }],
   ['icon:globe', { label: 'Globus', path: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3a14 14 0 0 0 0 18 14 14 0 0 0 0-18Z' }],
 ])
-const emojis = new Map([
-  ['🔗', 'Link'],
-  ['📁', 'Ordner'],
-  ['⭐', 'Stern'],
-  ['📌', 'Stecknadel'],
-  ['📅', 'Kalender'],
-  ['📚', 'Bücher'],
-  ['✉️', 'Brief'],
-  ['🏠', 'Haus'],
-  ['🌐', 'Globus'],
-])
+const EmojiPicker = defineAsyncComponent({
+  loader: () => import('./EmojiPicker.vue'),
+  errorComponent: { render: () => h('p', { role: 'alert' }, 'Emoji-Auswahl konnte nicht geladen werden. Lade den Workspace neu.') },
+})
 
 export default {
-  components: { IconButton },
+  components: { IconButton, EmojiPicker },
   props: {
     config: { type: Object, required: true },
     editing: Boolean,
@@ -34,6 +27,10 @@ export default {
   emits: ['change', 'dirty'],
   setup(props, { emit }) {
     const { draft, error } = useBrixDraft(props, emit)
+    const openSymbol = ref(null)
+    const symbolTrigger = shallowRef(null)
+    const symbolGroup = useId()
+    watch(() => props.editing, () => { openSymbol.value = null })
     const visibleLinks = computed(() => props.config.links.filter((link) => isWebUrl(link.url)))
 
     function isWebUrl(value) {
@@ -58,7 +55,30 @@ export default {
       emit('change', { title: draft.value.title, links: draft.value.links.map((link) => ({ ...link, url: new URL(link.url).href })) })
     }
 
-    return { draft, error, visibleLinks, icons, emojis, addLink, save }
+    function toggleSymbols(index, event) {
+      symbolTrigger.value = event.currentTarget
+      openSymbol.value = openSymbol.value === index ? null : index
+    }
+
+    function closeSymbols() {
+      openSymbol.value = null
+      symbolTrigger.value.focus()
+    }
+
+    function selectSymbol(link, symbol) {
+      link.icon = symbol
+      closeSymbols()
+    }
+
+    function removeLink(index) {
+      openSymbol.value = null
+      draft.value.links.splice(index, 1)
+    }
+
+    return {
+      draft, error, visibleLinks, icons, openSymbol, symbolGroup,
+      addLink, save, toggleSymbols, closeSymbols, selectSymbol, removeLink,
+    }
   },
 }
 </script>
@@ -73,20 +93,29 @@ export default {
           <label class="link-field">Titel <input v-model="link.title" name="link-title" required></label>
           <label class="link-field">Adresse <input v-model="link.url" name="link-url" type="url" required></label>
           <div class="link-symbol-field">
-            <label>
-              Symbol
-              <select v-model="link.icon">
-                <option value="">Kein Symbol</option>
-                <optgroup label="Icons">
-                  <option v-for="[value, icon] in icons" :key="value" :value="value">{{ icon.label }}</option>
-                </optgroup>
-                <optgroup label="Emojis">
-                  <option v-for="[value, label] in emojis" :key="value" :value="value">{{ value }} {{ label }}</option>
-                </optgroup>
-                <option v-if="link.icon && !icons.has(link.icon) && !emojis.has(link.icon)" :value="link.icon">{{ link.icon }}</option>
-              </select>
-            </label>
-            <IconButton icon="remove" label="Link entfernen" data-remove-link @click="draft.links.splice(index, 1)" />
+            <div class="link-symbol-controls">
+              <button
+                type="button"
+                data-symbol-open
+                :aria-expanded="openSymbol === index"
+                :aria-controls="symbolGroup + '-' + index"
+                @click="toggleSymbols(index, $event)"
+              >
+                <span v-if="icons.has(link.icon)">{{ icons.get(link.icon).label }} (bisheriges Symbol) · Ändern</span>
+                <span v-else-if="link.icon">{{ link.icon }} Ändern</span>
+                <span v-else>Symbol wählen</span>
+              </button>
+              <button type="button" data-symbol-clear @click="link.icon = ''; openSymbol = null">Kein Symbol</button>
+            </div>
+            <IconButton icon="remove" label="Link entfernen" data-remove-link @click="removeLink(index)" />
+          </div>
+          <div :id="symbolGroup + '-' + index">
+            <EmojiPicker
+              v-if="openSymbol === index"
+              :value="link.icon"
+              @select="selectSymbol(link, $event)"
+              @close="closeSymbols"
+            />
           </div>
         </fieldset>
         <p v-if="error" role="alert">{{ error }}</p>
@@ -100,12 +129,10 @@ export default {
       <h2>{{ config.title }}</h2>
       <ul>
         <li v-for="(link, index) in visibleLinks" :key="index">
-          <a :href="link.url" target="_blank" rel="noopener noreferrer">
-            <svg v-if="icons.has(link.icon)" class="link-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+          <a :href="link.url" target="_blank" rel="noopener noreferrer"><svg v-if="icons.has(link.icon)" class="link-symbol" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
               <path :d="icons.get(link.icon).path" />
             </svg>
-            <span v-else-if="link.icon" aria-hidden="true">{{ link.icon + ' ' }}</span>{{ link.title }}
-          </a>
+            <span v-else-if="link.icon" aria-hidden="true">{{ link.icon + ' ' }}</span>{{ link.title }}</a>
         </li>
       </ul>
     </div>
@@ -136,6 +163,12 @@ export default {
   align-items: center;
   justify-content: space-between;
   gap: 0.375rem;
+}
+
+.link-symbol-controls {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
 }
 
 .link-symbol {

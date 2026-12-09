@@ -9,12 +9,14 @@ import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
 import WorkspaceColumns from './WorkspaceColumns.vue'
 import WorkspaceTabs from './WorkspaceTabs.vue'
+import WorkspaceTransfer from './WorkspaceTransfer.vue'
 import { imageStyle } from './imageStyle.js'
 import { defaultWorkspaceTheme, themeStyles } from './workspaceTheme.js'
 
 const workspace = ref(null)
 const busy = ref(true)
 const error = ref('')
+const transferNotice = ref('')
 const editing = ref(false)
 const editor = ref(null)
 const dirty = ref(false)
@@ -37,13 +39,16 @@ const activeGrid = computed(() => {
 })
 const otherTabs = computed(() => workspace.value.tabs.filter((tab) => tab.id !== activeId.value))
 let editorButton
-const collapsed = ref(new Set())
+const collapseOverrides = ref(new Map())
 const maximized = ref(null)
 let maximizeButton
 
-function toggleCollapsed(id) {
-  if (collapsed.value.has(id)) collapsed.value.delete(id)
-  else collapsed.value.add(id)
+function isCollapsed(brix) {
+  return collapseOverrides.value.get(brix.id) ?? brix.collapsedByDefault ?? false
+}
+
+function toggleCollapsed(brix) {
+  collapseOverrides.value.set(brix.id, !isCollapsed(brix))
 }
 
 function restoreMaximized() {
@@ -57,7 +62,7 @@ function toggleMaximized(id, event) {
     restoreMaximized()
     return
   }
-  collapsed.value.delete(id)
+  collapseOverrides.value.set(id, false)
   maximizeButton = event.currentTarget
   maximized.value = id
   maximizeButton.focus()
@@ -85,6 +90,46 @@ onMounted(async () => {
 function csrfHeaders() {
   const token = document.querySelector('form[action="/logout"] input[name="csrf"]').value
   return { 'Content-Type': 'application/json', 'X-CSRF-Token': token }
+}
+
+async function importWorkspace(archive) {
+  busy.value = true
+  error.value = ''
+  transferNotice.value = ''
+  const body = new FormData()
+  body.set('archive', archive)
+  body.set('revision', workspace.value.revision)
+
+  try {
+    const response = await fetch('/api/workspace/import', {
+      method: 'POST',
+      headers: { 'X-CSRF-Token': csrfHeaders()['X-CSRF-Token'] },
+      body,
+    })
+    if (response.status === 409) {
+      error.value = 'Der Workspace wurde in einem anderen Fenster geändert. Lade die Seite neu.'
+    } else if (response.status === 422) {
+      error.value = 'Das ZIP-Paket ist ungültig oder unvollständig. Der bisherige Workspace bleibt erhalten.'
+    } else if (response.ok) {
+      const imported = await response.json()
+      setEditor(null)
+      workspace.value = imported
+      activeId.value = imported.tabs[0].id
+      maximized.value = null
+      collapseOverrides.value.clear()
+      tabAction.value = ''
+      catalogOpen.value = false
+      settingsActive.value = false
+      editing.value = false
+      transferNotice.value = 'Workspace importiert.'
+    } else {
+      throw new Error('Workspace import failed')
+    }
+  } catch {
+    error.value = 'Der Import konnte nicht abgeschlossen werden.'
+  } finally {
+    busy.value = false
+  }
 }
 
 async function changeFramePermission(id, action, origin) {
@@ -302,10 +347,16 @@ function brixAppearance(appearance = {}) {
   }
 }
 
-function resize(index, dimension, value) {
+function updateLayout(index, key, value) {
   const brix = [...activeTab.value.brix]
-  brix[index] = { ...brix[index], [dimension]: Number(value) }
+  brix[index] = { ...brix[index], [key]: value }
   return replaceActiveBrix(brix)
+}
+
+function saveStartupCollapse(index, checked) {
+  const item = activeTab.value.brix[index]
+  collapseOverrides.value.set(item.id, isCollapsed(item))
+  return updateLayout(index, 'collapsedByDefault', checked)
 }
 
 function move(from, to) {
@@ -322,7 +373,7 @@ async function remove(index) {
   if (removesEditor && !canDiscard()) return
   if (!await replaceActiveBrix(brix)) return
   if (removesEditor) setEditor(null)
-  collapsed.value.delete(removed.id)
+  collapseOverrides.value.delete(removed.id)
   if (maximized.value === removed.id) restoreMaximized()
 }
 </script>
@@ -330,6 +381,7 @@ async function remove(index) {
 <template>
   <slot name="heading" :title="workspaceTitle"><h1>{{ workspaceTitle }}</h1></slot>
   <p v-if="error" role="alert">{{ error }}</p>
+  <p v-if="transferNotice" role="status">{{ transferNotice }}</p>
   <fieldset v-if="workspace" class="workspace-surface" :style="{ ...themeStyles(workspaceSettings.theme), backgroundImage: imageStyle(workspaceSettings.backgroundImage) }" :disabled="busy" @keydown.esc="restoreMaximized">
     <legend>Workspace</legend>
     <nav :inert.attr="maximized !== null ? '' : null" aria-label="Workspace-Navigation">
@@ -378,12 +430,13 @@ async function remove(index) {
         <article
           v-for="(brix, index) in tab.brix"
           :key="brix.id"
-          :style="{ gridColumn: 'span ' + Math.min(brix.width ?? 1, activeColumns), gridRow: 'span ' + (brix.height ?? 1) }"
+          :style="{ gridColumn: 'span ' + Math.min(brix.width ?? 1, activeColumns), gridRow: 'span ' + (isCollapsed(brix) ? 1 : (brix.rowSpan ?? 1)) }"
+          :class="{ 'brix-expanded': !isCollapsed(brix), 'brix-tall': brix.height === 2 }"
           :inert.attr="maximized !== null && maximized !== brix.id ? '' : null"
         >
-          <div class="brix-panel" :style="brixAppearance(brix.appearance)" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
+          <div class="brix-panel" :style="brixAppearance(brix.appearance)" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': isCollapsed(brix) }">
             <div class="brix-actions compact-icons" aria-label="Kachelaktionen" role="group">
-              <h2 v-if="collapsed.has(brix.id)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
+              <h2 v-if="isCollapsed(brix)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
               <IconButton
                 :icon="maximized === brix.id ? 'restore' : 'maximize'"
                 :label="maximized === brix.id ? 'Normale Brix-Größe wiederherstellen' : 'Brix maximieren'"
@@ -391,12 +444,12 @@ async function remove(index) {
               />
               <IconButton
                 v-if="maximized !== brix.id"
-                :icon="collapsed.has(brix.id) ? 'expand' : 'collapse'"
-                :label="collapsed.has(brix.id) ? 'Brix ausklappen' : 'Brix einklappen'"
-                :aria-expanded="!collapsed.has(brix.id)"
-                @click="toggleCollapsed(brix.id)"
+                :icon="isCollapsed(brix) ? 'expand' : 'collapse'"
+                :label="isCollapsed(brix) ? 'Brix ausklappen' : 'Brix einklappen'"
+                :aria-expanded="!isCollapsed(brix)"
+                @click="toggleCollapsed(brix)"
               />
-              <template v-if="editing && !collapsed.has(brix.id)">
+              <template v-if="editing && !isCollapsed(brix)">
                 <IconButton
                   icon="edit"
                   label="Brix bearbeiten"
@@ -409,7 +462,7 @@ async function remove(index) {
                 <IconButton icon="remove" label="Brix entfernen" @click="remove(index)" />
               </template>
             </div>
-            <div v-show="!collapsed.has(brix.id)">
+            <div v-show="!isCollapsed(brix)">
               <component
                 :is="definitions[brix.type].component"
                 :config="brix.config"
@@ -428,14 +481,26 @@ async function remove(index) {
                       name="width"
                       form-label="Brix-Breite"
                       save-label="Breite speichern"
-                      @save="resize(index, 'width', $event)"
+                      @save="updateLayout(index, 'width', $event)"
+                    />
+                    <WorkspaceColumns
+                      :columns="brix.rowSpan ?? 1"
+                      label="Höhe in Rasterzeilen"
+                      name="rowSpan"
+                      form-label="Brix-Rasterhöhe"
+                      save-label="Rasterhöhe speichern"
+                      @save="updateLayout(index, 'rowSpan', $event)"
                     />
                     <label>
-                      Höhe
-                      <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
+                      Inhaltshöhe
+                      <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="updateLayout(index, 'height', Number($event.target.value))">
                         <option value="1">Kompakt</option>
                         <option value="2">Hoch</option>
                       </select>
+                    </label>
+                    <label>
+                      <input name="collapsedByDefault" type="checkbox" :checked="brix.collapsedByDefault" @change="saveStartupCollapse(index, $event.target.checked)">
+                      Standardmäßig eingeklappt
                     </label>
                     <BrixColors
                       :appearance="brix.appearance ?? {}"
@@ -480,6 +545,7 @@ async function remove(index) {
           <IconButton icon="save" label="Titel speichern" type="submit" :disabled="!titleDraft.trim()" />
         </form>
         <slot name="appearance-settings" :settings="workspaceSettings" :save-settings="saveSettings" :busy="busy" />
+        <WorkspaceTransfer :title="workspaceTitle" @import="importWorkspace" />
       </template>
     </section>
   </fieldset>
@@ -566,6 +632,9 @@ article :deep(a) {
 .brix-collapsed-title {
   min-inline-size: 0;
   margin: 0 auto 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 header {
@@ -584,13 +653,21 @@ header {
   display: grid;
   inline-size: max(100%, var(--minimum-width));
   grid-template-columns: repeat(var(--track-count), var(--column-width));
-  grid-auto-rows: minmax(9rem, auto);
+  grid-auto-rows: auto;
   gap: var(--grid-gap);
   margin-top: 1rem;
 }
 
 article {
   min-width: 0;
+}
+
+.brix-expanded {
+  min-block-size: 9rem;
+}
+
+.brix-expanded.brix-tall {
+  min-block-size: calc(18rem + var(--grid-gap));
 }
 
 .brix-panel {

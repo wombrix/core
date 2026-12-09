@@ -82,7 +82,7 @@ Das optionale Objekt `settings` gehört zum Workspace-Dokument. `settings.title`
 
 Die Vue-Komponente `Workspace` startet bei jedem Aufruf im Ansichtsmodus und verwaltet den Modus, den aktiven Editor, den Brix-Katalog und die Layoutaktionen. `WorkspaceTabs` rendert die Tabs und ihre Verwaltungsaktionen. Beim Öffnen wählt der Browser den ersten Tab. Dieselbe Komponenteninstanz rendert die Brix-Inhalte in beiden Modi. Jede Brix rendert ihr Formular bei Bedarf und verwaltet einen lokalen Entwurf. Nach einer erfolgreichen Formularspeicherung schließt der Editor, bei HTTP 422 bleibt der Entwurf erhalten. Beim Verlassen eines geänderten Entwurfs fragt der Workspace nach Bestätigung. Die gemeinsamen Icon-Aktionen haben zugängliche Namen und verwenden beim Logout dieselben Fokus- und Touch-Ziel-Stile. Die Auswahl des aktiven Tabs, der Modus und Entwürfe gelten für die geöffnete Workspace-Ansicht im Browser. Die serverseitige Sitzungs-, CSRF- und Revisionsprüfung gilt weiterhin für alle Schreiboperationen.
 
-Maximieren und Einklappen sind Ansichtsstatus im Browser. Das Rasterelement bleibt an seiner Position. CSS positioniert die maximierte Kachel über dem Raster und blendet beim Einklappen den Inhalt aus. Die Brix-Komponente samt iframe bleibt dabei eingehängt.
+CSS positioniert die maximierte Kachel über dem Raster und blendet beim Einklappen den Inhalt aus. Die Brix-Komponente samt iframe bleibt dabei eingehängt. `collapsedByDefault` ist ein optionaler boolescher Startwert und fehlt bei älteren Kacheln. Manuelles Klappen überschreibt den Startwert für die offene Ansicht im Browser. Eingeklappte Brix belegen eine Rasterzeile ohne die Mindesthöhe für geöffnete Inhalte. Die impliziten CSS-Zeilen passen sich dem Platzbedarf der Kacheln an.
 
 Der optionale Wert `settings.theme` enthält die Hex-Farben `background`, `tileBackground` und `tileText`. Der Server prüft erlaubte Farbfelder und das Format `#RRGGBB`. Der Browser ergänzt fehlende Werte aus der mitgelieferten Palette und reicht die Standardfarben über CSS-Eigenschaften an die Kacheln weiter. Das Zurücksetzen speichert eine leere Palette für den angemeldeten Workspace.
 
@@ -90,7 +90,7 @@ Der optionale Wert `settings.backgroundImage` speichert ein PNG-, JPEG- oder Web
 
 Das optionale Objekt `brix.appearance` speichert `background`, `text` und `image` im revisionsgeschützten Workspace. Ein fehlender oder auf `null` gesetzter Farbwert erbt die Workspace-Palette. Das Hintergrundbild wird nur bei gesetztem `image` gerendert. Die Validierung teilt sich die Farb- und Bildprüfungen mit den Workspace-Einstellungen. Styles werden an der Kachel gesetzt und greifen nur bis zur Grenze eines eingebetteten Dokuments.
 
-Das Workspace-Raster speichert `columns` des Tabs und `width` der Kachel als positive, in JavaScript exakt darstellbare ganze Zahlen. Bei fehlenden Feldern gelten zwei Tab-Spalten und eine Einheit Kachelbreite. `height` bleibt eine oder zwei Rastereinheiten. PUT lehnt ungültige Werte mit HTTP 422 ab.
+Das Workspace-Raster speichert `columns` des Tabs sowie `width` und `rowSpan` der Kachel als positive, in JavaScript exakt darstellbare ganze Zahlen. Bei fehlenden Feldern gelten zwei Tab-Spalten sowie je eine Einheit Kachelbreite und Zeilenspanne. `height` bleibt die bisherige Inhaltshöhe mit den Werten 1 (kompakt) und 2 (hoch). Das Raster platziert die Kacheln der Reihenfolge nach über die Spalten und Zeilen. PUT lehnt ungültige Werte mit HTTP 422 ab.
 
 Die Rasterbreite berücksichtigt alle konfigurierten Spalten. Angelegt werden nur CSS-Grid-Spuren, die vorhandene Brix belegen können. Bei weniger Platz scrollt der Tab horizontal. Ist eine Brix nach einem Tabwechsel oder einer Änderung der Spaltenzahl breiter als der Tab, begrenzt die Oberfläche sowohl die sichtbare Spaltenbelegung als auch den angezeigten Feldwert. Erst das explizite Speichern der Breite überschreibt den Wunschwert. Tab-Spalten und Kachelbreite teilen dieselbe numerische Formular-Komponente.
 
@@ -103,6 +103,33 @@ Der Quelltext bleibt der lokale Entwurf. Der Wechsel zur visuellen Bearbeitung s
 Die Markdown-Modi teilen sich den Schreibbereich mit eigener Scrollfläche sowie die Titel- und Speicherzeile. Die Formatleiste behält beim Moduswechsel ihre Maße. In der Quelltextansicht bleibt sie unsichtbar und aus der Tastatur- und Assistenznavigation entfernt. Ein Moduswechsel löst keinen PUT aus. Die optionale CSS-Variable `--markdown-writing-height` bestimmt die Höhe für beide Modi.
 
 Die visuelle Formatleiste verwendet `IconButton` mit lokal begrenzten Abmessungen. ProseMirror meldet Formatänderungen und Auswahlwechsel an die Leiste. Die Linkmaske liegt über der Schreibfläche. Beim Wechsel in die Linkadresse behält ProseMirror die Auswahl, die beim Übernehmen als Linktext verwendet wird.
+
+### Workspace-Transferformat
+
+`GET /api/workspace/export` liefert ein ZIP mit `workspace.yaml` in der Wurzel. Die YAML-Datei enthält `version: 1`, die optionalen `settings` und die geordnete Liste `tabs` mit ihren geordneten `brix`. Kachelkonfiguration und Rasterfelder verwenden dieselben Schlüssel wie das Workspace-Dokument. `settings.backgroundImage` und `brix.appearance.image` referenzieren mitgelieferte Dateien relativ, etwa `assets/<sha256>.png`. Identische Bilder werden einmal abgelegt.
+
+```yaml
+version: 1
+settings:
+  title: Mein Workspace
+tabs:
+  - id: arbeit
+    title: Arbeit
+    columns: 3
+    brix:
+      - id: notiz
+        type: markdown
+        width: 1
+        rowSpan: 2
+        collapsedByDefault: true
+        config:
+          title: Notiz
+          content: Ein Beispiel
+```
+
+`POST /api/workspace/import` erwartet `multipart/form-data` mit `archive` und der aktuellen `revision` sowie den CSRF-Header. Der Server validiert das gesamte ZIP, YAML, Kachelstruktur und Bildverweise vor der atomaren Übernahme unter Revisionsprüfung. Das ZIP enthält keine Anmeldedaten, Revision oder persönlichen iFrame-Freigaben. Der Import erzeugt neue Brix-IDs und leert die persönlichen Freigaben, damit auch frühere einmalige Freigaben keine neuen Inhalte autorisieren. Anordnung und Tab-IDs werden aus der Datei übernommen. Die Zielinstanz prüft Einbettungen beim Anzeigen anhand ihrer eigenen Richtlinie.
+
+Ein ZIP darf höchstens 20 MiB und 512 Einträge enthalten. YAML und einzelne Bilder dürfen jeweils höchstens 2 MiB groß sein. Die entpackten Assets dürfen zusammen höchstens 24 MiB belegen. Dasselbe Limit gilt für alle Bildverweise im Workspace, wobei jeder Verweis mitzählt. Der Container konfiguriert PHP mit 20 MiB Upload-Limit und ausreichend Platz für die Multipart-Hülle. Der Archivtransfer dekodiert Bilder mit GD. Pro Bild sind höchstens 12 Millionen Pixel und 8192 Pixel pro Seite zulässig. Ein ungültiges oder unvollständiges Paket wird als Ganzes abgewiesen.
 
 ### Browserseitige Anwendungseinbettung betreiben
 
@@ -122,5 +149,7 @@ Der Server ordnet Workspace und Freigaben aus der authentifizierten Kontositzung
 API-Tabellen verwenden eine operatorverwaltete Datei api-sources.json im Datenverzeichnis. Ein Eintrag sieht etwa so aus: `{"orders":{"url":"https://api.example.org/orders","ip":"192.168.2.100"}}`. Verwende einen bekannten TLS-Hostnamen und seine ausdrücklich freigegebene IPv4-Adresse. Die Anwendung bindet die Verbindung an diese IP, prüft das TLS-Zertifikat und folgt keinen Weiterleitungen. Der interne Endpunkt GET /api/table lädt ausschließlich per registrierter Quell-ID. Er erwartet ein JSON-Array von Objekten mit skalaren Feldern. Das Zeitlimit beträgt drei Sekunden, die maximale Antwortgröße 256 KiB. Der Tabellenvertrag erlaubt bis zu 100 Zeilen und insgesamt höchstens 20 unterschiedliche Spalten. Der erste Anwendungsfall verwendet lesende Quellen ohne Zugangsdaten.
 
 ## Link-Sammlungen
+
+Die Emoji-Auswahl verwendet die im Build enthaltenen deutschen Unicode-Emoji-17-Daten aus `emojibase-data`. Die Anwendung lädt die Daten beim Öffnen der Auswahl von WomBrix. Es gibt keine Abhängigkeit von einem externen Bilderdienst. Die Suche verwendet deutsche Namen und Stichwörter. Hauttöne und kombinierte Varianten bleiben als vollständige Unicode-Sequenzen erhalten. Die Lizenzhinweise liegen unter `frontend/emoji-data-NOTICE.txt`.
 
 Der Link-Sammlungstyp speichert das Symbol eines Links im bestehenden Feld `links[].icon`. Die eingebauten Kennungen mit dem Präfix `icon:` für Link, Ordner, Stern, Buch, Kalender, Brief, Haus und Globus rendert die Vue-Komponente als mitgelieferte SVG-Pfade. Andere Zeichenfolgen, einschließlich gespeicherter Symbole und Emojis, werden als Text ausgegeben. Ein leerer Wert blendet das Symbol aus. Das Symbolfeld ist in der Workspace-Schnittstelle auf 64 UTF-8-Bytes begrenzt.

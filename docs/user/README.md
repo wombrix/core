@@ -20,9 +20,17 @@ Mit dem Haken **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular ge
 
 ## Kachelansicht ändern
 
-Die Symbole oben an einer Brix maximieren oder klappen die Kachel ein. Maximiert füllt sie das App-Fenster. Mit dem Wiederherstellen-Symbol oder **Escape** (bei Fokus in WomBrix) kehrst du zur Rasteransicht zurück. Im eingeklappten Zustand bleiben Titel und Ansichtsaktionen erreichbar. Das Rasterlayout bleibt gespeichert.
+Die Symbole oben an einer Brix maximieren oder klappen die Kachel ein. Maximiert füllt sie das App-Fenster. Mit dem Wiederherstellen-Symbol oder **Escape** (bei Fokus in WomBrix) kehrst du zur Rasteransicht zurück. Im eingeklappten Zustand bleiben Titel und Ansichtsaktionen erreichbar. Wenn alle Kacheln einer Zeile eingeklappt sind, rückt die nächste Zeile bis auf den normalen Kachelabstand nach. Unter **Kacheleinstellungen** kannst du **Standardmäßig eingeklappt** aktivieren. Klappe eine Kachel bei Bedarf auf, um die Einstellung zu erreichen. Manuelles Klappen wirkt nur in der geöffneten Ansicht.
 
-Im Bearbeitungsmodus änderst du mit **Spalten** und **Spalten speichern** die Spaltenzahl des aktuellen Tabs. Ältere Tabs ohne Einstellung und neu angelegte Tabs beginnen mit zwei Spalten. Bei wenig Platz kannst du im Tab horizontal scrollen. Unter **Kacheleinstellungen** legst du mit **Breite in Spalten** und dem Speichern-Symbol fest, wie viele Spalten die Kachel belegt. Beide Zahlenfelder lassen sich direkt oder mit den Pfeilen bedienen. Verkleinerst du den Tab oder verschiebst die Kachel in einen schmaleren Tab, zeigen Zahlenfeld und Raster die dort mögliche Breite. Die gespeicherte Wunschbreite bleibt erhalten, bis du eine neue Breite speicherst.
+Im Bearbeitungsmodus änderst du mit **Spalten** und **Spalten speichern** die Spaltenzahl des aktuellen Tabs. Ältere Tabs ohne Einstellung und neu angelegte Tabs beginnen mit zwei Spalten. Bei wenig Platz kannst du im Tab horizontal scrollen. Unter **Kacheleinstellungen** legst du mit **Breite in Spalten** und dem Speichern-Symbol fest, wie viele Spalten die Kachel belegt. Mit **Höhe in Rasterzeilen** und **Rasterhöhe speichern** legst du fest, wie viele Zeilen die aufgeklappte Kachel belegt. Die separate **Inhaltshöhe** bestimmt ihre Mindesthöhe in der aufgeklappten Ansicht. Kacheln ohne bisher eingestellte Zeilenspanne belegen eine Zeile. Die Zahlenfelder lassen sich direkt oder mit den Pfeilen bedienen. Verkleinerst du den Tab oder verschiebst die Kachel in einen schmaleren Tab, zeigen Zahlenfeld und Raster die dort mögliche Breite. Die gespeicherte Wunschbreite bleibt erhalten, bis du eine neue Breite speicherst.
+
+## Workspace exportieren und importieren
+
+Öffne im Bearbeitungsmodus das Zahnrad **Workspace-Einstellungen**. Unter **Workspace-Transfer** lädt **Workspace als ZIP exportieren** deinen Workspace mitsamt Kacheln, Tabs, Gestaltung und Bildern herunter. Für den Import wählst du eine ZIP-Datei und anschließend **Workspace ersetzen**. WomBrix nennt deinen aktuellen Workspace und fragt nach Bestätigung. Der Import ersetzt dessen gesamten Inhalt. Bei einer fehlerhaften Datei bleiben deine bisherigen Inhalte und Bilder verfügbar.
+
+Für ein eigenes Paket entpackst du beide ZIP-Dateien lokal und öffnest `workspace.yaml` in einem Texteditor. Übernimm die gewünschten Tabs aus der Liste `tabs` in der gewünschten Reihenfolge. Wenn du Kacheln in einem Tab zusammenführst, sortiere die Liste `brix` entsprechend. Vergib bei doppelten Tab- oder Brix-IDs eindeutige IDs. Entscheide, welche `settings` für den ganzen Workspace gelten sollen. Kopiere alle referenzierten Bilddateien in den gemeinsamen Ordner `assets/`. Packe `workspace.yaml` und `assets/` direkt in die ZIP-Wurzel. Unter Linux kannst du aus dem Paketordner `zip -X ../workspace.zip workspace.yaml assets/*` ausführen. Für einen Workspace ohne Bilder lässt du `assets/*` weg.
+
+Persönliche iFrame-Freigaben werden beim Import neu entschieden. Importierte Einbettungen zeigen ihren Zielursprung und die Freigabeoptionen, sofern die Zielinstanz den Ursprung erlaubt. API-Tabellen benötigen auf der Zielinstanz die entsprechende Quell-ID.
 
 ## Workspace-Titel ändern
 
@@ -42,7 +50,7 @@ Im Bearbeitungsmodus unter **Einstellungen** kannst du ein PNG-, JPEG- oder WebP
 
 ## Link-Sammlungen
 
-Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit **Brix bearbeiten** öffnest du die Einstellungen für den Namen der Sammlung, Linktitel und HTTP- oder HTTPS-Adressen. Mit dem Plus fügst du einen Link hinzu. Über den Papierkorb am Link löschst du ihn aus dem Entwurf. Wähle unter **Symbol** ein Icon oder ein Emoji aus der Liste. Mit **Sammlung speichern** übernimmst du die Änderungen. Mehrere Sammlungen behalten ihre eigenen Einstellungen.
+Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit **Brix bearbeiten** öffnest du die Einstellungen für den Namen der Sammlung, Linktitel und HTTP- oder HTTPS-Adressen. Mit dem Plus fügst du einen Link hinzu. Über den Papierkorb am Link löschst du ihn aus dem Entwurf. Über **Symbol wählen** oder **Ändern** öffnest du die Emoji-Auswahl. Suche etwa nach **Haus** oder wähle eine Kategorie. Im Raster bewegst du dich mit den Pfeiltasten und wählst mit der Eingabetaste. Bei Emojis mit Hauttönen öffnet die Auswahl zunächst die Varianten. Mit **Kein Symbol** entfernst du das Symbol. Bereits gespeicherte Icons bleiben sichtbar, bis du sie änderst. Mit **Sammlung speichern** übernimmst du die Änderungen. Mehrere Sammlungen behalten ihre eigenen Einstellungen.
 
 ## Text und Markdown
 

@@ -39,7 +39,7 @@ final readonly class DesktopAccess
             return new Response('Desktop access has not been configured', 503);
         }
 
-        if (in_array($route, ['workspace', 'table', 'frame', 'frame-consent'], true)) {
+        if (in_array($route, ['workspace', 'workspace-export', 'workspace-import', 'table', 'frame', 'frame-consent'], true)) {
             $account = $this->currentAccount();
             if ($account === null) {
                 return new Response('Authentication required', 401);
@@ -49,6 +49,8 @@ final readonly class DesktopAccess
             }
             $store = new WorkspaceStore($this->storage->directory($account).'/state.json');
             return match ($route) {
+                'workspace-export' => $this->workspace->exportWorkspace($store),
+                'workspace-import' => $this->workspace->importWorkspace($request, $store),
                 'table' => $this->workspace->table($request),
                 'frame' => $this->workspace->frame($request, $store, $this->session),
                 'frame-consent' => $this->workspace->frameConsent($request, $store, $this->session),

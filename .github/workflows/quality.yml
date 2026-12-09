@@ -22,6 +22,7 @@ jobs:
         with:
           php-version: '8.2'
           coverage: xdebug
+          extensions: zip, gd
           tools: composer:v2
       - run: composer validate --strict
       - run: composer install --no-interaction --no-progress

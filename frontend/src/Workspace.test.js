@@ -77,7 +77,8 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
 
   await tileSettings.get('select[aria-label="Brix-Höhe"]').setValue('2')
   await flushPromises()
-  expect(desktop.findAll('article')[0].element.style.gridRow).toBe('span 2')
+  expect(desktop.findAll('article')[0].element.style.gridRow).toBe('span 1')
+  expect(desktop.findAll('article')[0].classes()).toContain('brix-tall')
   expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).tabs[0].brix[0].height).toBe(2)
 
   await button(desktop.findAll('article')[0], 'Brix nach unten verschieben').trigger('click')
@@ -173,10 +174,11 @@ test('opens a populated workspace in view mode and preserves content and layout 
   expect(desktop.find('article form, article select, summary').exists()).toBe(false)
   const article = desktop.get('article')
   expect(article.element.style.gridColumn).toBe('span 2')
-  expect(article.element.style.gridRow).toBe('span 2')
+  expect(article.element.style.gridRow).toBe('span 1')
+  expect(article.classes()).toContain('brix-tall')
   await startEditing(desktop)
   expect(desktop.get('article a').element).toBe(link.element)
-  expect(desktop.find('article form:not([aria-label="Brix-Breite"])').exists()).toBe(false)
+  expect(desktop.find('article form:not([aria-label="Brix-Breite"], [aria-label="Brix-Rasterhöhe"])').exists()).toBe(false)
   const catalog = button(desktop, 'Brix hinzufügen')
   expect(catalog.attributes('aria-expanded')).toBe('false')
   await catalog.trigger('click')
@@ -223,11 +225,11 @@ test('keeps invalid drafts and asks before leaving, switching or removing the ac
   expect(confirm).toHaveBeenCalledTimes(3)
   expect(confirm).toHaveBeenCalledWith('Ungespeicherte Eingaben verwerfen?')
   expect(fetch).toHaveBeenCalledTimes(2)
-  expect(desktop.findAll('article form:not([aria-label="Brix-Breite"])')).toHaveLength(1)
+  expect(desktop.findAll('article form:not([aria-label="Brix-Breite"], [aria-label="Brix-Rasterhöhe"])')).toHaveLength(1)
   expect(notes.get('textarea').element.value).toBe('Entwurf')
   confirm.mockReturnValue(true)
   await button(links, 'Brix bearbeiten').trigger('click')
-  expect(desktop.findAll('article form:not([aria-label="Brix-Breite"])')).toHaveLength(1)
+  expect(desktop.findAll('article form:not([aria-label="Brix-Breite"], [aria-label="Brix-Rasterhöhe"])')).toHaveLength(1)
   expect(links.find('form').exists()).toBe(true)
   expect(desktop.find('[role=alert]').exists()).toBe(false)
   await button(notes, 'Brix bearbeiten').trigger('click')
@@ -236,7 +238,7 @@ test('keeps invalid drafts and asks before leaving, switching or removing the ac
   await notes.get('textarea').setValue('Verwerfen')
   await button(desktop, 'Fertig').trigger('click')
   expect(confirm).toHaveBeenCalledTimes(5)
-  expect(desktop.find('article form:not([aria-label="Brix-Breite"])').exists()).toBe(false)
+  expect(desktop.find('article form:not([aria-label="Brix-Breite"], [aria-label="Brix-Rasterhöhe"])').exists()).toBe(false)
   expect(notes.text()).toContain('Alt')
 })
 
@@ -280,7 +282,7 @@ test('keeps the active draft on layout changes and a failed removal, then clears
   await links.get('[name=collection-title]').setValue('Links')
   await button(desktop, 'Fertig').trigger('click')
   expect(confirm).toHaveBeenCalledTimes(2)
-  expect(desktop.find('article form:not([aria-label="Brix-Breite"])').exists()).toBe(false)
+  expect(desktop.find('article form:not([aria-label="Brix-Breite"], [aria-label="Brix-Rasterhöhe"])').exists()).toBe(false)
 })
 
 test('disables write controls while a workspace save is pending and enables them afterward', async () => {
@@ -394,7 +396,7 @@ test('navigates tabs with roving focus and keeps a Brix draft when switching is 
   expect(document.activeElement).toBe(settings.element)
   await settings.trigger('keydown', { key: 'ArrowRight' })
   expect(document.activeElement).toBe(first.element)
-  expect(desktop.find('article form:not([aria-label="Brix-Breite"])').exists()).toBe(false)
+  expect(desktop.find('article form:not([aria-label="Brix-Breite"], [aria-label="Brix-Rasterhöhe"])').exists()).toBe(false)
   await first.trigger('keydown', { key: 'End' })
   await flushPromises()
   expect(document.activeElement).toBe(settings.element)
@@ -508,7 +510,7 @@ test('keeps unsaved Brix edits until a requested move or tab removal succeeds', 
   await flushPromises()
   expect(desktop.find('article').exists()).toBe(false)
   await button(desktop, 'Zweiter').trigger('click')
-  expect(desktop.find('article form:not([aria-label="Brix-Breite"])').exists()).toBe(false)
+  expect(desktop.find('article form:not([aria-label="Brix-Breite"], [aria-label="Brix-Rasterhöhe"])').exists()).toBe(false)
   expect(desktop.get('article').text()).toContain('Alt')
 })
 
@@ -751,7 +753,7 @@ test('saves column counts per tab, keeps defaults, and limits spans only in the 
   expect(grid().getPropertyValue('--column-count')).toBe('1')
   expect(grid().getPropertyValue('--track-count')).toBe('1')
   expect(desktop.get('article').element.style.gridColumn).toBe('span 1')
-  expect(desktop.get('article').element.style.gridRow).toBe('span 2')
+  expect(desktop.get('article').element.style.gridRow).toBe('span 1')
   expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({
     revision: 3, tabs: [{ ...configured.tabs[0], columns: 1 }, configured.tabs[1]],
   })
@@ -944,4 +946,44 @@ test.each([
     expect(desktop.find('.markdown-form').exists()).toBe(false)
     expect(button(desktop, 'Workspace bearbeiten')).toBeDefined()
   }
+})
+
+test('persists startup collapse separately from the active view and reapplies row spans when opened', async () => {
+  const tiles = ['A', 'B', 'C', 'D', 'E'].map((title) => ({
+    id: title, type: 'markdown', config: { title, content: 'Notiz ' + title },
+  }))
+  const initial = documentWith(tiles, 1)
+  let stored = { ...initial, tabs: [{ ...initial.tabs[0], columns: 3 }] }
+  const fetch = vi.fn(async (_url, request) => {
+    if (request) stored = { ...JSON.parse(request.body), revision: stored.revision + 1 }
+    return { ok: true, json: async () => structuredClone(stored) }
+  })
+  let desktop = render(fetch)
+  await flushPromises()
+  await startEditing(desktop)
+
+  const thirdTile = () => desktop.findAll('article')[2]
+  await thirdTile().get('input[name="rowSpan"]').setValue('2')
+  await thirdTile().get('form[aria-label="Brix-Rasterhöhe"]').trigger('submit')
+  await flushPromises()
+  await thirdTile().get('select[aria-label="Brix-Höhe"]').setValue('2')
+  await flushPromises()
+  await thirdTile().get('input[name="collapsedByDefault"]').setValue(true)
+  await flushPromises()
+  expect(stored.tabs[0].brix[2]).toMatchObject({ height: 2, rowSpan: 2, collapsedByDefault: true })
+  expect(thirdTile().find('.brix-collapsed-title').exists()).toBe(false)
+  expect(thirdTile().element.style.gridRow).toBe('span 2')
+
+  desktop.unmount()
+  desktop = render(fetch)
+  await flushPromises()
+  expect(thirdTile().get('.brix-collapsed-title').text()).toBe('C')
+  expect(thirdTile().element.style.gridRow).toBe('span 1')
+  const calls = fetch.mock.calls.length
+  await button(thirdTile(), 'Brix ausklappen').trigger('click')
+  expect(thirdTile().element.style.gridRow).toBe('span 2')
+  await button(thirdTile(), 'Brix einklappen').trigger('click')
+  expect(thirdTile().element.style.gridRow).toBe('span 1')
+  expect(fetch.mock.calls).toHaveLength(calls)
+  expect(stored.tabs[0].brix[2].collapsedByDefault).toBe(true)
 })

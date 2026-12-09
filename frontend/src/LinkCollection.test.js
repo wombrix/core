@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import LinkCollection from './LinkCollection.vue'
 
 test('renders only web links and edits a collection without changing its input', async () => {
@@ -33,7 +33,7 @@ test('adds and removes links and reports invalid URLs', async () => {
   await brix.get('[data-add-link]').trigger('click')
   expect(brix.get('[name=link-title]').element.value).toBe('')
   expect(brix.get('[name=link-url]').element.value).toBe('')
-  expect(brix.get('select').element.value).toBe('')
+  expect(brix.get('[data-symbol-open]').text()).toBe('Symbol wählen')
   await brix.get('[name=link-title]').setValue('Beispiel')
   await brix.get('[name=link-url]').setValue('invalid')
   await brix.get('form').trigger('submit')
@@ -41,7 +41,7 @@ test('adds and removes links and reports invalid URLs', async () => {
   expect(brix.emitted('change')).toBeUndefined()
 
   await brix.get('[name=link-url]').setValue('http://example.org')
-  await brix.get('form select').setValue('⭐')
+  await chooseEmoji(brix, 'Stern', 'weißer mittelgroßer Stern')
   await brix.get('form').trigger('submit')
   expect(brix.find('[role=alert]').exists()).toBe(false)
   expect(brix.emitted('change')[0][0].links).toEqual([{ title: 'Beispiel', url: 'http://example.org/', icon: '⭐' }])
@@ -91,49 +91,63 @@ test('renders a built-in SVG symbol and preserves a legacy text symbol', async (
   expect(new Set(paths).size).toBe(8)
   expect(brix.findAll('a')[0].text()).toBe('Handbuch')
   expect(brix.findAll('a')[1].text()).toBe('⌘ Privat')
-  expect(brix.get('select').element.value).toBe('icon:folder')
-  expect(brix.get('select > option').text()).toBe('Kein Symbol')
-  const options = (label) => brix.get(`optgroup[label="${label}"]`).findAll('option')
-    .map((option) => [option.element.value, option.text()])
-  expect(options('Icons')).toEqual([
-    ['icon:link', 'Link'],
-    ['icon:folder', 'Ordner'],
-    ['icon:star', 'Stern'],
-    ['icon:book', 'Buch'],
-    ['icon:calendar', 'Kalender'],
-    ['icon:mail', 'Brief'],
-    ['icon:home', 'Haus'],
-    ['icon:globe', 'Globus'],
-  ])
-  expect(options('Emojis')).toEqual([
-    ['🔗', '🔗 Link'],
-    ['📁', '📁 Ordner'],
-    ['⭐', '⭐ Stern'],
-    ['📌', '📌 Stecknadel'],
-    ['📅', '📅 Kalender'],
-    ['📚', '📚 Bücher'],
-    ['✉️', '✉️ Brief'],
-    ['🏠', '🏠 Haus'],
-    ['🌐', '🌐 Globus'],
-  ])
-  expect(brix.findAll('select')[1].element.value).toBe('⌘')
+  expect(brix.findAll('[data-symbol-open]')[0].text()).toContain('Ordner')
+  expect(brix.findAll('[data-symbol-open]')[1].text()).toContain('⌘')
   await brix.get('form').trigger('submit')
   expect(brix.emitted('change')[0][0]).toEqual(config)
 })
 
-test('updates the chosen symbol without using a free-text field', async () => {
+async function chooseEmoji(brix, query, label, tone) {
+  await brix.get('[data-symbol-open]').trigger('click')
+  const search = await vi.waitFor(() => brix.get('input[name=emoji-search]'))
+  await search.setValue(query)
+  await brix.get(`[data-emoji][aria-label="${label}"]`).trigger('click')
+  if (tone) await brix.get(`[data-emoji-tone][aria-label="${tone}"]`).trigger('click')
+}
+
+test('finds German names and saves or removes a complete emoji including its skin tone', async () => {
   const brix = mount(LinkCollection, { props: { editing: true, config: { title: 'Links', links: [] } } })
   await brix.get('[data-add-link]').trigger('click')
   await brix.get('[name=link-title]').setValue('Reise')
   await brix.get('[name=link-url]').setValue('https://example.org/')
-  await brix.get('select').setValue('icon:star')
-  expect(brix.findAll('fieldset input').map((field) => field.attributes('name'))).toEqual(['link-title', 'link-url'])
+  await chooseEmoji(brix, 'Haus', 'Haus')
   await brix.get('form').trigger('submit')
-  expect(brix.emitted('change')[0][0].links[0].icon).toBe('icon:star')
+  expect(brix.emitted('change')[0][0].links[0].icon).toBe('🏠')
+  await chooseEmoji(brix, 'Daumen hoch', 'Daumen hoch, Hauttöne verfügbar', 'Daumen hoch: mittlere Hautfarbe')
+  await brix.get('form').trigger('submit')
+  const saved = brix.emitted('change')[1][0]
+  expect(saved.links[0].icon).toBe('👍🏽')
+  await brix.setProps({ config: saved })
+  expect(brix.get('a').text()).toBe('👍🏽 Reise')
+  await brix.get('[data-symbol-clear]').trigger('click')
+  await brix.get('form').trigger('submit')
+  await brix.setProps({ config: brix.emitted('change')[2][0] })
+  expect(brix.get('a').element.textContent).toBe('Reise')
+  expect(brix.get('a').find('span, svg').exists()).toBe(false)
 })
 
 test('renders only the link collection when the Workspace offers no settings', () => {
   const brix = mount(LinkCollection, { props: { config: { title: 'Links', links: [] } } })
   expect(brix.find('.brix-editor').exists()).toBe(false)
   expect(brix.get('h2').text()).toBe('Links')
+})
+
+test('toggles the same picker closed and restores focus when the picker is dismissed', async () => {
+  const brix = mount(LinkCollection, {
+    attachTo: document.body,
+    props: { editing: true, config: { title: 'Links', links: [{ title: 'Start', url: 'https://example.org/', icon: '' }] } },
+  })
+  const trigger = brix.get('[data-symbol-open]')
+  await trigger.trigger('click')
+  await vi.waitFor(() => brix.get('[name=emoji-search]'))
+  expect(trigger.attributes('aria-expanded')).toBe('true')
+  await trigger.trigger('click')
+  expect(trigger.attributes('aria-expanded')).toBe('false')
+  expect(brix.find('[name=emoji-search]').exists()).toBe(false)
+  await trigger.trigger('click')
+  const search = await vi.waitFor(() => brix.get('[name=emoji-search]'))
+  await search.trigger('keydown', { key: 'Escape' })
+  expect(document.activeElement).toBe(trigger.element)
+  expect(trigger.attributes('aria-expanded')).toBe('false')
+  brix.unmount()
 })
