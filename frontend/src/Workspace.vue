@@ -7,6 +7,7 @@ import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
 import WorkspaceColumns from './WorkspaceColumns.vue'
 import WorkspaceTabs from './WorkspaceTabs.vue'
+import { imageStyle } from './imageStyle.js'
 import { themeStyles } from './workspaceTheme.js'
 
 const workspace = ref(null)
@@ -273,7 +274,7 @@ async function remove(index) {
 <template>
   <h1>{{ workspaceTitle }}</h1>
   <p v-if="error" role="alert">{{ error }}</p>
-  <fieldset v-if="workspace" class="workspace-surface" :style="themeStyles(workspaceSettings.theme)" :disabled="busy" @keydown.esc="restoreMaximized">
+  <fieldset v-if="workspace" class="workspace-surface" :style="{ ...themeStyles(workspaceSettings.theme), backgroundImage: imageStyle(workspaceSettings.backgroundImage) }" :disabled="busy" @keydown.esc="restoreMaximized">
     <legend>Workspace</legend>
     <nav :inert.attr="maximized !== null ? '' : null" aria-label="Workspace-Navigation">
       <WorkspaceTabs
@@ -412,6 +413,8 @@ async function remove(index) {
 <style scoped>
 .workspace-surface {
   background-color: var(--workspace-background);
+  background-size: cover;
+  background-position: center;
   min-inline-size: 0;
 }
 

@@ -32,6 +32,10 @@ Im Bearbeitungsmodus änderst du mit **Spalten** und **Spalten speichern** die S
 
 Unter **Einstellungen** stellst du den Workspace-Hintergrund sowie Standardwerte für Kachelhintergrund und Kacheltext ein. Die Vorschau zeigt die gewählten Farben. Wähle **Farben speichern**, um die Änderung zu übernehmen. **Standardfarben wiederherstellen** setzt die Farbwahl zurück. Die Standardfarben gelten für alle Kacheln.
 
+## Workspace-Hintergrundbild
+
+Im Bearbeitungsmodus unter **Einstellungen** kannst du ein PNG-, JPEG- oder WebP-Bild bis 2 MiB auswählen. Die Auswahl ersetzt ein vorhandenes Bild. Mit **Bild entfernen** erscheint wieder die gespeicherte Hintergrundfarbe.
+
 ## Link-Sammlungen
 
 Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit **Bearbeiten** kannst du den Namen der Sammlung, Linktitel, HTTP- oder HTTPS-Adressen und Symbole ändern. Mehrere Sammlungen behalten ihre eigenen Einstellungen.
