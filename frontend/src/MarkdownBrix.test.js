@@ -26,7 +26,7 @@ test('starts visually, keeps the exact source across mode changes, and saves Mar
     props: { editing: true, config: { title: 'Notizen', content: '**Projekt**\n' } },
   })
   await nextTick()
-  const activeEditor = brix.get('[contenteditable]').element
+  const activeEditor = brix.get('[role="textbox"][aria-label="Visueller Markdown-Editor"][aria-multiline="true"]').element
   expect(activeEditor.querySelector('strong').textContent).toBe('Projekt')
   await brix.get('[data-mode="visual"]').trigger('click')
   expect(brix.get('[contenteditable]').element).toBe(activeEditor)
@@ -39,6 +39,7 @@ test('starts visually, keeps the exact source across mode changes, and saves Mar
   expect(brix.get('.markdown-save').element).toBe(save)
   expect(brix.get('.markdown-toolbar').attributes('inert')).toBeDefined()
   expect(activeEditor.parentElement).toBeNull()
+  expect(brix.find('[role="status"]').exists()).toBe(false)
   expect(brix.get('textarea[aria-label="Markdown-Quelltext"]').element.value).toBe('**Projekt**\n')
   await brix.get('textarea').setValue('# Bericht\n\n- Eins\n- Zwei')
   await brix.get('[data-mode="visual"]').trigger('click')
@@ -89,6 +90,8 @@ test('adds a link visually, marks the draft dirty, and resets it on reopening', 
   expect(brix.find('[role="dialog"]').exists()).toBe(false)
   await linkControl.trigger('click')
   const linkAddress = brix.get('input:not([required])')
+  expect(linkAddress.element.value).toBe('')
+  expect(brix.find('[role="alert"]').exists()).toBe(false)
   await linkAddress.setValue('javascript:alert(1)')
   await brix.get('button[aria-label="Link übernehmen"]').trigger('click')
   expect(brix.get('[role="alert"]').text()).toContain('gültige Linkadresse')

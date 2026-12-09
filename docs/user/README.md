@@ -10,7 +10,7 @@ Gib auf der Anmeldeseite den Benutzernamen und das Passwort ein, die du vom Betr
 
 Nach der Anmeldung öffnet sich dein eigener Workspace in der Ansicht mit dem ersten Inhaltstab. Ein neu eingerichtetes Konto startet mit einem leeren Inhaltstab. Wähle einen Tab unter **Workspace**, um seine Brix anzuzeigen. Bei fokussierter Tab-Leiste wechselst du mit Pfeil links und rechts zwischen den Tabs. Pos1 und Ende wählen den ersten beziehungsweise letzten Tab. Deine bereits gespeicherten Brix erscheinen nach dem Update mit ihrem bisherigen Layout im Tab **Workspace**.
 
-Mit dem Stift **Workspace bearbeiten** wechselst du zur Bearbeitung. Du kannst Tabs hinzufügen, umbenennen und nach links oder rechts schieben. Ein neuer Tab öffnet sich beim Speichern. Unter **Brix hinzufügen** findest du die Typen, die du im gerade geöffneten Tab anlegen kannst. An jeder Brix öffnet der Stift **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du direkt an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. Bei mehreren Tabs kannst du an der Brix unter **Tab wechseln** einen Zieltab wählen. Die Brix wird am Ende des Zieltabs eingefügt und behält ihre Größe und Konfiguration. **Brix entfernen** entfernt die Instanz aus dem Workspace.
+Mit dem Stift **Workspace bearbeiten** wechselst du zur Bearbeitung. Du kannst Tabs hinzufügen, umbenennen und nach links oder rechts schieben. Ein neuer Tab öffnet sich beim Speichern. Unter **Brix hinzufügen** findest du die Typen, die du im gerade geöffneten Tab anlegen kannst. An jeder Brix öffnet der Stift **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du unter **Kacheleinstellungen** an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. Bei mehreren Tabs kannst du an der Brix unter **Tab wechseln** einen Zieltab wählen. Die Brix wird am Ende des Zieltabs eingefügt und behält ihre Größe und Konfiguration. **Brix entfernen** entfernt die Instanz aus dem Workspace.
 
 Mit **Tab entfernen** entfernst du den geöffneten Tab. Enthält er Brix, wähle zuerst einen Zieltab und bestätige mit **Brix verschieben und Tab entfernen**. Die Brix werden in ihrer bisherigen Reihenfolge an den Zieltab angehängt. Der Workspace behält mindestens einen Inhaltstab.
 
@@ -27,6 +27,18 @@ Im Bearbeitungsmodus änderst du mit **Spalten** und **Spalten speichern** die S
 ## Workspace-Titel ändern
 
 Öffne **Workspace bearbeiten** und wähle den System-Tab **Einstellungen** am Ende der Tab-Leiste. Gib unter **Workspace-Titel** den gewünschten Namen ein und wähle **Titel speichern**. Der Name erscheint als Überschrift und bleibt beim nächsten Öffnen deines Workspace erhalten. Der Standardtitel lautet **WomBrix**. Mit **Fertig** verlässt du die Einstellungen und kehrst zu deinem zuletzt geöffneten Inhaltstab zurück.
+
+## Workspace-Farben
+
+Unter **Einstellungen** stellst du den Workspace-Hintergrund sowie Standardwerte für Kachelhintergrund und Kacheltext ein. Die Vorschau zeigt die gewählten Farben. Wähle **Farben speichern**, um die Änderung zu übernehmen. **Standardfarben wiederherstellen** setzt die Farbwahl zurück. Kacheln ohne individuelle Farbe übernehmen die Standardfarben.
+
+## Workspace-Hintergrundbild
+
+Im Bearbeitungsmodus unter **Einstellungen** kannst du ein PNG-, JPEG- oder WebP-Bild bis 2 MiB auswählen. Die Auswahl ersetzt ein vorhandenes Bild. Mit **Bild entfernen** erscheint wieder die gespeicherte Hintergrundfarbe.
+
+## Einzelne Kachel gestalten
+
+Öffne im Bearbeitungsmodus **Kacheleinstellungen** an der gewünschten Brix. Wähle Farben oder ein Hintergrundbild. Die Änderung gilt nur für diese Kachel. Mit **Kachelhintergrund erben** und **Kacheltext erben** gelten wieder die Standardfarben. **Bild entfernen** zeigt wieder den Kachelhintergrund. Die Gestaltung betrifft den Rahmen und Inhalt von WomBrix. Eine eingebettete Anwendung gestaltet ihre Oberfläche selbst.
 
 ## Link-Sammlungen
 

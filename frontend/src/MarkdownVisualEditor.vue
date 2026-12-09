@@ -78,7 +78,7 @@ export default {
 
 <template>
   <div
-    class="markdown-toolbar"
+    class="markdown-toolbar compact-icons"
     :class="{ 'markdown-toolbar-hidden': !document }"
     :inert.attr="document ? null : ''"
     :aria-hidden="!document"
@@ -152,17 +152,6 @@ export default {
 
 .markdown-tool {
   position: relative;
-}
-
-.markdown-tool :deep(.icon-button) {
-  min-inline-size: 30px;
-  min-block-size: 30px;
-  padding: 0;
-}
-
-.markdown-tool :deep(.icon-button svg) {
-  inline-size: 17px;
-  block-size: 17px;
 }
 
 .markdown-tool :deep(.icon-button[aria-pressed='true']) {
@@ -264,13 +253,8 @@ export default {
 
 @media (pointer: coarse) {
   .markdown-toolbar select,
-  .markdown-tool :deep(.icon-button),
   .markdown-link button {
     min-block-size: 44px;
-  }
-
-  .markdown-tool :deep(.icon-button) {
-    min-inline-size: 44px;
   }
 }
 </style>

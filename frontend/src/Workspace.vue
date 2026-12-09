@@ -1,12 +1,16 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, useId } from 'vue'
 import ApiTable from './ApiTable.vue'
+import BrixColors from './BrixColors.vue'
+import WorkspaceImage from './WorkspaceImage.vue'
 import EmbeddedApplication from './EmbeddedApplication.vue'
 import IconButton from './IconButton.vue'
 import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
 import WorkspaceColumns from './WorkspaceColumns.vue'
 import WorkspaceTabs from './WorkspaceTabs.vue'
+import { imageStyle } from './imageStyle.js'
+import { defaultWorkspaceTheme, themeStyles } from './workspaceTheme.js'
 
 const workspace = ref(null)
 const busy = ref(true)
@@ -244,6 +248,22 @@ async function edit(index, config) {
   }
 }
 
+function setBrixAppearance(index, patch) {
+  const brix = [...activeTab.value.brix]
+  const item = brix[index]
+  brix[index] = { ...item, appearance: { ...item.appearance, ...patch } }
+  return replaceActiveBrix(brix)
+}
+
+function brixAppearance(appearance = {}) {
+  const { background, text, image } = appearance
+  return {
+    '--tile-background': background,
+    '--tile-text': text,
+    backgroundImage: imageStyle(image),
+  }
+}
+
 function resize(index, dimension, value) {
   const brix = [...activeTab.value.brix]
   brix[index] = { ...brix[index], [dimension]: Number(value) }
@@ -272,7 +292,7 @@ async function remove(index) {
 <template>
   <h1>{{ workspaceTitle }}</h1>
   <p v-if="error" role="alert">{{ error }}</p>
-  <fieldset v-if="workspace" :disabled="busy" @keydown.esc="restoreMaximized">
+  <fieldset v-if="workspace" class="workspace-surface" :style="{ ...themeStyles(workspaceSettings.theme), backgroundImage: imageStyle(workspaceSettings.backgroundImage) }" :disabled="busy" @keydown.esc="restoreMaximized">
     <legend>Workspace</legend>
     <nav :inert.attr="maximized !== null ? '' : null" aria-label="Workspace-Navigation">
       <WorkspaceTabs
@@ -322,8 +342,8 @@ async function remove(index) {
           :style="{ gridColumn: 'span ' + Math.min(brix.width ?? 1, activeColumns), gridRow: 'span ' + (brix.height ?? 1) }"
           :inert.attr="maximized !== null && maximized !== brix.id ? '' : null"
         >
-          <div class="brix-panel" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
-            <div class="brix-actions" aria-label="Kachelansicht" role="group">
+          <div class="brix-panel" :style="brixAppearance(brix.appearance)" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
+            <div class="brix-actions compact-icons" aria-label="Kachelansicht" role="group">
               <h2 v-if="collapsed.has(brix.id)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
               <IconButton
                 :icon="maximized === brix.id ? 'restore' : 'maximize'"
@@ -339,7 +359,7 @@ async function remove(index) {
               />
             </div>
             <div v-show="!collapsed.has(brix.id)">
-              <div v-if="editing" class="brix-actions" aria-label="Brix-Aktionen" role="group">
+              <div v-if="editing" class="brix-actions compact-icons" aria-label="Brix-Aktionen" role="group">
                 <IconButton
                   icon="edit"
                   label="Bearbeiten"
@@ -359,20 +379,33 @@ async function remove(index) {
                 @dirty="updateDirty(brix.id, $event)"
               />
               <div v-if="editing">
-                <label>
-                  Breite
-                  <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
-                    <option value="1">Einspaltig</option>
-                    <option value="2">Zweispaltig</option>
-                  </select>
-                </label>
-                <label>
-                  Höhe
-                  <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
-                    <option value="1">Kompakt</option>
-                    <option value="2">Hoch</option>
-                  </select>
-                </label>
+                <details>
+                  <summary>Kacheleinstellungen</summary>
+                  <label>
+                    Breite
+                    <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
+                      <option value="1">Einspaltig</option>
+                      <option value="2">Zweispaltig</option>
+                    </select>
+                  </label>
+                  <label>
+                    Höhe
+                    <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
+                      <option value="1">Kompakt</option>
+                      <option value="2">Hoch</option>
+                    </select>
+                  </label>
+                  <BrixColors
+                    :appearance="brix.appearance ?? {}"
+                    :theme="{ ...defaultWorkspaceTheme, ...workspaceSettings.theme }"
+                    @change="setBrixAppearance(index, $event)"
+                  />
+                  <WorkspaceImage
+                    label="Kachelhintergrundbild"
+                    :image="brix.appearance?.image"
+                    @change="setBrixAppearance(index, { image: $event })"
+                  />
+                </details>
                 <label v-if="otherTabs.length">
                   Tab wechseln
                   <select aria-label="Brix in Tab verschieben" @change="moveBrixToTab(index, $event)">
@@ -409,8 +442,23 @@ async function remove(index) {
 </template>
 
 <style scoped>
-fieldset {
+.workspace-surface {
+  background-color: var(--workspace-background);
+  background-size: cover;
+  background-position: center;
   min-inline-size: 0;
+}
+
+.workspace-surface > nav,
+.workspace-surface > header,
+.workspace-surface > legend,
+.workspace-surface > [id$='-settings-panel'] {
+  background-color: Canvas;
+  color: CanvasText;
+}
+
+article :deep(a) {
+  color: inherit;
 }
 
 [role='tabpanel'] {
@@ -457,7 +505,10 @@ article {
 .brix-panel {
   box-sizing: border-box;
   min-block-size: 100%;
-  background-color: Canvas;
+  background-color: var(--tile-background, var(--brix-background));
+  color: var(--tile-text, var(--brix-text));
+  background-size: cover;
+  background-position: center;
   border: 1px solid #8a94a5;
   border-radius: 0.5rem;
   padding: 0.75rem;

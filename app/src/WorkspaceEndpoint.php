@@ -33,6 +33,9 @@ final readonly class WorkspaceEndpoint
                 $workspace = $store->load();
                 foreach ($workspace['tabs'] as &$tab) {
                     foreach ($tab['brix'] as &$brix) {
+                        if (array_key_exists('appearance', $brix) && !BrixAppearance::isValid($brix['appearance'])) {
+                            unset($brix['appearance']);
+                        }
                         if ($brix['type'] === 'embedded-application' && !$this->frames->allows($brix['config']['url'])) {
                             $brix['config']['url'] = '';
                             $brix['config']['revoked'] = true;
@@ -83,6 +86,9 @@ final readonly class WorkspaceEndpoint
             if (!is_string($brix['id'] ?? null) || $brix['id'] === '' || isset($ids[$brix['id']])
                 || !in_array($brix['width'] ?? 1, [1, 2], true)
                 || !in_array($brix['height'] ?? 1, [1, 2], true)) {
+                return false;
+            }
+            if (array_key_exists('appearance', $brix) && !BrixAppearance::isValid($brix['appearance'])) {
                 return false;
             }
             $ids[$brix['id']] = true;
