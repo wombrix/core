@@ -7,6 +7,7 @@ test('inherits missing colors and changes only the selected override', async () 
     appearance: { background: '#9a002f' },
     theme: { tileBackground: '#ffffff', tileText: '#000000' },
   } })
+  expect(component.findAll('label').map((field) => field.text())).toEqual(['Kachelhintergrund', 'Kacheltext'])
   expect(component.findAll('input').map((field) => field.element.value)).toEqual(['#9a002f', '#000000'])
   expect(component.findAll('button').map((field) => field.element.disabled)).toEqual([false, true])
   await component.findAll('input')[1].setValue('#003366')
