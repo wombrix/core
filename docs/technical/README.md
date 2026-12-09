@@ -72,6 +72,8 @@ Das optionale Objekt `settings` gehört zum Workspace-Dokument. `settings.title`
 
 Die Vue-Komponente `Workspace` startet bei jedem Aufruf im Ansichtsmodus und verwaltet den Modus, den aktiven Editor, den Brix-Katalog und die Layoutaktionen. `WorkspaceTabs` rendert die Tabs und ihre Verwaltungsaktionen. Beim Öffnen wählt der Browser den ersten Tab. Dieselbe Komponenteninstanz rendert die Brix-Inhalte in beiden Modi. Jede Brix rendert ihr Formular bei Bedarf und verwaltet einen lokalen Entwurf. Nach einer erfolgreichen Formularspeicherung schließt der Editor, bei HTTP 422 bleibt der Entwurf erhalten. Beim Verlassen eines geänderten Entwurfs fragt der Workspace nach Bestätigung. Die Auswahl des aktiven Tabs, der Modus und Entwürfe gelten für die geöffnete Workspace-Ansicht im Browser. Der geschützte Workspace gewährt derzeit allen angemeldeten Benutzern dieselben Rechte. Die serverseitige Sitzungs-, CSRF- und Revisionsprüfung gilt weiterhin für alle Schreiboperationen.
 
+Der optionale Wert `settings.theme` enthält die Hex-Farben `background`, `tileBackground` und `tileText`. Der Server prüft erlaubte Farbfelder und das Format `#RRGGBB`. Der Browser ergänzt fehlende Werte aus der mitgelieferten Palette und reicht die Standardfarben über CSS-Eigenschaften an die Kacheln weiter. Das Zurücksetzen speichert eine leere Palette für den angemeldeten Workspace.
+
 Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit.
 
 Der Markdown-Typ speichert Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert ihn mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle.

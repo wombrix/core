@@ -5,6 +5,7 @@ import EmbeddedApplication from './EmbeddedApplication.vue'
 import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
 import WorkspaceTabs from './WorkspaceTabs.vue'
+import { themeStyles } from './workspaceTheme.js'
 
 const workspace = ref(null)
 const busy = ref(true)
@@ -227,7 +228,7 @@ async function remove(index) {
 <template>
   <h1>{{ workspaceTitle }}</h1>
   <p v-if="error" role="alert">{{ error }}</p>
-  <fieldset v-if="workspace" :disabled="busy">
+  <fieldset v-if="workspace" class="workspace-surface" :style="themeStyles(workspaceSettings.theme)" :disabled="busy">
     <legend>Workspace</legend>
     <WorkspaceTabs
       v-model:action="tabAction"
@@ -334,6 +335,15 @@ async function remove(index) {
 </template>
 
 <style scoped>
+.workspace-surface {
+  background-color: var(--workspace-background);
+  min-inline-size: 0;
+}
+
+article :deep(a) {
+  color: inherit;
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -343,6 +353,8 @@ async function remove(index) {
 }
 
 article {
+  background-color: var(--brix-background);
+  color: var(--brix-text);
   border: 1px solid #8a94a5;
   border-radius: 0.5rem;
   padding: 0.75rem;

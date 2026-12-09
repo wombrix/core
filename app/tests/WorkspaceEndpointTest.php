@@ -41,7 +41,7 @@ final class WorkspaceEndpointTest extends TestCase
             self::assertSame($personal, json_decode($first->handle($get)->getContent(), true));
             self::assertSame($default, json_decode($second->handle($get)->getContent(), true));
 
-            $other = [...$default, 'settings' => ['theme' => 'default']];
+            $other = [...$default, 'settings' => ['theme' => ['tileText' => '#000000']]];
             self::assertSame(200, $second->handle($put($other))->getStatusCode());
 
             $layout = $default;
@@ -180,4 +180,32 @@ final class WorkspaceEndpointTest extends TestCase
             if (is_file($path.'.lock')) unlink($path.'.lock');
         }
     }
+    public function testValidatesAndRestoresWorkspaceTheme(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'wombrix-');
+        unlink($path);
+        $endpoint = new WorkspaceEndpoint(new WorkspaceStore($path));
+        $tab = ['id' => 'workspace', 'title' => 'Workspace', 'brix' => []];
+        $put = static fn (int $revision, array $theme): Request => Request::create(
+            '/api/workspace',
+            'PUT',
+            content: json_encode(['revision' => $revision, 'tabs' => [$tab], 'settings' => [
+                'title' => 'Arbeit',
+                'theme' => $theme,
+            ]], JSON_THROW_ON_ERROR),
+        );
+        try {
+            self::assertSame(422, $endpoint->handle($put(0, ['background' => 'red']))->getStatusCode());
+            self::assertSame(200, $endpoint->handle($put(0, ['background' => '#334455']))->getStatusCode());
+            $stored = json_decode($endpoint->handle(Request::create('/api/workspace'))->getContent(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame(['background' => '#334455'], $stored['settings']['theme']);
+            self::assertSame(200, $endpoint->handle($put(1, []))->getStatusCode());
+            $reset = json_decode($endpoint->handle(Request::create('/api/workspace'))->getContent(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame(['title' => 'Arbeit', 'theme' => []], $reset['settings']);
+        } finally {
+            @unlink($path);
+            @unlink($path.'.lock');
+        }
+    }
+
 }

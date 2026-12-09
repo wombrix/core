@@ -22,6 +22,10 @@ Mit **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular geändert ha
 
 Öffne **Workspace bearbeiten** und wähle den System-Tab **Einstellungen** am Ende der Tab-Leiste. Gib unter **Workspace-Titel** den gewünschten Namen ein und wähle **Titel speichern**. Der Name erscheint als Überschrift und bleibt beim nächsten Öffnen deines Workspace erhalten. Der Standardtitel lautet **WomBrix**. Mit **Fertig** verlässt du die Einstellungen und kehrst zu deinem zuletzt geöffneten Inhaltstab zurück.
 
+## Workspace-Farben
+
+Unter **Einstellungen** stellst du den Workspace-Hintergrund sowie Standardwerte für Kachelhintergrund und Kacheltext ein. Die Vorschau zeigt die gewählten Farben. Wähle **Farben speichern**, um die Änderung zu übernehmen. **Standardfarben wiederherstellen** setzt die Farbwahl zurück. Die Standardfarben gelten für alle Kacheln.
+
 ## Link-Sammlungen
 
 Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit **Bearbeiten** kannst du den Namen der Sammlung, Linktitel, HTTP- oder HTTPS-Adressen und Symbole ändern. Mehrere Sammlungen behalten ihre eigenen Einstellungen.
