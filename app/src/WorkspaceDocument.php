@@ -21,6 +21,10 @@ final class WorkspaceDocument
             return false;
         }
 
+        if (array_key_exists('settings', $workspace) && !self::hasValidSettings($workspace['settings'])) {
+            return false;
+        }
+
         $ids = [];
         foreach ($workspace['tabs'] as $tab) {
             if (!is_string($tab['id'] ?? null) || $tab['id'] === '' || isset($ids[$tab['id']])
@@ -32,6 +36,16 @@ final class WorkspaceDocument
         }
 
         return true;
+    }
+
+    private static function hasValidSettings(mixed $settings): bool
+    {
+        if (!is_array($settings) || array_is_list($settings)) {
+            return false;
+        }
+
+        return !array_key_exists('title', $settings)
+            || (is_string($settings['title']) && trim($settings['title']) !== '');
     }
 
     public static function preservesBrixFromRemovedTabs(array $previousTabs, array $newTabs): bool

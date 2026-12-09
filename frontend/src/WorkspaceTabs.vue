@@ -2,7 +2,7 @@
 import { nextTick, ref, watch } from 'vue'
 
 export default {
-  props: ['tabs', 'activeIndex', 'otherTabs', 'editing', 'action', 'idPrefix'],
+  props: ['tabs', 'activeIndex', 'otherTabs', 'editing', 'settingsActive', 'action', 'idPrefix'],
   emits: ['select', 'move', 'add', 'rename', 'remove', 'update:action'],
   setup(props, { emit }) {
     const tablist = ref(null)
@@ -14,13 +14,15 @@ export default {
       tablist.value.querySelector('[aria-selected="true"]').focus()
     }
 
-    watch([() => props.activeIndex, () => props.tabs[props.activeIndex].id], focusActiveTab, { flush: 'post' })
+    watch([() => props.activeIndex, () => props.settingsActive ? null : props.tabs[props.activeIndex].id], focusActiveTab, { flush: 'post' })
     watch(() => props.action, (action) => {
       if (!action) focusActiveTab()
     }, { flush: 'post' })
 
     function navigate(event, index) {
-      const count = props.tabs.length
+      const ids = props.tabs.map((tab) => tab.id)
+      if (props.editing) ids.push(null)
+      const count = ids.length
       const destinations = new Map([
         ['ArrowLeft', (index + count - 1) % count],
         ['ArrowRight', (index + 1) % count],
@@ -30,7 +32,7 @@ export default {
       if (!destinations.has(event.key)) return
 
       event.preventDefault()
-      emit('select', props.tabs[destinations.get(event.key)].id)
+      emit('select', ids[destinations.get(event.key)])
     }
 
     async function openForm(action) {
@@ -59,22 +61,35 @@ export default {
 </script>
 
 <template>
-  <div ref="tablist" class="workspace-tabs" role="tablist" aria-label="Inhaltstabs">
+  <div ref="tablist" class="workspace-tabs" role="tablist" aria-label="Workspace-Tabs">
     <button
       v-for="(tab, index) in tabs"
       :id="idPrefix + '-tab-' + index"
       :key="tab.id"
       type="button"
       role="tab"
-      :aria-selected="activeIndex === index"
+      :aria-selected="!settingsActive && activeIndex === index"
       :aria-controls="idPrefix + '-panel-' + index"
-      :tabindex="activeIndex === index ? 0 : -1"
+      :tabindex="!settingsActive && activeIndex === index ? 0 : -1"
       @click="$emit('select', tab.id)"
       @keydown="navigate($event, index)"
     >{{ tab.title }}</button>
+    <button
+      v-if="editing"
+      :id="idPrefix + '-settings-tab'"
+      class="settings-tab"
+      type="button"
+      role="tab"
+      aria-label="Workspace-Einstellungen"
+      :aria-selected="settingsActive"
+      :aria-controls="idPrefix + '-settings-panel'"
+      :tabindex="settingsActive ? 0 : -1"
+      @click="$emit('select', null)"
+      @keydown="navigate($event, tabs.length)"
+    >Einstellungen</button>
   </div>
 
-  <div v-if="editing" class="workspace-tab-actions" role="group" aria-label="Tabs verwalten">
+  <div v-if="editing && !settingsActive" class="workspace-tab-actions" role="group" aria-label="Tabs verwalten">
     <button type="button" @click="openForm('add')">Tab hinzufügen</button>
     <button type="button" @click="openForm('rename')">Tab umbenennen</button>
     <button type="button" :disabled="activeIndex === 0" @click="$emit('move', activeIndex - 1)">Tab nach links</button>
@@ -124,6 +139,11 @@ export default {
   color: inherit;
   font: inherit;
   padding: 0.4rem 0.65rem;
+}
+
+.settings-tab {
+  margin-inline-start: auto;
+  border-inline-start: 1px solid currentColor;
 }
 
 [aria-selected="true"] {
