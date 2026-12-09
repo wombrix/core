@@ -357,6 +357,7 @@ test('navigates tabs with roving focus and keeps a Brix draft when switching is 
 
   await startEditing(desktop)
   await button(desktop, 'Bearbeiten').trigger('click')
+  await button(desktop, 'Markdown-Quelltext').trigger('click')
   await desktop.get('article textarea').setValue('Entwurf')
   await first.trigger('click')
   expect(confirm).not.toHaveBeenCalled()
@@ -371,7 +372,7 @@ test('navigates tabs with roving focus and keeps a Brix draft when switching is 
   await third.trigger('keydown', { key: 'ArrowRight' })
   await flushPromises()
   expect(document.activeElement).toBe(first.element)
-  expect(desktop.find('article textarea').exists()).toBe(false)
+  expect(desktop.find('article form').exists()).toBe(false)
   await first.trigger('keydown', { key: 'End' })
   await flushPromises()
   expect(document.activeElement).toBe(third.element)
@@ -449,6 +450,7 @@ test('keeps unsaved Brix edits until a requested move or tab removal succeeds', 
   await flushPromises()
   await startEditing(desktop)
   await button(desktop, 'Bearbeiten').trigger('click')
+  await button(desktop, 'Markdown-Quelltext').trigger('click')
   await desktop.get('article textarea').setValue('Entwurf')
   const confirm = vi.fn().mockReturnValue(false)
   vi.stubGlobal('confirm', confirm)
@@ -484,7 +486,7 @@ test('keeps unsaved Brix edits until a requested move or tab removal succeeds', 
   await flushPromises()
   expect(desktop.find('article').exists()).toBe(false)
   await button(desktop, 'Zweiter').trigger('click')
-  expect(desktop.find('article textarea').exists()).toBe(false)
+  expect(desktop.find('article form').exists()).toBe(false)
   expect(desktop.get('article').text()).toContain('Alt')
 })
 
