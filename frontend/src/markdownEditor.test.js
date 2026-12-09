@@ -40,7 +40,7 @@ test.each([
 test('adds the validated destination to a selection', () => {
   edit('Wort', ({ editor, changes }) => {
     editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1, 5)))
-    linkCommand('https://example.test/a b')(editor.state, editor.dispatch)
+    linkCommand('  https://example.test/a b  ')(editor.state, editor.dispatch)
     expect(changes).toHaveBeenLastCalledWith('[Wort](https://example.test/a%20b)')
     expect(editor.dom.querySelector('a').textContent).toBe('Wort')
   })
@@ -57,5 +57,36 @@ test('blocks empty addresses, unsafe pasted links, and images', () => {
     expect(editor.dom.querySelector('a').getAttribute('href')).toBe('https://example.test/')
     expect(editor.dom.querySelector('img')).toBeNull()
     expect(changes).toHaveBeenLastCalledWith('A B [C](https://example.test/ "Sicher")')
+  })
+})
+
+test('creates compact lists without blank lines between selected paragraphs', () => {
+  edit('Eins\n\nZwei', ({ editor, changes }) => {
+    editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1, 11)))
+    expect(formatCommands.bullets(editor.state, editor.dispatch)).toBe(true)
+    expect(changes).toHaveBeenLastCalledWith('- Eins\n- Zwei')
+  })
+})
+
+test('excludes rendered images and keeps unsupported syntax out of the visual model', () => {
+  expect(markdown.render('![Bild](https://example.test/bild.png)')).not.toContain('<img')
+  expect(visualDocument('~~Text~~')).toBeNull()
+})
+
+test('supports keyboard formatting, undo and redo', () => {
+  edit('Wort', ({ editor, changes }) => {
+    editor.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 1, 5)))
+    function shortcut(key, shiftKey = false) {
+      const event = new KeyboardEvent('keydown', { key, ctrlKey: true, shiftKey, bubbles: true })
+      editor.dom.dispatchEvent(event)
+    }
+    shortcut('b')
+    expect(changes).toHaveBeenLastCalledWith('**Wort**')
+    shortcut('z')
+    expect(changes).toHaveBeenLastCalledWith('Wort')
+    shortcut('z', true)
+    expect(changes).toHaveBeenLastCalledWith('**Wort**')
+    shortcut('i')
+    expect(changes).toHaveBeenLastCalledWith('***Wort***')
   })
 })
