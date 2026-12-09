@@ -1,0 +1,133 @@
+<script>
+import { nextTick, ref, watch } from 'vue'
+
+export default {
+  props: ['tabs', 'activeIndex', 'otherTabs', 'editing', 'action', 'idPrefix'],
+  emits: ['select', 'move', 'add', 'rename', 'remove', 'update:action'],
+  setup(props, { emit }) {
+    const tablist = ref(null)
+    const formControl = ref(null)
+    const title = ref('')
+    const target = ref('')
+
+    function focusActiveTab() {
+      tablist.value.querySelector('[aria-selected="true"]').focus()
+    }
+
+    watch([() => props.activeIndex, () => props.tabs[props.activeIndex].id], focusActiveTab, { flush: 'post' })
+    watch(() => props.action, (action) => {
+      if (!action) focusActiveTab()
+    }, { flush: 'post' })
+
+    function navigate(event, index) {
+      const count = props.tabs.length
+      const destinations = new Map([
+        ['ArrowLeft', (index + count - 1) % count],
+        ['ArrowRight', (index + 1) % count],
+        ['Home', 0],
+        ['End', count - 1],
+      ])
+      if (!destinations.has(event.key)) return
+
+      event.preventDefault()
+      emit('select', props.tabs[destinations.get(event.key)].id)
+    }
+
+    async function openForm(action) {
+      title.value = action === 'rename' ? props.tabs[props.activeIndex].title : ''
+      target.value = ''
+      emit('update:action', action)
+      await nextTick()
+      formControl.value.focus()
+    }
+
+    function submitName() {
+      const value = title.value.trim()
+      if (value) emit(props.action, value)
+    }
+
+    function requestRemoval() {
+      if (props.tabs[props.activeIndex].brix.length) {
+        return openForm('remove')
+      }
+      emit('remove', props.otherTabs[0].id)
+    }
+
+    return { tablist, formControl, title, target, navigate, openForm, submitName, requestRemoval }
+  },
+}
+</script>
+
+<template>
+  <div ref="tablist" class="workspace-tabs" role="tablist" aria-label="Inhaltstabs">
+    <button
+      v-for="(tab, index) in tabs"
+      :id="idPrefix + '-tab-' + index"
+      :key="tab.id"
+      type="button"
+      role="tab"
+      :aria-selected="activeIndex === index"
+      :aria-controls="idPrefix + '-panel-' + index"
+      :tabindex="activeIndex === index ? 0 : -1"
+      @click="$emit('select', tab.id)"
+      @keydown="navigate($event, index)"
+    >{{ tab.title }}</button>
+  </div>
+
+  <div v-if="editing" class="workspace-tab-actions" role="group" aria-label="Tabs verwalten">
+    <button type="button" @click="openForm('add')">Tab hinzufügen</button>
+    <button type="button" @click="openForm('rename')">Tab umbenennen</button>
+    <button type="button" :disabled="activeIndex === 0" @click="$emit('move', activeIndex - 1)">Tab nach links</button>
+    <button type="button" :disabled="activeIndex === tabs.length - 1" @click="$emit('move', activeIndex + 1)">Tab nach rechts</button>
+    <button type="button" :disabled="tabs.length === 1" @click="requestRemoval">Tab entfernen</button>
+  </div>
+
+  <form
+    v-if="action === 'add' || action === 'rename'"
+    :aria-label="action === 'add' ? 'Tab hinzufügen' : 'Tab umbenennen'"
+    @submit.prevent="submitName"
+  >
+    <label>
+      Tabname
+      <input ref="formControl" v-model="title" name="tab-title" required>
+    </label>
+    <button type="submit" :disabled="!title.trim()">Speichern</button>
+    <button type="button" @click="$emit('update:action', '')">Abbrechen</button>
+  </form>
+
+  <form v-else-if="action === 'remove'" aria-label="Brix übernehmen" @submit.prevent="$emit('remove', target)">
+    <label>
+      Brix vor dem Entfernen in diesen Tab verschieben
+      <select ref="formControl" v-model="target" name="target-tab" required>
+        <option value="" disabled>Zieltab wählen</option>
+        <option v-for="tab in otherTabs" :key="tab.id" :value="tab.id">{{ tab.title }}</option>
+      </select>
+    </label>
+    <button type="submit" :disabled="!target">Brix verschieben und Tab entfernen</button>
+    <button type="button" @click="$emit('update:action', '')">Abbrechen</button>
+  </form>
+</template>
+
+<style scoped>
+.workspace-tabs,
+.workspace-tab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+[role="tab"] {
+  border: 0;
+  border-bottom: 0.1875rem solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0.4rem 0.65rem;
+}
+
+[aria-selected="true"] {
+  border-bottom-color: currentColor;
+  font-weight: 600;
+}
+</style>

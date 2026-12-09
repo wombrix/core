@@ -15,6 +15,10 @@ function render(fetch) {
   return mount(Workspace, { attachTo: document.body })
 }
 
+function documentWith(brix, revision = 0) {
+  return { revision, tabs: [{ id: 'workspace', title: 'Workspace', brix }] }
+}
+
 function button(wrapper, label) {
   return wrapper.findAll('button').find((control) => control.text() === label)
 }
@@ -27,10 +31,10 @@ async function startEditing(desktop) {
 }
 
 test('loads a workspace and saves adding, editing, reordering and removing independent collections', async () => {
-  const fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 3, brix: [] }) })
+  const fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => (documentWith([], 3)) })
   fetch.mockImplementation(async (_, request) => {
-    const { revision, brix } = JSON.parse(request.body)
-    return { ok: true, status: 200, json: async () => ({ revision: revision + 1, brix }) }
+    const { revision, tabs } = JSON.parse(request.body)
+    return { ok: true, status: 200, json: async () => ({ revision: revision + 1, tabs }) }
   })
   const desktop = render(fetch)
   await flushPromises()
@@ -64,12 +68,12 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
   await first.get('select[aria-label="Brix-Größe"]').setValue('2')
   await flushPromises()
   expect(desktop.findAll('article')[0].attributes('style')).toContain('span 2')
-  expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).brix[0].width).toBe(2)
+  expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).tabs[0].brix[0].width).toBe(2)
 
   await first.get('select[aria-label="Brix-Höhe"]').setValue('2')
   await flushPromises()
   expect(desktop.findAll('article')[0].element.style.gridRow).toBe('span 2')
-  expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).brix[0].height).toBe(2)
+  expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).tabs[0].brix[0].height).toBe(2)
 
   await button(desktop.findAll('article')[0], 'Nach unten').trigger('click')
   await flushPromises()
@@ -90,14 +94,14 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
 
 test('reports loading and saving errors without discarding the loaded workspace', async () => {
   const failed = render(vi.fn().mockResolvedValue({
-    ok: false, json: async () => ({ revision: 1, brix: [] }),
+    ok: false, json: async () => (documentWith([], 1)),
   }))
   await flushPromises()
   expect(failed.get('[role=alert]').text()).toContain('geladen')
   const fetch = vi.fn()
-    .mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 0, brix: [] }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => (documentWith([], 0)) })
     .mockResolvedValueOnce({ ok: false, status: 409 })
-    .mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({ revision: 1, brix: [] }) })
+    .mockResolvedValueOnce({ ok: false, status: 500, json: async () => (documentWith([], 1)) })
   const desktop = render(fetch)
   await flushPromises()
   await startEditing(desktop)
@@ -111,10 +115,10 @@ test('reports loading and saving errors without discarding the loaded workspace'
 })
 
 test('the catalog offers all four built-in types and sends the selected stable identifier', async () => {
-  const fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 3, brix: [] }) })
+  const fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => (documentWith([], 3)) })
   fetch.mockImplementation(async (_, request) => {
-    const { revision, brix } = JSON.parse(request.body)
-    return { ok: true, status: 200, json: async () => ({ revision: revision + 1, brix }) }
+    const { revision, tabs } = JSON.parse(request.body)
+    return { ok: true, status: 200, json: async () => ({ revision: revision + 1, tabs }) }
   })
   const desktop = render(fetch)
   await flushPromises()
@@ -131,7 +135,7 @@ test('the catalog offers all four built-in types and sends the selected stable i
     await button.trigger('click')
     await flushPromises()
   }
-  expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).brix.map(({ type, config }) => ({ type, config }))).toEqual([
+  expect(JSON.parse(fetch.mock.calls.at(-1)[1].body).tabs[0].brix.map(({ type, config }) => ({ type, config }))).toEqual([
     { type: 'link-collection', config: { title: 'Meine Links', links: [] } },
     { type: 'embedded-application', config: { title: 'Anwendung', url: '' } },
     { type: 'api-table', config: { title: 'API-Tabelle', source: '' } },
@@ -141,17 +145,14 @@ test('the catalog offers all four built-in types and sends the selected stable i
 })
 
 test('opens a populated workspace in view mode and preserves content and layout when reopened', async () => {
-  let stored = {
-    revision: 1,
-    brix: [{
-      id: 'existing', type: 'link-collection', width: 2, height: 2,
-      config: { title: 'Arbeit', links: [{ title: 'Projekt', url: 'https://example.org/', icon: '' }] },
-    }],
-  }
+  let stored = documentWith([{
+    id: 'existing', type: 'link-collection', width: 2, height: 2,
+    config: { title: 'Arbeit', links: [{ title: 'Projekt', url: 'https://example.org/', icon: '' }] },
+  }], 1)
   const fetch = vi.fn(async (_, request) => {
     if (request) {
-      const { revision, brix } = JSON.parse(request.body)
-      stored = { revision: revision + 1, brix }
+      const { revision, tabs } = JSON.parse(request.body)
+      stored = { revision: revision + 1, tabs }
     }
     return { ok: true, json: async () => structuredClone(stored) }
   })
@@ -160,7 +161,7 @@ test('opens a populated workspace in view mode and preserves content and layout 
   const link = desktop.get('article a')
   expect(link.attributes('href')).toBe('https://example.org/')
   expect(link.attributes('target')).toBe('_blank')
-  expect(desktop.findAll('button').map((control) => control.text())).toEqual(['Workspace bearbeiten'])
+  expect(desktop.findAll('button:not([role="tab"])').map((control) => control.text())).toEqual(['Workspace bearbeiten'])
   expect(desktop.find('article form, article select, summary').exists()).toBe(false)
   const article = desktop.get('article')
   expect(article.element.style.gridColumn).toBe('span 2')
@@ -168,14 +169,14 @@ test('opens a populated workspace in view mode and preserves content and layout 
   await startEditing(desktop)
   expect(desktop.get('article a').element).toBe(link.element)
   expect(desktop.find('article form').exists()).toBe(false)
-  expect(desktop.get('summary').text()).toBe('Brix hinzufügen')
+  expect(desktop.get('header summary').text()).toBe('Brix hinzufügen')
   await desktop.get('summary').trigger('click')
   await button(desktop, 'Text und Markdown hinzufügen').trigger('click')
   await flushPromises()
   await article.get('[aria-label="Brix-Größe"]').setValue('1')
   await flushPromises()
   await button(desktop, 'Fertig').trigger('click')
-  expect(desktop.findAll('button').map((control) => control.text())).toEqual(['Workspace bearbeiten'])
+  expect(desktop.findAll('button:not([role="tab"])').map((control) => control.text())).toEqual(['Workspace bearbeiten'])
   desktop.unmount()
   const reopened = render(fetch)
   await flushPromises()
@@ -188,12 +189,10 @@ test('keeps invalid drafts and asks before leaving, switching or removing the ac
   const confirm = vi.fn()
   vi.stubGlobal('confirm', confirm)
   const fetch = vi.fn()
-    .mockResolvedValueOnce({ ok: true, json: async () => ({
-      revision: 1, brix: [
-        { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } },
-        { id: 'links', type: 'link-collection', config: { title: 'Links', links: [] } },
-      ],
-    }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => documentWith([
+      { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } },
+      { id: 'links', type: 'link-collection', config: { title: 'Links', links: [] } },
+    ], 1) })
     .mockResolvedValueOnce({ ok: false, status: 422 })
   const desktop = render(fetch)
   await flushPromises()
@@ -232,18 +231,16 @@ test('keeps the active draft on layout changes and a failed removal, then clears
   const confirm = vi.fn().mockReturnValue(true)
   vi.stubGlobal('confirm', confirm)
   const fetch = vi.fn()
-    .mockResolvedValueOnce({ ok: true, json: async () => ({
-      revision: 1, brix: [
-        { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } },
-        { id: 'links', type: 'link-collection', config: { title: 'Links', links: [] } },
-      ],
-    }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => documentWith([
+      { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } },
+      { id: 'links', type: 'link-collection', config: { title: 'Links', links: [] } },
+    ], 1) })
     .mockImplementationOnce(async (_, request) => ({
-      ok: true, json: async () => ({ revision: 2, brix: JSON.parse(request.body).brix }),
+      ok: true, json: async () => ({ revision: 2, tabs: JSON.parse(request.body).tabs }),
     }))
     .mockResolvedValueOnce({ ok: false, status: 500 })
     .mockImplementationOnce(async (_, request) => ({
-      ok: true, json: async () => ({ revision: 3, brix: JSON.parse(request.body).brix }),
+      ok: true, json: async () => ({ revision: 3, tabs: JSON.parse(request.body).tabs }),
     }))
   const desktop = render(fetch)
   await flushPromises()
@@ -254,7 +251,7 @@ test('keeps the active draft on layout changes and a failed removal, then clears
   await notes.get('[aria-label="Brix-Größe"]').setValue('2')
   await flushPromises()
   expect(notes.get('textarea').element.value).toBe('Entwurf')
-  expect(JSON.parse(fetch.mock.calls[1][1].body).brix[0].config.content).toBe('Alt')
+  expect(JSON.parse(fetch.mock.calls[1][1].body).tabs[0].brix[0].config.content).toBe('Alt')
   await button(notes, 'Brix entfernen').trigger('click')
   await flushPromises()
   expect(confirm).toHaveBeenCalledTimes(1)
@@ -274,15 +271,248 @@ test('keeps the active draft on layout changes and a failed removal, then clears
 test('disables write controls while a workspace save is pending and enables them afterward', async () => {
   let complete
   const fetch = vi.fn()
-    .mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 0, brix: [] }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => (documentWith([], 0)) })
     .mockImplementationOnce(() => new Promise((resolve) => { complete = resolve }))
   const desktop = render(fetch)
   await flushPromises()
   await startEditing(desktop)
   await button(desktop, 'Text und Markdown hinzufügen').trigger('click')
   expect(desktop.get('fieldset').element.disabled).toBe(true)
-  complete({ ok: true, json: async () => ({ revision: 1, brix: [] }) })
+  complete({ ok: true, json: async () => (documentWith([], 1)) })
   await flushPromises()
   expect(desktop.get('fieldset').element.disabled).toBe(false)
   expect(button(desktop, 'Fertig')).toBeDefined()
+})
+
+test('creates, renames, reorders and reopens content tabs', async () => {
+  let stored = documentWith([], 5)
+  const fetch = vi.fn(async (_, request) => {
+    if (request) {
+      const { revision, tabs } = JSON.parse(request.body)
+      stored = { revision: revision + 1, tabs }
+    }
+    return { ok: true, json: async () => structuredClone(stored) }
+  })
+  const desktop = render(fetch)
+  await flushPromises()
+  expect(desktop.get('[role=tab]').text()).toBe('Workspace')
+  await startEditing(desktop)
+  expect(button(desktop, 'Tab entfernen').element.disabled).toBe(true)
+  await button(desktop, 'Tab hinzufügen').trigger('click')
+  await desktop.get('[name=tab-title]').setValue('   ')
+  await desktop.get('[aria-label="Tab hinzufügen"]').trigger('submit')
+  expect(fetch).toHaveBeenCalledTimes(1)
+  await desktop.get('[name=tab-title]').setValue('  Arbeit  ')
+  await desktop.get('[aria-label="Tab hinzufügen"]').trigger('submit')
+  await flushPromises()
+  expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Workspace', 'Arbeit'])
+  expect(desktop.get('[aria-selected=true]').text()).toBe('Arbeit')
+  expect(document.activeElement).toBe(desktop.get('[aria-selected=true]').element)
+
+  await button(desktop, 'Tab umbenennen').trigger('click')
+  expect(desktop.get('[name=tab-title]').element.value).toBe('Arbeit')
+  await desktop.get('[name=tab-title]').setValue('Planung')
+  await desktop.get('[aria-label="Tab umbenennen"]').trigger('submit')
+  await flushPromises()
+  await button(desktop, 'Tab nach links').trigger('click')
+  await flushPromises()
+  expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Planung', 'Workspace'])
+  expect(button(desktop, 'Tab nach links').element.disabled).toBe(true)
+  await button(desktop, 'Tab nach rechts').trigger('click')
+  await flushPromises()
+  expect(button(desktop, 'Tab nach rechts').element.disabled).toBe(true)
+  expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Workspace', 'Planung'])
+  await button(desktop, 'Tab nach links').trigger('click')
+  await flushPromises()
+
+  desktop.unmount()
+  const reopened = render(fetch)
+  await flushPromises()
+  expect(reopened.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Planung', 'Workspace'])
+  expect(reopened.get('[aria-selected=true]').text()).toBe('Planung')
+  expect(button(reopened, 'Tab hinzufügen')).toBeUndefined()
+})
+
+test('navigates tabs with roving focus and keeps a Brix draft when switching is cancelled', async () => {
+  const tabs = [
+    { id: 'one', title: 'Erster', brix: [{ id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } }] },
+    { id: 'two', title: 'Zweiter', brix: [] },
+    { id: 'three', title: 'Dritter', brix: [] },
+  ]
+  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
+  vi.stubGlobal('confirm', confirm)
+  const desktop = render(vi.fn().mockResolvedValue({ ok: true, json: async () => ({ revision: 1, tabs }) }))
+  await flushPromises()
+  const [first, second, third] = desktop.findAll('[role=tab]')
+  expect(first.attributes('tabindex')).toBe('0')
+  expect(second.attributes('tabindex')).toBe('-1')
+  expect(desktop.get('#' + first.attributes('aria-controls')).attributes('aria-labelledby')).toBe(first.attributes('id'))
+  expect(desktop.get('#' + second.attributes('aria-controls')).attributes('hidden')).toBeDefined()
+
+  await startEditing(desktop)
+  await button(desktop, 'Bearbeiten').trigger('click')
+  await desktop.get('article textarea').setValue('Entwurf')
+  await first.trigger('click')
+  expect(confirm).not.toHaveBeenCalled()
+  await first.trigger('keydown', { key: 'ArrowRight' })
+  expect(first.attributes('aria-selected')).toBe('true')
+  expect(desktop.get('article textarea').element.value).toBe('Entwurf')
+  await first.trigger('keydown', { key: 'ArrowLeft' })
+  await flushPromises()
+  expect(document.activeElement).toBe(third.element)
+  expect(third.attributes('aria-selected')).toBe('true')
+  expect(desktop.find('article').exists()).toBe(false)
+  await third.trigger('keydown', { key: 'ArrowRight' })
+  await flushPromises()
+  expect(document.activeElement).toBe(first.element)
+  expect(desktop.find('article textarea').exists()).toBe(false)
+  await first.trigger('keydown', { key: 'End' })
+  await flushPromises()
+  expect(document.activeElement).toBe(third.element)
+  await third.trigger('keydown', { key: 'Home' })
+  await flushPromises()
+  expect(document.activeElement).toBe(first.element)
+  await first.trigger('keydown', { key: 'Tab' })
+  expect(first.attributes('aria-selected')).toBe('true')
+  await second.trigger('click')
+  await flushPromises()
+  expect(second.attributes('aria-selected')).toBe('true')
+})
+
+test('adds to the active tab and preserves Brix order and dimensions when moving or removing a tab', async () => {
+  const links = { id: 'links', type: 'link-collection', width: 2, height: 2, config: { title: 'Links', links: [] } }
+  const apps = { id: 'app', type: 'embedded-application', config: { title: 'Anwendung', url: '' } }
+  let stored = { revision: 1, tabs: [
+    { id: 'first', title: 'Erster', brix: [links] },
+    { id: 'second', title: 'Zweiter', brix: [apps] },
+    { id: 'empty', title: 'Leerer Tab', brix: [] },
+  ] }
+  const fetch = vi.fn(async (_, request) => {
+    if (request) {
+      const { revision, tabs } = JSON.parse(request.body)
+      stored = { revision: revision + 1, tabs }
+    }
+    return { ok: true, json: async () => structuredClone(stored) }
+  })
+  const desktop = render(fetch)
+  await flushPromises()
+  await startEditing(desktop)
+  await button(desktop, 'Zweiter').trigger('click')
+  await button(desktop, 'Text und Markdown hinzufügen').trigger('click')
+  await flushPromises()
+  expect(stored.tabs[0].brix).toEqual([links])
+  expect(stored.tabs[1].brix.map((item) => item.config.title)).toEqual(['Anwendung', 'Notizen'])
+
+  await button(desktop, 'Erster').trigger('click')
+  await desktop.get('[aria-label="Brix in Tab verschieben"]').setValue('second')
+  await flushPromises()
+  expect(stored.tabs[1].brix[2]).toEqual(links)
+  expect(desktop.find('article').exists()).toBe(false)
+  await button(desktop, 'Tab entfernen').trigger('click')
+  await flushPromises()
+  expect(stored.tabs.map((tab) => tab.title)).toEqual(['Zweiter', 'Leerer Tab'])
+  expect(desktop.get('[aria-selected=true]').text()).toBe('Zweiter')
+
+  await button(desktop, 'Tab entfernen').trigger('click')
+  expect(desktop.get('[aria-selected=true]').text()).toBe('Zweiter')
+  expect(desktop.get('form[aria-label="Brix übernehmen"] button[type=submit]').element.disabled).toBe(true)
+  await button(desktop, 'Abbrechen').trigger('click')
+  expect(desktop.find('form[aria-label="Brix übernehmen"]').exists()).toBe(false)
+  await button(desktop, 'Tab entfernen').trigger('click')
+  await desktop.get('[name=target-tab]').setValue('empty')
+  await desktop.get('form[aria-label="Brix übernehmen"]').trigger('submit')
+  await flushPromises()
+  expect(stored.tabs[0].brix.map((item) => item.config.title)).toEqual(['Anwendung', 'Notizen', 'Links'])
+  expect(stored.tabs[0].brix[2]).toEqual(links)
+  expect(desktop.get('[aria-selected=true]').text()).toBe('Leerer Tab')
+  expect(desktop.find('[aria-label="Brix in Tab verschieben"]').exists()).toBe(false)
+  expect(button(desktop, 'Tab entfernen').element.disabled).toBe(true)
+})
+
+test('keeps unsaved Brix edits until a requested move or tab removal succeeds', async () => {
+  const notes = { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } }
+  const tabs = [
+    { id: 'one', title: 'Erster', brix: [notes] },
+    { id: 'two', title: 'Zweiter', brix: [] },
+  ]
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 1, tabs }) })
+    .mockResolvedValueOnce({ ok: false, status: 409 })
+    .mockImplementation(async (_, request) => ({ ok: true, json: async () => JSON.parse(request.body) }))
+  const desktop = render(fetch)
+  await flushPromises()
+  await startEditing(desktop)
+  await button(desktop, 'Bearbeiten').trigger('click')
+  await desktop.get('article textarea').setValue('Entwurf')
+  const confirm = vi.fn().mockReturnValue(false)
+  vi.stubGlobal('confirm', confirm)
+
+  await button(desktop, 'Tab hinzufügen').trigger('click')
+  await desktop.get('[name=tab-title]').setValue('Neu')
+  await desktop.get('[aria-label="Tab hinzufügen"]').trigger('submit')
+  expect(fetch).toHaveBeenCalledTimes(1)
+  await button(desktop, 'Abbrechen').trigger('click')
+
+  await button(desktop, 'Tab entfernen').trigger('click')
+  const removal = desktop.get('form[aria-label="Brix übernehmen"]')
+  await removal.trigger('submit')
+  expect(confirm).toHaveBeenCalledTimes(1)
+  await desktop.get('[name=target-tab]').setValue('two')
+  await removal.trigger('submit')
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(confirm).toHaveBeenCalledTimes(2)
+  await button(desktop, 'Abbrechen').trigger('click')
+
+  const move = desktop.get('[aria-label="Brix in Tab verschieben"]')
+  await move.setValue('two')
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(desktop.get('article textarea').element.value).toBe('Entwurf')
+  confirm.mockReturnValue(true)
+  await move.setValue('two')
+  await flushPromises()
+  expect(desktop.get('[role=alert]').text()).toContain('anderen Fenster')
+  expect(desktop.get('article textarea').element.value).toBe('Entwurf')
+  expect(move.element.value).toBe('')
+  await move.setValue('two')
+  await flushPromises()
+  expect(desktop.find('article').exists()).toBe(false)
+  await button(desktop, 'Zweiter').trigger('click')
+  expect(desktop.find('article textarea').exists()).toBe(false)
+  expect(desktop.get('article').text()).toContain('Alt')
+})
+
+test('keeps tab management forms open with the entered values when saving fails', async () => {
+  const first = { id: 'one', title: 'Erster', brix: [] }
+  const second = { id: 'two', title: 'Zweiter', brix: [
+    { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } },
+  ] }
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 1, tabs: [first, second] }) })
+    .mockResolvedValue({ ok: false, status: 422 })
+  const desktop = render(fetch)
+  await flushPromises()
+  await startEditing(desktop)
+  for (const [action, title] of [['Tab hinzufügen', 'Neu'], ['Tab umbenennen', 'Umbenannt']]) {
+    await button(desktop, action).trigger('click')
+    const name = desktop.get('[name=tab-title]')
+    expect(document.activeElement).toBe(name.element)
+    await name.setValue(title)
+    await desktop.get(`form[aria-label="${action}"]`).trigger('submit')
+    await flushPromises()
+    expect(name.element.value).toBe(title)
+    expect(desktop.get('[role=alert]').text()).toContain('Eingaben')
+    expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Erster', 'Zweiter'])
+    await button(desktop, 'Abbrechen').trigger('click')
+    expect(document.activeElement).toBe(desktop.get('[aria-selected=true]').element)
+  }
+
+  await button(desktop, 'Zweiter').trigger('click')
+  await button(desktop, 'Tab entfernen').trigger('click')
+  const destination = desktop.get('[name=target-tab]')
+  await destination.setValue('one')
+  await desktop.get('form[aria-label="Brix übernehmen"]').trigger('submit')
+  await flushPromises()
+  expect(destination.element.value).toBe('one')
+  expect(desktop.get('[aria-selected=true]').text()).toBe('Zweiter')
+  expect(desktop.get('article').text()).toContain('Alt')
 })

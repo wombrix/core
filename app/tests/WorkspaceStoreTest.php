@@ -13,11 +13,11 @@ final class WorkspaceStoreTest extends TestCase
         try {
             unlink($path);
             $store = new WorkspaceStore($path);
-            self::assertSame(['revision' => 0, 'brix' => []], $store->load());
-            $brix = [['id' => 'example']];
-            self::assertSame(['revision' => 1, 'brix' => $brix], $store->save(0, $brix));
+            self::assertSame(['revision' => 0, 'tabs' => [['id' => 'workspace', 'title' => 'Workspace', 'brix' => []]]], $store->load());
+            $tabs = [['id' => 'notes', 'title' => 'Notizen', 'brix' => [['id' => 'example']]]];
+            self::assertSame(['revision' => 1, 'tabs' => $tabs], $store->save(0, $tabs));
             self::assertNull($store->save(0, []));
-            self::assertSame(['revision' => 1, 'brix' => $brix], (new WorkspaceStore($path))->load());
+            self::assertSame(['revision' => 1, 'tabs' => $tabs], (new WorkspaceStore($path))->load());
         } finally {
             unlink($path);
             unlink($path.'.lock');
@@ -61,7 +61,7 @@ final class WorkspaceStoreTest extends TestCase
         mkdir($path.'.tmp');
         try {
             $this->expectExceptionMessage('Workspace could not be written');
-            (new WorkspaceStore($path))->save(4, [['id' => 'example']]);
+            (new WorkspaceStore($path))->save(4, [['id' => 'workspace', 'title' => 'Workspace', 'brix' => [['id' => 'example']]]]);
         } finally {
             self::assertSame($original, file_get_contents($path));
             rmdir($path.'.tmp');

@@ -1,9 +1,10 @@
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, useId } from 'vue'
 import ApiTable from './ApiTable.vue'
 import EmbeddedApplication from './EmbeddedApplication.vue'
 import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
+import WorkspaceTabs from './WorkspaceTabs.vue'
 
 const workspace = ref(null)
 const busy = ref(true)
@@ -11,6 +12,12 @@ const error = ref('')
 const editing = ref(false)
 const editor = ref(null)
 const dirty = ref(false)
+const activeId = ref('')
+const tabAction = ref('')
+const tabIdPrefix = useId()
+const activeIndex = computed(() => workspace.value.tabs.findIndex((tab) => tab.id === activeId.value))
+const activeTab = computed(() => workspace.value.tabs[activeIndex.value])
+const otherTabs = computed(() => workspace.value.tabs.filter((tab) => tab.id !== activeId.value))
 let editorButton
 const definitions = {
   'link-collection': { title: 'Link-Sammlung', component: LinkCollection, initial: { title: 'Meine Links', links: [] } },
@@ -24,6 +31,7 @@ onMounted(async () => {
     const response = await fetch('/api/workspace')
     if (!response.ok) throw new Error('Workspace unavailable')
     workspace.value = await response.json()
+    activeId.value = workspace.value.tabs[0].id
   } catch {
     error.value = 'Der Workspace konnte nicht geladen werden.'
   } finally {
@@ -31,7 +39,7 @@ onMounted(async () => {
   }
 })
 
-async function save(brix) {
+async function save(tabs, selected = activeId.value) {
   busy.value = true
   error.value = ''
   try {
@@ -39,7 +47,7 @@ async function save(brix) {
     const response = await fetch('/api/workspace', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-      body: JSON.stringify({ revision: workspace.value.revision, brix }),
+      body: JSON.stringify({ revision: workspace.value.revision, tabs }),
     })
     if (response.status === 409) {
       error.value = 'Der Workspace wurde in einem anderen Fenster geändert. Lade die Seite neu.'
@@ -47,6 +55,7 @@ async function save(brix) {
       error.value = 'Die Eingaben konnten nicht gespeichert werden. Prüfe die Angaben.'
     } else if (response.ok) {
       workspace.value = await response.json()
+      activeId.value = selected
     } else {
       throw new Error('Workspace could not be saved')
     }
@@ -58,8 +67,75 @@ async function save(brix) {
   return error.value === ''
 }
 
+function replaceActiveBrix(brix) {
+  const tabs = [...workspace.value.tabs]
+  tabs[activeIndex.value] = { ...activeTab.value, brix }
+  return save(tabs)
+}
+
+function selectTab(id) {
+  if (id === activeId.value || !canDiscard()) return
+
+  setEditor(null)
+  tabAction.value = ''
+  activeId.value = id
+}
+
+async function addTab(title) {
+  if (!canDiscard()) return
+
+  const id = crypto.randomUUID()
+  const tabs = [...workspace.value.tabs, { id, title, brix: [] }]
+  if (await save(tabs, id)) {
+    setEditor(null)
+    tabAction.value = ''
+  }
+}
+
+async function renameTab(title) {
+  const tabs = [...workspace.value.tabs]
+  tabs[activeIndex.value] = { ...activeTab.value, title }
+  if (await save(tabs)) tabAction.value = ''
+}
+
+function reorderTab(to) {
+  const tabs = [...workspace.value.tabs]
+  const [tab] = tabs.splice(activeIndex.value, 1)
+  tabs.splice(to, 0, tab)
+  return save(tabs)
+}
+
+async function removeTab(targetId) {
+  if (!targetId || !canDiscard()) return
+
+  const source = activeTab.value
+  const tabs = otherTabs.value.map((tab) => tab.id === targetId
+    ? { ...tab, brix: [...tab.brix, ...source.brix] }
+    : tab)
+  if (await save(tabs, targetId)) {
+    setEditor(null)
+    tabAction.value = ''
+  }
+}
+
+async function moveBrixToTab(index, event) {
+  const targetId = event.target.value
+  event.target.value = ''
+  const brix = [...activeTab.value.brix]
+  const [item] = brix.splice(index, 1)
+  const movesEditor = editor.value === item.id
+  if (movesEditor && !canDiscard()) return
+
+  const tabs = workspace.value.tabs.map((tab) => {
+    if (tab.id === activeId.value) return { ...tab, brix }
+    if (tab.id === targetId) return { ...tab, brix: [...tab.brix, item] }
+    return tab
+  })
+  if (await save(tabs) && movesEditor) setEditor(null)
+}
+
 function add(type) {
-  return save([...workspace.value.brix, { id: crypto.randomUUID(), type, config: definitions[type].initial }])
+  return replaceActiveBrix([...activeTab.value.brix, { id: crypto.randomUUID(), type, config: definitions[type].initial }])
 }
 
 function canDiscard() {
@@ -86,6 +162,7 @@ function toggleMode() {
   if (editing.value) {
     if (!canDiscard()) return
     setEditor(null)
+    tabAction.value = ''
   }
   editing.value = !editing.value
 }
@@ -95,9 +172,9 @@ function updateDirty(id, value) {
 }
 
 async function edit(index, config) {
-  const brix = [...workspace.value.brix]
+  const brix = [...activeTab.value.brix]
   brix[index] = { ...brix[index], config }
-  if (await save(brix)) {
+  if (await replaceActiveBrix(brix)) {
     const button = editorButton
     setEditor(null)
     await nextTick()
@@ -106,24 +183,24 @@ async function edit(index, config) {
 }
 
 function resize(index, dimension, value) {
-  const brix = [...workspace.value.brix]
+  const brix = [...activeTab.value.brix]
   brix[index] = { ...brix[index], [dimension]: Number(value) }
-  return save(brix)
+  return replaceActiveBrix(brix)
 }
 
 function move(from, to) {
-  const brix = [...workspace.value.brix]
+  const brix = [...activeTab.value.brix]
   const [item] = brix.splice(from, 1)
   brix.splice(to, 0, item)
-  return save(brix)
+  return replaceActiveBrix(brix)
 }
 
 async function remove(index) {
-  const brix = [...workspace.value.brix]
+  const brix = [...activeTab.value.brix]
   const [removed] = brix.splice(index, 1)
   const removesEditor = editor.value === removed.id
   if (removesEditor && !canDiscard()) return
-  if (await save(brix) && removesEditor) setEditor(null)
+  if (await replaceActiveBrix(brix) && removesEditor) setEditor(null)
 }
 </script>
 
@@ -131,6 +208,19 @@ async function remove(index) {
   <p v-if="error" role="alert">{{ error }}</p>
   <fieldset v-if="workspace" :disabled="busy">
     <legend>Workspace</legend>
+    <WorkspaceTabs
+      v-model:action="tabAction"
+      :tabs="workspace.tabs"
+      :active-index="activeIndex"
+      :other-tabs="otherTabs"
+      :editing="editing"
+      :id-prefix="tabIdPrefix"
+      @select="selectTab"
+      @add="addTab"
+      @rename="renameTab"
+      @move="reorderTab"
+      @remove="removeTab"
+    />
     <header>
       <button type="button" @click="toggleMode">{{ editing ? 'Fertig' : 'Workspace bearbeiten' }}</button>
       <details v-if="editing">
@@ -142,46 +232,63 @@ async function remove(index) {
         </div>
       </details>
     </header>
-    <div class="workspace-grid">
-      <article
-        v-for="(brix, index) in workspace.brix"
-        :key="brix.id"
-        :style="{ gridColumn: 'span ' + (brix.width ?? 1), gridRow: 'span ' + (brix.height ?? 1) }"
-      >
-        <component
-          :is="definitions[brix.type].component"
-          :config="brix.config"
-          :editing="editor === brix.id"
-          @change="edit(index, $event)"
-          @dirty="updateDirty(brix.id, $event)"
-        />
-        <div v-if="editing">
-          <button
-            type="button"
-            :disabled="editor === brix.id"
-            :aria-expanded="editor === brix.id"
-            @click="openEditor(brix.id, $event)"
-          >Bearbeiten</button>
-          <label>
-            Breite
-            <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
-              <option value="1">Einspaltig</option>
-              <option value="2">Zweispaltig</option>
-            </select>
-          </label>
-          <label>
-            Höhe
-            <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
-              <option value="1">Kompakt</option>
-              <option value="2">Hoch</option>
-            </select>
-          </label>
-          <button type="button" :disabled="index === 0" @click="move(index, index - 1)">Nach oben</button>
-          <button type="button" :disabled="index === workspace.brix.length - 1" @click="move(index, index + 1)">Nach unten</button>
-          <button type="button" @click="remove(index)">Brix entfernen</button>
-        </div>
-      </article>
-    </div>
+    <section
+      v-for="(tab, tabIndex) in workspace.tabs"
+      :id="tabIdPrefix + '-panel-' + tabIndex"
+      :key="tab.id"
+      role="tabpanel"
+      :aria-labelledby="tabIdPrefix + '-tab-' + tabIndex"
+      :hidden="tabIndex !== activeIndex"
+      tabindex="0"
+    >
+      <div v-if="tabIndex === activeIndex" class="workspace-grid">
+        <article
+          v-for="(brix, index) in tab.brix"
+          :key="brix.id"
+          :style="{ gridColumn: 'span ' + (brix.width ?? 1), gridRow: 'span ' + (brix.height ?? 1) }"
+        >
+          <component
+            :is="definitions[brix.type].component"
+            :config="brix.config"
+            :editing="editor === brix.id"
+            @change="edit(index, $event)"
+            @dirty="updateDirty(brix.id, $event)"
+          />
+          <div v-if="editing">
+            <button
+              type="button"
+              :disabled="editor === brix.id"
+              :aria-expanded="editor === brix.id"
+              @click="openEditor(brix.id, $event)"
+            >Bearbeiten</button>
+            <label>
+              Breite
+              <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
+                <option value="1">Einspaltig</option>
+                <option value="2">Zweispaltig</option>
+              </select>
+            </label>
+            <label>
+              Höhe
+              <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
+                <option value="1">Kompakt</option>
+                <option value="2">Hoch</option>
+              </select>
+            </label>
+            <button type="button" :disabled="index === 0" @click="move(index, index - 1)">Nach oben</button>
+            <button type="button" :disabled="index === tab.brix.length - 1" @click="move(index, index + 1)">Nach unten</button>
+            <label v-if="otherTabs.length">
+              Tab wechseln
+              <select aria-label="Brix in Tab verschieben" @change="moveBrixToTab(index, $event)">
+                <option value="" disabled selected>Zieltab wählen</option>
+                <option v-for="other in otherTabs" :key="other.id" :value="other.id">{{ other.title }}</option>
+              </select>
+            </label>
+            <button type="button" @click="remove(index)">Brix entfernen</button>
+          </div>
+        </article>
+      </div>
+    </section>
   </fieldset>
 </template>
 
