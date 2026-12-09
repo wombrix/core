@@ -5,6 +5,7 @@ import EmbeddedApplication from './EmbeddedApplication.vue'
 import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
 import WorkspaceTabs from './WorkspaceTabs.vue'
+import { imageStyle } from './imageStyle.js'
 import { themeStyles } from './workspaceTheme.js'
 
 const workspace = ref(null)
@@ -228,7 +229,7 @@ async function remove(index) {
 <template>
   <h1>{{ workspaceTitle }}</h1>
   <p v-if="error" role="alert">{{ error }}</p>
-  <fieldset v-if="workspace" class="workspace-surface" :style="themeStyles(workspaceSettings.theme)" :disabled="busy">
+  <fieldset v-if="workspace" class="workspace-surface" :style="{ ...themeStyles(workspaceSettings.theme), backgroundImage: imageStyle(workspaceSettings.backgroundImage) }" :disabled="busy">
     <legend>Workspace</legend>
     <WorkspaceTabs
       v-model:action="tabAction"
@@ -337,6 +338,8 @@ async function remove(index) {
 <style scoped>
 .workspace-surface {
   background-color: var(--workspace-background);
+  background-size: cover;
+  background-position: center;
   min-inline-size: 0;
 }
 

@@ -52,3 +52,32 @@ test('saves and reloads workspace colors and restores defaults without changing 
   expect(stored.settings).toEqual({ title: 'Arbeit', theme: {} })
   expect(reopened.get('.workspace-surface').element.style.getPropertyValue('--brix-background')).toBe('#ffffff')
 })
+
+test('replaces and removes the workspace image without resetting colors', async () => {
+  const prior = 'data:image/png;base64,abc'
+  let stored = {
+    revision: 1,
+    settings: { theme: { background: '#eeccaa' }, backgroundImage: prior },
+    tabs: [{ id: 'tab', title: 'Mein Tab', brix: [] }],
+  }
+  const fetch = vi.fn(async (_, request) => {
+    if (request) stored = { ...JSON.parse(request.body), revision: stored.revision + 1 }
+    return { ok: true, json: async () => structuredClone(stored) }
+  })
+  const control = new File(['picture'], 'background.png', { type: 'image/png' })
+  const app = render(fetch)
+  await flushPromises()
+  expect(app.get('.workspace-surface').element.style.backgroundImage).toContain(prior)
+  await app.get('header button').trigger('click')
+  await app.findAll('[role=tab]').find((tab) => tab.text() === 'Einstellungen').trigger('click')
+  const input = app.get('input[type=file]')
+  Object.defineProperty(input.element, 'files', { value: [control] })
+  await input.trigger('change')
+  await vi.waitFor(() => expect(stored.settings.backgroundImage).toBe('data:image/png;base64,cGljdHVyZQ=='))
+  expect(app.get('.workspace-surface').element.style.backgroundImage).toContain(stored.settings.backgroundImage)
+  await app.findAll('button').find((button) => button.text() === 'Bild entfernen').trigger('click')
+  await flushPromises()
+  expect(stored.settings).toEqual({ theme: { background: '#eeccaa' }, backgroundImage: null })
+  expect(app.get('.workspace-surface').element.style.backgroundImage).toBe('none')
+  expect(app.get('.workspace-surface').element.style.getPropertyValue('--workspace-background')).toBe('#eeccaa')
+})

@@ -1,0 +1,47 @@
+import { mount } from '@vue/test-utils'
+import { afterEach, expect, test, vi } from 'vitest'
+import WorkspaceImage from './WorkspaceImage.vue'
+
+afterEach(() => vi.unstubAllGlobals())
+
+function choose(input, files) {
+  Object.defineProperty(input.element, 'files', { configurable: true, value: files })
+  return input.trigger('change')
+}
+
+test('replaces an image and clears it independently', async () => {
+  const view = mount(WorkspaceImage, { props: { image: 'data:image/png;base64,abc', label: 'Test' } })
+  let reader
+  vi.stubGlobal('FileReader', class {
+    readAsDataURL(file) {
+      reader = this
+      this.file = file
+    }
+  })
+  const input = view.get('input')
+  expect(input.attributes('accept')).toBe('image/png,image/jpeg,image/webp')
+  await choose(input, [])
+  expect(view.emitted('change')).toBeUndefined()
+  await choose(input, [new File(['test'], 'invalid.svg', { type: 'image/svg+xml' })])
+  expect(view.get('[role=alert]').text()).toContain('PNG')
+  await choose(input, [new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'big.png', { type: 'image/png' })])
+  expect(view.get('[role=alert]').text()).toContain('2 MiB')
+
+  const file = new File(['test'], 'new.png', { type: 'image/png' })
+  await choose(input, [file])
+  expect(reader.file).toBe(file)
+  expect(view.get('fieldset').element.disabled).toBe(true)
+  reader.onerror()
+  await view.vm.$nextTick()
+  expect(view.get('fieldset').element.disabled).toBe(false)
+  expect(view.get('[role=alert]').text()).toContain('gelesen')
+
+  await choose(input, [file])
+  reader.result = 'data:image/png;base64,def'
+  reader.onload()
+  await view.vm.$nextTick()
+  expect(view.emitted('change')).toEqual([['data:image/png;base64,def']])
+  expect(view.find('[role=alert]').exists()).toBe(false)
+  await view.get('button').trigger('click')
+  expect(view.emitted('change').at(-1)).toEqual([null])
+})

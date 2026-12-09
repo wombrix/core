@@ -48,6 +48,10 @@ final class WorkspaceDocument
             return false;
         }
 
+        if (!WorkspaceBackgroundImage::isValid($settings['backgroundImage'] ?? null)) {
+            return false;
+        }
+
         return !array_key_exists('title', $settings)
             || (is_string($settings['title']) && trim($settings['title']) !== '');
     }
