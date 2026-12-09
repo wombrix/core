@@ -40,4 +40,24 @@ final class BrixAppearanceEndpointTest extends TestCase
             @unlink($path.'.lock');
         }
     }
+    public function testLegacyUnknownAppearanceIsIgnoredWithoutLosingContent(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'wombrix-legacy-brix-theme-');
+        $brix = ['id' => 'one', 'type' => 'markdown', 'width' => 2, 'config' => ['title' => 'Alt', 'content' => 'Bestand']];
+        $legacy = ['revision' => 7, 'brix' => [[...$brix, 'appearance' => ['image' => 'https://example.net/image.jpg']]]];
+        file_put_contents($path, json_encode($legacy, JSON_THROW_ON_ERROR));
+
+        try {
+            $endpoint = new WorkspaceEndpoint();
+            $response = $endpoint->handle(Request::create('/api/workspace'), new WorkspaceStore($path));
+            self::assertSame(200, $response->getStatusCode());
+            $result = json_decode($response->getContent(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame(7, $result['revision']);
+            self::assertSame([$brix], $result['tabs'][0]['brix']);
+            self::assertSame($legacy, json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR));
+        } finally {
+            unlink($path);
+        }
+    }
+
 }
