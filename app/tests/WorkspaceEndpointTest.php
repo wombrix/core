@@ -44,7 +44,7 @@ final class WorkspaceEndpointTest extends TestCase
             self::assertSame($personal, json_decode($endpoint->handle($get, $first)->getContent(), true));
             self::assertSame($default, json_decode($endpoint->handle($get, $second)->getContent(), true));
 
-            $other = [...$default, 'settings' => ['theme' => 'default']];
+            $other = [...$default, 'settings' => ['theme' => ['tileText' => '#000000']]];
             self::assertSame(200, $endpoint->handle($put($other), $second)->getStatusCode());
 
             $layout = $default;

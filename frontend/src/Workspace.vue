@@ -7,6 +7,7 @@ import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
 import WorkspaceColumns from './WorkspaceColumns.vue'
 import WorkspaceTabs from './WorkspaceTabs.vue'
+import { themeStyles } from './workspaceTheme.js'
 
 const workspace = ref(null)
 const busy = ref(true)
@@ -272,7 +273,7 @@ async function remove(index) {
 <template>
   <h1>{{ workspaceTitle }}</h1>
   <p v-if="error" role="alert">{{ error }}</p>
-  <fieldset v-if="workspace" :disabled="busy" @keydown.esc="restoreMaximized">
+  <fieldset v-if="workspace" class="workspace-surface" :style="themeStyles(workspaceSettings.theme)" :disabled="busy" @keydown.esc="restoreMaximized">
     <legend>Workspace</legend>
     <nav :inert.attr="maximized !== null ? '' : null" aria-label="Workspace-Navigation">
       <WorkspaceTabs
@@ -409,8 +410,21 @@ async function remove(index) {
 </template>
 
 <style scoped>
-fieldset {
+.workspace-surface {
+  background-color: var(--workspace-background);
   min-inline-size: 0;
+}
+
+.workspace-surface > nav,
+.workspace-surface > header,
+.workspace-surface > legend,
+.workspace-surface > [id$='-settings-panel'] {
+  background-color: Canvas;
+  color: CanvasText;
+}
+
+article :deep(a) {
+  color: inherit;
 }
 
 [role='tabpanel'] {
@@ -457,7 +471,8 @@ article {
 .brix-panel {
   box-sizing: border-box;
   min-block-size: 100%;
-  background-color: Canvas;
+  background-color: var(--brix-background);
+  color: var(--brix-text);
   border: 1px solid #8a94a5;
   border-radius: 0.5rem;
   padding: 0.75rem;

@@ -591,7 +591,7 @@ test('shows settings as an edit-only system tab and saves the heading without mo
 
 test('merges appearance patches and preserves an unsaved title draft on failure or cancelled navigation', async () => {
   const tabs = [{ id: 'existing', title: 'Erster', brix: [] }]
-  let stored = { revision: 1, tabs, settings: { title: 'Alt', theme: 'default' } }
+  let stored = { revision: 1, tabs, settings: { title: 'Alt', theme: { background: '#ffffff' } } }
   let reject = true
   const fetch = vi.fn(async (_, request) => {
     if (request) {
@@ -607,8 +607,8 @@ test('merges appearance patches and preserves an unsaved title draft on failure 
       'appearance-settings': ({ settings, saveSettings, busy }) => h('button', {
         type: 'button',
         disabled: busy,
-        onClick: () => saveSettings({ theme: 'example' }),
-      }, 'Theme: ' + settings.theme),
+        onClick: () => saveSettings({ theme: { background: '#112233' } }),
+      }, 'Theme: ' + settings.theme.background),
     },
   })
   const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
@@ -626,10 +626,10 @@ test('merges appearance patches and preserves an unsaved title draft on failure 
   expect(title.element.value).toBe('Entwurf')
 
   reject = false
-  await button(desktop, 'Theme: default').trigger('click')
+  await button(desktop, 'Theme: #ffffff').trigger('click')
   await flushPromises()
-  expect(button(desktop, 'Theme: example')).toBeDefined()
-  expect(stored.settings).toEqual({ title: 'Alt', theme: 'example' })
+  expect(button(desktop, 'Theme: #112233')).toBeDefined()
+  expect(stored.settings).toEqual({ title: 'Alt', theme: { background: '#112233' } })
   expect(title.element.value).toBe('Entwurf')
   await button(desktop, 'Erster').trigger('click')
   expect(confirm).toHaveBeenCalledTimes(1)
@@ -641,7 +641,7 @@ test('merges appearance patches and preserves an unsaved title draft on failure 
   await desktop.get('[name=workspace-title]').setValue('Neuer Titel')
   await desktop.get('form[aria-label="Workspace-Titel"]').trigger('submit')
   await flushPromises()
-  expect(stored.settings).toEqual({ title: 'Neuer Titel', theme: 'example' })
+  expect(stored.settings).toEqual({ title: 'Neuer Titel', theme: { background: '#112233' } })
 })
 
 test('labels the icon actions and keeps edit actions in the correct toolbar', async () => {

@@ -50,6 +50,10 @@ final class WorkspaceDocument
             return false;
         }
 
+        if (array_key_exists('theme', $settings) && !WorkspaceTheme::isValid($settings['theme'])) {
+            return false;
+        }
+
         return !array_key_exists('title', $settings)
             || (is_string($settings['title']) && trim($settings['title']) !== '');
     }
