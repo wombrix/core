@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.0](https://github.com/wombrix/core/compare/v1.8.0...v1.9.0) (2026-12-09)
+
+
+### Features
+
+* Brix maximieren, einklappen und wiederherstellen ([#52](https://github.com/wombrix/core/issues/52)) ([76e6c06](https://github.com/wombrix/core/commit/76e6c068a2545741a063f254867023b3e9f1ad4d))
+* Zugängliche Workspace-Aktionsicons ([#51](https://github.com/wombrix/core/issues/51)) ([572b9ef](https://github.com/wombrix/core/commit/572b9ef2bd9c4ffcdc9eea87ecd081f8b58e5202))
+
 ## [1.8.0](https://github.com/wombrix/core/compare/v1.7.0...v1.8.0) (2026-12-08)
 
 
