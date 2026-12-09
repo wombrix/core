@@ -13,7 +13,7 @@ file_put_contents('/var/lib/wombrix/accounts.json', json_encode([
     'ella' => password_hash($extraPassword, PASSWORD_DEFAULT),
 ], JSON_THROW_ON_ERROR));
 chmod('/var/lib/wombrix/accounts.json', 0644);
-mkdir('/var/lib/wombrix/accounts/ella', 0777, true);
+mkdir('/var/lib/wombrix/accounts/ella', 0777);
 chmod('/var/lib/wombrix/accounts/ella', 0777);
 
 function send(string $path, string $method = 'GET', array $headers = [], string $body = ''): array
