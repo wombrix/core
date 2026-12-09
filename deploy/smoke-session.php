@@ -8,6 +8,13 @@ file_put_contents('/var/lib/wombrix/password.hash', password_hash($password, PAS
 chmod('/var/lib/wombrix/password.hash', 0644);
 mkdir('/var/lib/wombrix/workspace', 0777);
 chmod('/var/lib/wombrix/workspace', 0777);
+$extraPassword = 'second-compose-account';
+file_put_contents('/var/lib/wombrix/accounts.json', json_encode([
+    'ella' => password_hash($extraPassword, PASSWORD_DEFAULT),
+], JSON_THROW_ON_ERROR));
+chmod('/var/lib/wombrix/accounts.json', 0644);
+mkdir('/var/lib/wombrix/accounts/ella', 0777);
+chmod('/var/lib/wombrix/accounts/ella', 0777);
 
 function send(string $path, string $method = 'GET', array $headers = [], string $body = ''): array
 {
@@ -58,9 +65,13 @@ $cookieHeader = cookie($headers);
 [$headers, $desktop] = send('/', headers: [$cookieHeader]);
 check(str_contains($headers[0], '200'), 'Authenticated desktop unavailable');
 $workspaceHeaders = [$cookieHeader, 'Content-Type: application/json', 'X-CSRF-Token: '.csrf($desktop)];
-$state = ['revision' => 0, 'brix' => [['id' => 'smoke', 'type' => 'link-collection', 'config' => [
+$brix = ['id' => 'smoke', 'type' => 'link-collection', 'config' => [
     'title' => 'WomBrix', 'links' => [['title' => 'Core', 'url' => 'https://github.com/wombrix/core', 'icon' => '']],
-]]]];
+]];
+$state = ['revision' => 0, 'tabs' => [
+    ['id' => 'workspace', 'title' => 'Workspace', 'brix' => []],
+    ['id' => 'smoke-tab', 'title' => 'Smoke', 'brix' => [$brix]],
+]];
 [$headers, $saved] = send('/api/workspace', 'PUT', $workspaceHeaders, json_encode($state, JSON_THROW_ON_ERROR));
 check(str_contains($headers[0], '200'), 'Workspace update failed');
 $state['revision'] = 1;
@@ -68,3 +79,22 @@ check(json_decode($saved, true, flags: JSON_THROW_ON_ERROR) === $state, 'Unexpec
 [$headers, $loaded] = send('/api/workspace', headers: [$cookieHeader]);
 check(str_contains($headers[0], '200'), 'Workspace reload failed');
 check($loaded === $saved, 'Workspace configuration was not persisted');
+
+[$headers, $form] = send('/login');
+[$headers] = send('/login', 'POST', [cookie($headers), 'Content-Type: application/x-www-form-urlencoded'],
+    http_build_query(['csrf' => csrf($form), 'username' => 'ella', 'password' => $extraPassword]));
+check(str_contains($headers[0], '303') && in_array('Location: /', $headers, true), 'Named account login failed');
+$extraCookie = cookie($headers);
+[$headers, $loaded] = send('/api/workspace?account=operator', headers: [$extraCookie]);
+check(str_contains($headers[0], '200'), 'Named account could not load its workspace');
+$extraState = ['revision' => 0, 'tabs' => [['id' => 'workspace', 'title' => 'Workspace', 'brix' => []]]];
+check(json_decode($loaded, true, flags: JSON_THROW_ON_ERROR) === $extraState,
+    'Named account accessed the existing operator workspace');
+
+[$headers, $desktop] = send('/', headers: [$extraCookie]);
+check(str_contains($headers[0], '200'), 'Named account desktop unavailable');
+$extraHeaders = [$extraCookie, 'Content-Type: application/json', 'X-CSRF-Token: '.csrf($desktop)];
+[$headers] = send('/api/workspace?account=operator', 'PUT', $extraHeaders, json_encode($extraState, JSON_THROW_ON_ERROR));
+check(str_contains($headers[0], '200'), 'Named account could not save its workspace');
+[$headers, $loaded] = send('/api/workspace', headers: [$cookieHeader]);
+check(str_contains($headers[0], '200') && $loaded === $saved, 'Named account changed the operator workspace');
