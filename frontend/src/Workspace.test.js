@@ -204,7 +204,7 @@ test('keeps invalid drafts and asks before leaving, switching or removing the ac
       { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: 'Alt' } },
       { id: 'links', type: 'link-collection', config: { title: 'Links', links: [] } },
     ], 1) })
-    .mockResolvedValueOnce({ ok: false, status: 422 })
+    .mockResolvedValueOnce({ ok: false, status: 422, json: async () => ({ error: 'invalid_workspace' }) })
   const desktop = render(fetch)
   await flushPromises()
   await startEditing(desktop)
@@ -519,7 +519,7 @@ test('keeps tab management forms open with the entered values when saving fails'
   ] }
   const fetch = vi.fn()
     .mockResolvedValueOnce({ ok: true, json: async () => ({ revision: 1, tabs: [first, second] }) })
-    .mockResolvedValue({ ok: false, status: 422 })
+    .mockResolvedValue({ ok: false, status: 422, json: async () => ({ error: 'invalid_workspace' }) })
   const desktop = render(fetch)
   await flushPromises()
   await startEditing(desktop)
@@ -607,7 +607,7 @@ test('merges appearance patches and preserves an unsaved title draft on failure 
   let reject = true
   const fetch = vi.fn(async (_, request) => {
     if (request) {
-      if (reject) return { ok: false, status: 422 }
+      if (reject) return { ok: false, status: 422, json: async () => ({ error: 'invalid_workspace' }) }
       const { revision, ...document } = JSON.parse(request.body)
       stored = { revision: revision + 1, ...document }
     }
@@ -684,7 +684,7 @@ test('maximizes, restores, and collapses a Brix without moving or replacing its 
   const desktop = render(vi.fn().mockResolvedValue({
     ok: true, json: async () => documentWith([
       { id: 'embedded', type: 'embedded-application', width: 2, height: 2,
-        config: { title: 'Handball', url: 'https://handball.example/' } },
+        config: { title: 'Handball', url: 'https://handball.example/', frameStatus: 'allowed', origin: 'https://handball.example', frameUrl: '/api/frame?id=embedded' } },
       { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: '' } },
     ], 1),
   }))
@@ -771,7 +771,7 @@ test('saves column counts per tab, keeps defaults, and limits spans only in the 
 test('keeps the previous grid and the entered count when saving columns fails', async () => {
   const fetch = vi.fn()
     .mockResolvedValueOnce({ ok: true, json: async () => documentWith([]) })
-    .mockResolvedValueOnce({ ok: false, status: 422 })
+    .mockResolvedValueOnce({ ok: false, status: 422, json: async () => ({ error: 'invalid_workspace' }) })
   const desktop = render(fetch)
   await flushPromises()
   await startEditing(desktop)
@@ -845,4 +845,103 @@ test('saves three columns and limits only the effective tile width in smaller ta
   expect(desktop.get('[name=width]').element.value).toBe('1')
   expect(desktop.get('article').element.style.gridColumn).toBe('span 1')
   expect(stored.tabs[1].brix[0].width).toBe(3)
+})
+
+test('requests iframe grants for the current Brix with CSRF and handles rejected or persistent changes', async () => {
+  const iframe = {
+    id: 'embedded', type: 'embedded-application',
+    config: { title: 'Dateien', url: 'https://files.example/docs', origin: 'https://files.example', frameStatus: 'pending' },
+  }
+  const pending = documentWith([iframe], 1)
+  const always = documentWith([{ ...iframe, config: { ...iframe.config, frameStatus: 'allowed', frameUrl: '/api/frame?id=embedded' } }], 2)
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => pending })
+    .mockResolvedValueOnce({ ok: false })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ frameUrl: '/api/frame?id=embedded&once=grant' }) })
+    .mockResolvedValueOnce({ ok: true, json: async () => always })
+    .mockResolvedValueOnce({ ok: true, json: async () => pending })
+  const desktop = render(fetch)
+  await flushPromises()
+  expect(desktop.find('iframe, article a').exists()).toBe(false)
+  const click = async (label) => {
+    await button(desktop, label).trigger('click')
+    await flushPromises()
+  }
+
+  await click('Einmal laden')
+  expect(desktop.get('[role=alert]').text()).toContain('iFrame-Freigabe')
+  expect(desktop.find('iframe').exists()).toBe(false)
+  expect(fetch.mock.calls[1][0]).toBe('/api/workspace/frame')
+  expect(fetch.mock.calls[1][1]).toMatchObject({
+    method: 'POST',
+    headers: { 'X-CSRF-Token': 'token' },
+    body: JSON.stringify({ id: 'embedded', action: 'once', origin: 'https://files.example' }),
+  })
+
+  await click('Einmal laden')
+  expect(desktop.get('iframe').attributes('src')).toBe('/api/frame?id=embedded&once=grant')
+  await click('In diesem Workspace immer laden')
+  expect(desktop.get('iframe').attributes('src')).toBe('/api/frame?id=embedded')
+  await click('Persönliche Freigabe widerrufen')
+  expect(desktop.find('iframe, article a').exists()).toBe(false)
+  expect(button(desktop, 'Einmal laden')).toBeDefined()
+})
+
+test('reports when instance policy prevents a new target and leaves the target draft editable', async () => {
+  const brix = {
+    id: 'embed', type: 'embedded-application',
+    config: { title: 'Anwendung', url: '', frameStatus: 'empty' },
+  }
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => documentWith([brix]) })
+    .mockResolvedValueOnce({ ok: false, status: 422, json: async () => ({ error: 'iframe_blocked' }) })
+  const desktop = render(fetch)
+  await flushPromises()
+  await startEditing(desktop)
+  await button(desktop, 'Brix bearbeiten').trigger('click')
+  await desktop.get('article [type=url]').setValue('https://files.example/app')
+  await desktop.get('article .brix-editor form').trigger('submit')
+  await flushPromises()
+  expect(desktop.get('[role=alert]').text()).toContain('Instanzrichtlinie')
+  expect(desktop.get('article [type=url]').element.value).toBe('https://files.example/app')
+  expect(desktop.find('iframe').exists()).toBe(false)
+})
+
+test.each([
+  { tabId: 'workspace', keepsEditedBrix: true },
+  { tabId: 'workspace', keepsEditedBrix: false },
+  { tabId: 'moved', keepsEditedBrix: true },
+])('reconciles an open editor when a frame approval returns the current workspace ($tabId, keeps tile: $keepsEditedBrix)', async ({ tabId, keepsEditedBrix }) => {
+  const frame = {
+    id: 'embedded', type: 'embedded-application',
+    config: { title: 'Dateien', url: 'https://files.example/docs', origin: 'https://files.example', frameStatus: 'pending' },
+  }
+  const note = { id: 'note', type: 'markdown', config: { title: 'Notiz', content: 'Alt' } }
+  const page = documentWith([frame, note], 1)
+  const approved = { ...frame, config: { ...frame.config, frameStatus: 'allowed', frameUrl: '/api/frame?id=embedded' } }
+  const updated = {
+    revision: 3,
+    tabs: [{ id: tabId, title: 'Aktueller Tab', brix: keepsEditedBrix ? [approved, note] : [approved] }],
+  }
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true, json: async () => page })
+    .mockResolvedValueOnce({ ok: true, json: async () => updated })
+  const desktop = render(fetch)
+  await flushPromises()
+  await startEditing(desktop)
+  await button(desktop.findAll('article')[1], 'Brix bearbeiten').trigger('click')
+  await desktop.get('.markdown-form input').setValue('Entwurf')
+  await button(desktop, 'In diesem Workspace immer laden').trigger('click')
+  await flushPromises()
+
+  expect(desktop.get('[role=tab][aria-selected=true]').text()).toBe('Aktueller Tab')
+  expect(desktop.get('iframe').attributes('src')).toBe('/api/frame?id=embedded')
+  if (tabId === 'workspace' && keepsEditedBrix) {
+    expect(desktop.get('.markdown-form input').element.value).toBe('Entwurf')
+  } else {
+    expect(desktop.find('.markdown-form').exists()).toBe(false)
+    await button(desktop, 'Fertig').trigger('click')
+    expect(desktop.find('.markdown-form').exists()).toBe(false)
+    expect(button(desktop, 'Workspace bearbeiten')).toBeDefined()
+  }
 })

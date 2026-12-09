@@ -104,7 +104,20 @@ Die Markdown-Modi teilen sich den Schreibbereich mit eigener Scrollfläche sowie
 
 Die visuelle Formatleiste verwendet `IconButton` mit lokal begrenzten Abmessungen. ProseMirror meldet Formatänderungen und Auswahlwechsel an die Leiste. Die Linkmaske liegt über der Schreibfläche. Beim Wechsel in die Linkadresse behält ProseMirror die Auswahl, die beim Übernehmen als Linktext verwendet wird.
 
-Setze WOMBRIX_EMBEDDED_URLS in der lokalen .env-Datei für Compose auf die durch Kommas getrennten, exakt freigegebenen HTTPS-URLs. Anwendungen müssen die Einbettung durch den WomBrix-Ursprung selbst zulassen. Der Desktop begrenzt Frame-Ursprünge über CSP und verwendet eine Sandbox ohne gegenseitigen Zugriff auf den Browser-Ursprung.
+### Browserseitige Anwendungseinbettung betreiben
+
+Neue Installationen erlauben Self-Service. Die Werte werden aus der lokalen Compose-`.env` an den Container übergeben. Änderungen der Betreiberkonfiguration erfordern eine Neuerstellung des Containers. Nutzerfreigaben wirken beim Speichern im Workspace.
+
+| Konfiguration | Wirkung |
+| --- | --- |
+| `WOMBRIX_IFRAME_MODE` und `WOMBRIX_EMBEDDED_URLS` fehlen | Self-Service für gültige HTTPS-Ziele |
+| `WOMBRIX_IFRAME_MODE=self-service` | Self-Service, auch beim bewussten Wechsel von einer alten Beschränkung |
+| `WOMBRIX_IFRAME_MODE=managed` | Nur Ursprünge aus `WOMBRIX_IFRAME_ORIGINS`, zum Beispiel `https://apps.example.org,https://pimcore.example.org:8443`. Die Liste enthält Ursprünge ohne Zielpfad. Fehlt sie oder ist sie leer, sind alle externen Ziele gesperrt. |
+| Modus fehlt und `WOMBRIX_EMBEDDED_URLS` ist gesetzt | Beim Upgrade gilt die bisherige Liste vollständiger HTTPS-Adressen weiter. Eine ausdrücklich leere Liste sperrt alle Ziele. |
+
+Ein leerer Moduswert entspricht einem fehlenden Wert. Unbekannte Moduswerte sperren externe Ziele. Der HTTPS-Standardport 443 gehört zum selben Ursprung wie die Adresse ohne Portangabe. Ein anderer Port ist ein eigener Ursprung. Beim Wechsel von einer alten URL-Liste in den verwalteten Modus prüfe, ob du künftig alle Pfade eines freigegebenen Ursprungs zulassen willst.
+
+Der Server ordnet Workspace und Freigaben aus der authentifizierten Kontositzung zu. Die Workspace-API und die Frame-Endpunkte liefern personalisierte Antworten mit `Cache-Control: no-store`. Ein beabsichtigtes einmaliges Laden benötigt eine aktuelle Freigabeaktion für die konkrete Brix. Die Desktop-CSP erlaubt nur Frames vom eigenen WomBrix-Ursprung. Der Frame-Endpunkt akzeptiert nur gleichursprüngliche iframe-Navigationen, die der Browser mit Fetch Metadata kennzeichnet. Dessen Antwort beschränkt den verschachtelten, unverändert sandboxierten iframe auf den geprüften Zielursprung. Der Server ruft die Zieladresse nicht ab. Der Zielserver und das Netz des Browsers bestimmen weiterhin, ob die Einbettung tatsächlich funktioniert. Wenn die letzte Brix eines Ursprungs entfällt, entfernt der Core auch die zugehörige dauerhafte Freigabe. Verwende für IPv6-Ziele einen DNS-Namen. Chromium kann einen IPv6-Literalhost als einzelnen CSP-Quellausdruck ablehnen.
 
 API-Tabellen verwenden eine operatorverwaltete Datei api-sources.json im Datenverzeichnis. Ein Eintrag sieht etwa so aus: `{"orders":{"url":"https://api.example.org/orders","ip":"192.168.2.100"}}`. Verwende einen bekannten TLS-Hostnamen und seine ausdrücklich freigegebene IPv4-Adresse. Die Anwendung bindet die Verbindung an diese IP, prüft das TLS-Zertifikat und folgt keinen Weiterleitungen. Der interne Endpunkt GET /api/table lädt ausschließlich per registrierter Quell-ID. Er erwartet ein JSON-Array von Objekten mit skalaren Feldern. Das Zeitlimit beträgt drei Sekunden, die maximale Antwortgröße 256 KiB. Der Tabellenvertrag erlaubt bis zu 100 Zeilen und insgesamt höchstens 20 unterschiedliche Spalten. Der erste Anwendungsfall verwendet lesende Quellen ohne Zugangsdaten.
 

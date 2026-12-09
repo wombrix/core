@@ -25,4 +25,4 @@ Der Trusted Core verantwortet Benutzerverwaltung, Workspaces und Plattformberech
 
 Workspace-Gestaltung bleibt eine Benutzeraufgabe. Sicherheitsrelevante Integrationen erfordern administrative Freigabe. Gateway und Isolation bezeichnen Verantwortlichkeiten. Ihre Laufzeitstruktur und die konkreten Schutzmechanismen bleiben offen.
 
-Das erste Betriebsmodell für lokale Benutzerkonten ist in [ADR-0006](adr-0006-lokale-benutzerkonten.md) festgelegt.
+Das erste Betriebsmodell für lokale Benutzerkonten ist in [ADR-0006](adr-0006-lokale-benutzerkonten.md) festgelegt. Für browserseitige Einbettungen konkretisiert [ADR-0007](adr-0007-persoenliche-iframe-freigaben.md) die Freigabe.
