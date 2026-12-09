@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/wombrix/core/compare/v1.12.0...v1.13.0) (2026-12-09)
+
+
+### Features
+
+* Workspace-Steuerung und Linkpflege vereinheitlichen ([#69](https://github.com/wombrix/core/issues/69)) ([e1f718d](https://github.com/wombrix/core/commit/e1f718d021f7a7b53c511587bde8f319f94c2475))
+
 ## [1.12.0](https://github.com/wombrix/core/compare/v1.11.0...v1.12.0) (2026-12-09)
 
 
