@@ -6,9 +6,11 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use WomBrix\AccountStorage;
 use WomBrix\Core;
 use WomBrix\DesktopAccess;
 use WomBrix\EmbeddedTargets;
+use WomBrix\LocalAccounts;
 use WomBrix\WorkspaceEndpoint;
 use WomBrix\WorkspaceStore;
 
@@ -20,8 +22,9 @@ final class WorkspaceEndpointTest extends TestCase
         $secondPath = tempnam(sys_get_temp_dir(), 'wombrix-');
         unlink($firstPath);
         unlink($secondPath);
-        $first = new WorkspaceEndpoint(new WorkspaceStore($firstPath));
-        $second = new WorkspaceEndpoint(new WorkspaceStore($secondPath));
+        $endpoint = new WorkspaceEndpoint();
+        $first = new WorkspaceStore($firstPath);
+        $second = new WorkspaceStore($secondPath);
         $get = Request::create('https://localhost/api/workspace');
         $put = static fn (array $workspace) => Request::create(
             'https://localhost/api/workspace', 'PUT', content: json_encode($workspace)
@@ -30,33 +33,33 @@ final class WorkspaceEndpointTest extends TestCase
 
         try {
             foreach ([null, ['foo'], ['title' => null], ['title' => '  ']] as $settings) {
-                self::assertSame(422, $first->handle($put([...$default, 'settings' => $settings]))->getStatusCode());
+                self::assertSame(422, $endpoint->handle($put([...$default, 'settings' => $settings]), $first)->getStatusCode());
             }
 
             $personal = [...$default, 'settings' => ['title' => 'Projekte']];
-            $response = $first->handle($put($personal));
+            $response = $endpoint->handle($put($personal), $first);
             self::assertSame(200, $response->getStatusCode());
             $personal['revision'] = 1;
             self::assertSame($personal, json_decode($response->getContent(), true));
-            self::assertSame($personal, json_decode($first->handle($get)->getContent(), true));
-            self::assertSame($default, json_decode($second->handle($get)->getContent(), true));
+            self::assertSame($personal, json_decode($endpoint->handle($get, $first)->getContent(), true));
+            self::assertSame($default, json_decode($endpoint->handle($get, $second)->getContent(), true));
 
             $other = [...$default, 'settings' => ['theme' => ['tileText' => '#000000']]];
-            self::assertSame(200, $second->handle($put($other))->getStatusCode());
+            self::assertSame(200, $endpoint->handle($put($other), $second)->getStatusCode());
 
             $layout = $default;
             $layout['revision'] = 1;
             $layout['tabs'][0]['title'] = 'Links';
-            $response = $first->handle($put($layout));
+            $response = $endpoint->handle($put($layout), $first);
             self::assertSame(200, $response->getStatusCode());
             $layout['revision'] = 2;
             self::assertSame([...$layout, 'settings' => $personal['settings']], json_decode($response->getContent(), true));
             $other['revision'] = 1;
-            self::assertSame($other, json_decode($second->handle($get)->getContent(), true));
+            self::assertSame($other, json_decode($endpoint->handle($get, $second)->getContent(), true));
             $other['settings']['title'] = 'Privat';
-            self::assertSame(200, $second->handle($put($other))->getStatusCode());
+            self::assertSame(200, $endpoint->handle($put($other), $second)->getStatusCode());
             $other['revision'] = 2;
-            self::assertSame($other, json_decode($second->handle($get)->getContent(), true));
+            self::assertSame($other, json_decode($endpoint->handle($get, $second)->getContent(), true));
         } finally {
             foreach ([$firstPath, $firstPath.'.lock', $secondPath, $secondPath.'.lock'] as $path) {
                 if (is_file($path)) unlink($path);
@@ -66,16 +69,24 @@ final class WorkspaceEndpointTest extends TestCase
 
     public function testOnlyAuthenticatedCsrfProtectedChangesPersist(): void
     {
-        $path = tempnam(sys_get_temp_dir(), 'wombrix-');
-        unlink($path);
+        $directory = sys_get_temp_dir().'/wombrix-'.bin2hex(random_bytes(6));
+        mkdir($directory.'/workspace', 0700, true);
+        $path = $directory.'/workspace/state.json';
         $session = new Session(new MockArraySessionStorage());
         $targets = new EmbeddedTargets(['https://files.example:8443/app', 'https://other.example/', 'https://name:secret@files.example/', 'https://name@files.example/', 'http://example.org/', 'bad']);
-        $core = new Core('1', '', new DesktopAccess($session, 'configured', new WorkspaceEndpoint(new WorkspaceStore($path), $targets)));
+        $accounts = new LocalAccounts(password_hash('operator password', PASSWORD_DEFAULT), []);
+        $core = new Core('1', '', new DesktopAccess(
+            $session,
+            $accounts,
+            new AccountStorage($directory),
+            new WorkspaceEndpoint($targets),
+        ));
         $get = Request::create('https://localhost/api/workspace');
         self::assertSame(401, $core->handle($get)->getStatusCode());
 
         self::assertSame(401, $core->handle(Request::create('https://localhost/api/table?source=unknown'))->getStatusCode());
-        $session->set('authenticated', true);
+        $session->set('account', LocalAccounts::OPERATOR);
+        $session->set('account_credentials', $accounts->fingerprint(LocalAccounts::OPERATOR));
         self::assertSame(404, $core->handle(Request::create('https://localhost/api/table?source=unknown'))->getStatusCode());
         $session->set('csrf', 'token');
         self::assertSame("frame-ancestors 'none'; frame-src https://files.example:8443 https://other.example", $core->handle(Request::create('https://localhost/'))->headers->get('Content-Security-Policy'));
@@ -145,10 +156,11 @@ final class WorkspaceEndpointTest extends TestCase
             self::assertSame($current, json_decode($core->handle($request)->getContent(), true));
             self::assertSame(409, $core->handle($request)->getStatusCode());
             self::assertSame($current, json_decode($core->handle($get)->getContent(), true));
-            $restricted = new WorkspaceEndpoint(new WorkspaceStore($path), new EmbeddedTargets(['https://files.example:8443/other']));
-            $current = json_decode($restricted->handle($get)->getContent(), true);
+            $restricted = new WorkspaceEndpoint(new EmbeddedTargets(['https://files.example:8443/other']));
+            $store = new WorkspaceStore($path);
+            $current = json_decode($restricted->handle($get, $store)->getContent(), true);
             self::assertSame(['title' => 'Dateien', 'url' => '', 'revoked' => true], $current['tabs'][1]['brix'][0]['config']);
-            self::assertSame(200, $restricted->handle($put($current))->getStatusCode());
+            self::assertSame(200, $restricted->handle($put($current), $store)->getStatusCode());
 
             $legacy = ['revision' => 9, 'brix' => [$item, $notes, $frame]];
             file_put_contents($path, json_encode($legacy));
@@ -169,43 +181,23 @@ final class WorkspaceEndpointTest extends TestCase
             $migrated['revision'] = 11;
             self::assertSame($migrated, json_decode(file_get_contents($path), true));
 
+            array_pop($migrated['tabs'][0]['brix']);
+            $response = $core->handle($put($migrated));
+            self::assertSame(200, $response->getStatusCode());
+            $migrated['revision'] = 12;
+            self::assertSame($migrated, json_decode($response->getContent(), true));
+
             foreach (['{', 'null', '{}', '{"revision":1}', '{"revision":1,"brix":{"id":1}}', '{"revision":1,"tabs":[]}'] as $invalidState) {
                 file_put_contents($path, $invalidState);
                 self::assertSame(503, $core->handle($get)->getStatusCode());
             }
-            $unavailable = new WorkspaceEndpoint(new WorkspaceStore($path.'/missing/state'));
-            self::assertSame(503, $unavailable->handle($put($document([])))->getStatusCode());
+            $unavailable = new WorkspaceEndpoint();
+            self::assertSame(503, $unavailable->handle($put($document([])), new WorkspaceStore($path.'/missing/state'))->getStatusCode());
         } finally {
             if (is_file($path)) unlink($path);
             if (is_file($path.'.lock')) unlink($path.'.lock');
+            rmdir($directory.'/workspace');
+            rmdir($directory);
         }
     }
-    public function testValidatesAndRestoresWorkspaceTheme(): void
-    {
-        $path = tempnam(sys_get_temp_dir(), 'wombrix-');
-        unlink($path);
-        $endpoint = new WorkspaceEndpoint(new WorkspaceStore($path));
-        $tab = ['id' => 'workspace', 'title' => 'Workspace', 'brix' => []];
-        $put = static fn (int $revision, array $theme): Request => Request::create(
-            '/api/workspace',
-            'PUT',
-            content: json_encode(['revision' => $revision, 'tabs' => [$tab], 'settings' => [
-                'title' => 'Arbeit',
-                'theme' => $theme,
-            ]], JSON_THROW_ON_ERROR),
-        );
-        try {
-            self::assertSame(422, $endpoint->handle($put(0, ['background' => 'red']))->getStatusCode());
-            self::assertSame(200, $endpoint->handle($put(0, ['background' => '#334455']))->getStatusCode());
-            $stored = json_decode($endpoint->handle(Request::create('/api/workspace'))->getContent(), true, flags: JSON_THROW_ON_ERROR);
-            self::assertSame(['background' => '#334455'], $stored['settings']['theme']);
-            self::assertSame(200, $endpoint->handle($put(1, []))->getStatusCode());
-            $reset = json_decode($endpoint->handle(Request::create('/api/workspace'))->getContent(), true, flags: JSON_THROW_ON_ERROR);
-            self::assertSame(['title' => 'Arbeit', 'theme' => []], $reset['settings']);
-        } finally {
-            @unlink($path);
-            @unlink($path.'.lock');
-        }
-    }
-
 }

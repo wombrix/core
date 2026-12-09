@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 final readonly class WorkspaceEndpoint
 {
-    public function __construct(private WorkspaceStore $store, private EmbeddedTargets $frames = new EmbeddedTargets([]), private ApiTables $tables = new ApiTables([]))
+    public function __construct(private EmbeddedTargets $frames = new EmbeddedTargets([]), private ApiTables $tables = new ApiTables([]))
     {
     }
 
@@ -26,11 +26,11 @@ final readonly class WorkspaceEndpoint
         return $this->tables->handle($request);
     }
 
-    public function handle(Request $request): JsonResponse
+    public function handle(Request $request, WorkspaceStore $store): JsonResponse
     {
         try {
             if ($request->isMethod('GET')) {
-                $workspace = $this->store->load();
+                $workspace = $store->load();
                 foreach ($workspace['tabs'] as &$tab) {
                     foreach ($tab['brix'] as &$brix) {
                         if ($brix['type'] === 'embedded-application' && !$this->frames->allows($brix['config']['url'])) {
@@ -50,7 +50,7 @@ final readonly class WorkspaceEndpoint
                 return new JsonResponse(['error' => 'invalid_workspace'], 422);
             }
 
-            $saved = $this->store->save($workspace['revision'], $workspace['tabs'], $workspace['settings'] ?? null);
+            $saved = $store->save($workspace['revision'], $workspace['tabs'], $workspace['settings'] ?? null);
             return $saved === null
                 ? new JsonResponse(['error' => 'revision_conflict'], 409)
                 : new JsonResponse($saved);
