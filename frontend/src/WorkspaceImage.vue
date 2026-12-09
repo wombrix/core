@@ -28,9 +28,16 @@ export default {
       error.value = ''
       reading.value = true
       const reader = new FileReader()
-      reader.onload = () => {
-        reading.value = false
-        emit('change', reader.result)
+      reader.onload = async () => {
+        try {
+          const preview = await createImageBitmap(file)
+          preview.close()
+          emit('change', reader.result)
+        } catch {
+          error.value = 'Das ausgewählte Bild konnte nicht dekodiert werden.'
+        } finally {
+          reading.value = false
+        }
       }
       reader.onerror = () => {
         reading.value = false

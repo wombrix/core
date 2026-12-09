@@ -15,8 +15,8 @@ export default {
   emits: ['change'],
   setup(props, { emit }) {
     const draft = ref({})
-    watch(() => props.theme, (theme) => {
-      draft.value = { ...defaultWorkspaceTheme, ...theme }
+    watch(() => JSON.stringify(props.theme), () => {
+      draft.value = { ...defaultWorkspaceTheme, ...props.theme }
     }, { immediate: true })
 
     function reset() {

@@ -9,6 +9,7 @@ afterEach(() => {
 })
 
 function render(fetch) {
+  vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ close() {} }))
   document.body.innerHTML = '<form action="/logout"><input name="csrf" value="token"></form>'
   vi.stubGlobal('fetch', fetch)
   return mount(App, { attachTo: document.body })

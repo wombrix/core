@@ -37,8 +37,18 @@ test('replaces an image and clears it independently', async () => {
   expect(view.get('[role=alert]').text()).toContain('gelesen')
 
   await choose(input, [file])
+  vi.stubGlobal('createImageBitmap', vi.fn()
+    .mockRejectedValueOnce(new Error('Invalid image'))
+    .mockResolvedValueOnce({ close: vi.fn() }))
   reader.result = 'data:image/png;base64,def'
-  reader.onload()
+  await reader.onload()
+  await view.vm.$nextTick()
+  expect(view.emitted('change')).toBeUndefined()
+  expect(view.get('[role=alert]').text()).toContain('dekodiert')
+
+  await choose(input, [file])
+  reader.result = 'data:image/png;base64,def'
+  await reader.onload()
   await view.vm.$nextTick()
   expect(view.emitted('change')).toEqual([['data:image/png;base64,def']])
   expect(view.find('[role=alert]').exists()).toBe(false)
