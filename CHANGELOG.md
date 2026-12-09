@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.12.0](https://github.com/wombrix/core/compare/v1.11.0...v1.12.0) (2026-12-09)
+
+
+### Features
+
+* add workspace settings and personal title ([#58](https://github.com/wombrix/core/issues/58)) ([3bcafee](https://github.com/wombrix/core/commit/3bcafeea0c0a887b22a7144925657a80f623c360))
+* Markdown-Editor kompakt gestalten ([#66](https://github.com/wombrix/core/issues/66)) ([37ece82](https://github.com/wombrix/core/commit/37ece82f599caf15de632328c949242317557dd2))
+* Persönliche Kachelgestaltung ([#62](https://github.com/wombrix/core/issues/62)) ([e5487bd](https://github.com/wombrix/core/commit/e5487bdcd4e19effee51acbff5caecae2c352bfb))
+* Persönliche Workspace-Farben ([#60](https://github.com/wombrix/core/issues/60)) ([e6c9aed](https://github.com/wombrix/core/commit/e6c9aed3332f63fc93b4b7dab17056889ec380db))
+* Spaltenzahl pro Inhaltstab einstellen ([#57](https://github.com/wombrix/core/issues/57)) ([f893429](https://github.com/wombrix/core/commit/f893429ec9f4a1172259879bbe32293488aa1202))
+* Workspace-Hintergrundbild speichern ([#61](https://github.com/wombrix/core/issues/61)) ([d383796](https://github.com/wombrix/core/commit/d3837960a375b501a207f148df6ca719e1200a6b))
+
 ## [1.11.0](https://github.com/wombrix/core/compare/v1.10.0...v1.11.0) (2026-12-09)
 
 
