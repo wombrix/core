@@ -400,6 +400,14 @@ async function remove(index) {
   min-inline-size: 0;
 }
 
+.workspace-surface > nav,
+.workspace-surface > header,
+.workspace-surface > legend,
+.workspace-surface > [id$='-settings-panel'] {
+  background-color: Canvas;
+  color: CanvasText;
+}
+
 article :deep(a) {
   color: inherit;
 }
