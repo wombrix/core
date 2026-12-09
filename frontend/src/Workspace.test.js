@@ -1,5 +1,7 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, expect, test, vi } from 'vitest'
+import { h } from 'vue'
+import App from './App.vue'
 import Workspace from './Workspace.vue'
 
 enableAutoUnmount(afterEach)
@@ -9,10 +11,10 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-function render(fetch) {
+function render(fetch, { component = Workspace, slots } = {}) {
   document.body.innerHTML = '<form action="/logout"><input name="csrf" value="token"></form>'
   vi.stubGlobal('fetch', fetch)
-  return mount(Workspace, { attachTo: document.body })
+  return mount(component, { attachTo: document.body, slots })
 }
 
 function documentWith(brix, revision = 0) {
@@ -311,7 +313,7 @@ test('creates, renames, reorders and reopens content tabs', async () => {
   await desktop.get('[name=tab-title]').setValue('  Arbeit  ')
   await desktop.get('[aria-label="Tab hinzufügen"]').trigger('submit')
   await flushPromises()
-  expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Workspace', 'Arbeit'])
+  expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Workspace', 'Arbeit', 'Einstellungen'])
   expect(desktop.get('[aria-selected=true]').text()).toBe('Arbeit')
   expect(document.activeElement).toBe(desktop.get('[aria-selected=true]').element)
 
@@ -322,12 +324,12 @@ test('creates, renames, reorders and reopens content tabs', async () => {
   await flushPromises()
   await button(desktop, 'Tab nach links').trigger('click')
   await flushPromises()
-  expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Planung', 'Workspace'])
+  expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Planung', 'Workspace', 'Einstellungen'])
   expect(button(desktop, 'Tab nach links').element.disabled).toBe(true)
   await button(desktop, 'Tab nach rechts').trigger('click')
   await flushPromises()
   expect(button(desktop, 'Tab nach rechts').element.disabled).toBe(true)
-  expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Workspace', 'Planung'])
+  expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Workspace', 'Planung', 'Einstellungen'])
   await button(desktop, 'Tab nach links').trigger('click')
   await flushPromises()
 
@@ -354,6 +356,10 @@ test('navigates tabs with roving focus and keeps a Brix draft when switching is 
   expect(second.attributes('tabindex')).toBe('-1')
   expect(desktop.get('#' + first.attributes('aria-controls')).attributes('aria-labelledby')).toBe(first.attributes('id'))
   expect(desktop.get('#' + second.attributes('aria-controls')).attributes('hidden')).toBeDefined()
+  await first.trigger('keydown', { key: 'ArrowRight' })
+  expect(document.activeElement).toBe(second.element)
+  await second.trigger('keydown', { key: 'ArrowLeft' })
+  expect(document.activeElement).toBe(first.element)
 
   await startEditing(desktop)
   await button(desktop, 'Bearbeiten').trigger('click')
@@ -366,17 +372,21 @@ test('navigates tabs with roving focus and keeps a Brix draft when switching is 
   expect(desktop.get('article textarea').element.value).toBe('Entwurf')
   await first.trigger('keydown', { key: 'ArrowLeft' })
   await flushPromises()
+  const settings = button(desktop, 'Workspace-Einstellungen')
+  expect(document.activeElement).toBe(settings.element)
+  await settings.trigger('keydown', { key: 'ArrowLeft' })
   expect(document.activeElement).toBe(third.element)
   expect(third.attributes('aria-selected')).toBe('true')
   expect(desktop.find('article').exists()).toBe(false)
   await third.trigger('keydown', { key: 'ArrowRight' })
-  await flushPromises()
+  expect(document.activeElement).toBe(settings.element)
+  await settings.trigger('keydown', { key: 'ArrowRight' })
   expect(document.activeElement).toBe(first.element)
   expect(desktop.find('article form').exists()).toBe(false)
   await first.trigger('keydown', { key: 'End' })
   await flushPromises()
-  expect(document.activeElement).toBe(third.element)
-  await third.trigger('keydown', { key: 'Home' })
+  expect(document.activeElement).toBe(settings.element)
+  await settings.trigger('keydown', { key: 'Home' })
   await flushPromises()
   expect(document.activeElement).toBe(first.element)
   await first.trigger('keydown', { key: 'Tab' })
@@ -510,7 +520,7 @@ test('keeps tab management forms open with the entered values when saving fails'
     await flushPromises()
     expect(name.element.value).toBe(title)
     expect(desktop.get('[role=alert]').text()).toContain('Eingaben')
-    expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Erster', 'Zweiter'])
+    expect(desktop.findAll('[role=tab]').map((tab) => tab.text())).toEqual(['Erster', 'Zweiter', 'Einstellungen'])
     await button(desktop, 'Abbrechen').trigger('click')
     expect(document.activeElement).toBe(desktop.get('[aria-selected=true]').element)
   }
@@ -524,6 +534,114 @@ test('keeps tab management forms open with the entered values when saving fails'
   expect(destination.element.value).toBe('one')
   expect(desktop.get('[aria-selected=true]').text()).toBe('Zweiter')
   expect(desktop.get('article').text()).toContain('Alt')
+})
+
+test('shows settings as an edit-only system tab and saves the heading without modifying content tabs', async () => {
+  const tabs = [{ id: 'existing', title: 'Erster', brix: [] }]
+  let stored = { revision: 1, tabs }
+  const fetch = vi.fn(async (_, request) => {
+    if (request) {
+      const { revision, ...document } = JSON.parse(request.body)
+      stored = { revision: revision + 1, ...document }
+    }
+    return { ok: true, json: async () => structuredClone(stored) }
+  })
+  const desktop = render(fetch)
+  await flushPromises()
+  expect(desktop.get('h1').text()).toBe('WomBrix')
+  expect(button(desktop, 'Workspace-Einstellungen')).toBeUndefined()
+  await startEditing(desktop)
+  const settings = button(desktop, 'Workspace-Einstellungen')
+  expect(settings.attributes('role')).toBe('tab')
+  await desktop.get('[aria-selected=true]').trigger('keydown', { key: 'End' })
+  expect(document.activeElement).toBe(settings.element)
+  expect(settings.attributes('aria-selected')).toBe('true')
+  expect(button(desktop, 'Tab umbenennen')).toBeUndefined()
+  expect(button(desktop, 'Tab entfernen')).toBeUndefined()
+  expect(desktop.find('[aria-label="Brix-Katalog"]').exists()).toBe(false)
+  expect(desktop.find('input[name=columns]').exists()).toBe(false)
+
+  const title = desktop.get('[name=workspace-title]')
+  expect(title.element.value).toBe('WomBrix')
+  await title.setValue('   ')
+  await desktop.get('form[aria-label="Workspace-Titel"]').trigger('submit')
+  expect(fetch).toHaveBeenCalledTimes(1)
+  await title.setValue('  Projekte  ')
+  await desktop.get('form[aria-label="Workspace-Titel"]').trigger('submit')
+  await flushPromises()
+  expect(desktop.get('h1').text()).toBe('Projekte')
+  expect(title.element.value).toBe('Projekte')
+  expect(stored).toEqual({ revision: 2, tabs, settings: { title: 'Projekte' } })
+
+  await button(desktop, 'Fertig').trigger('click')
+  expect(desktop.get('[aria-selected=true]').text()).toBe('Erster')
+  expect(button(desktop, 'Workspace-Einstellungen')).toBeUndefined()
+
+  await startEditing(desktop)
+  await desktop.get('input[name=columns]').setValue('3')
+  await desktop.get('form[aria-label="Tab-Raster"]').trigger('submit')
+  await flushPromises()
+  expect(stored.tabs[0].columns).toBe(3)
+  expect(stored.settings).toEqual({ title: 'Projekte' })
+  desktop.unmount()
+  const reopened = render(fetch)
+  await flushPromises()
+  expect(reopened.get('h1').text()).toBe('Projekte')
+})
+
+test('merges appearance patches and preserves an unsaved title draft on failure or cancelled navigation', async () => {
+  const tabs = [{ id: 'existing', title: 'Erster', brix: [] }]
+  let stored = { revision: 1, tabs, settings: { title: 'Alt', theme: 'default' } }
+  let reject = true
+  const fetch = vi.fn(async (_, request) => {
+    if (request) {
+      if (reject) return { ok: false, status: 422 }
+      const { revision, ...document } = JSON.parse(request.body)
+      stored = { revision: revision + 1, ...document }
+    }
+    return { ok: true, json: async () => structuredClone(stored) }
+  })
+  const desktop = render(fetch, {
+    component: App,
+    slots: {
+      'appearance-settings': ({ settings, saveSettings, busy }) => h('button', {
+        type: 'button',
+        disabled: busy,
+        onClick: () => saveSettings({ theme: 'example' }),
+      }, 'Theme: ' + settings.theme),
+    },
+  })
+  const confirm = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true)
+  vi.stubGlobal('confirm', confirm)
+  await flushPromises()
+  await startEditing(desktop)
+  await button(desktop, 'Workspace-Einstellungen').trigger('click')
+  await button(desktop, 'Workspace-Einstellungen').trigger('click')
+  const title = desktop.get('[name=workspace-title]')
+  await title.setValue('Entwurf')
+  await desktop.get('form[aria-label="Workspace-Titel"]').trigger('submit')
+  await flushPromises()
+  expect(desktop.get('h1').text()).toBe('Alt')
+  expect(desktop.get('[role=alert]').text()).toContain('Eingaben')
+  expect(title.element.value).toBe('Entwurf')
+
+  reject = false
+  await button(desktop, 'Theme: default').trigger('click')
+  await flushPromises()
+  expect(button(desktop, 'Theme: example')).toBeDefined()
+  expect(stored.settings).toEqual({ title: 'Alt', theme: 'example' })
+  expect(title.element.value).toBe('Entwurf')
+  await button(desktop, 'Erster').trigger('click')
+  expect(confirm).toHaveBeenCalledTimes(1)
+  expect(title.element.value).toBe('Entwurf')
+  await button(desktop, 'Erster').trigger('click')
+  expect(confirm).toHaveBeenCalledTimes(2)
+  expect(desktop.get('[aria-selected=true]').text()).toBe('Erster')
+  await button(desktop, 'Workspace-Einstellungen').trigger('click')
+  await desktop.get('[name=workspace-title]').setValue('Neuer Titel')
+  await desktop.get('form[aria-label="Workspace-Titel"]').trigger('submit')
+  await flushPromises()
+  expect(stored.settings).toEqual({ title: 'Neuer Titel', theme: 'example' })
 })
 
 test('labels the icon actions and keeps edit actions in the correct toolbar', async () => {

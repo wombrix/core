@@ -50,7 +50,7 @@ final readonly class WorkspaceEndpoint
                 return new JsonResponse(['error' => 'invalid_workspace'], 422);
             }
 
-            $saved = $store->save($workspace['revision'], $workspace['tabs']);
+            $saved = $store->save($workspace['revision'], $workspace['tabs'], $workspace['settings'] ?? null);
             return $saved === null
                 ? new JsonResponse(['error' => 'revision_conflict'], 409)
                 : new JsonResponse($saved);

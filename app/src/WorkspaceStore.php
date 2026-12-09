@@ -35,7 +35,7 @@ final readonly class WorkspaceStore
         return $workspace;
     }
 
-    public function save(int $revision, array $tabs): ?array
+    public function save(int $revision, array $tabs, ?array $settings = null): ?array
     {
         $lock = @fopen($this->path.'.lock', 'c');
         if ($lock === false) {
@@ -58,6 +58,9 @@ final readonly class WorkspaceStore
 
             $workspace['revision'] = $revision + 1;
             $workspace['tabs'] = $tabs;
+            if ($settings !== null) {
+                $workspace['settings'] = $settings;
+            }
             $this->replace(json_encode($workspace, JSON_THROW_ON_ERROR));
             return $workspace;
         } finally {

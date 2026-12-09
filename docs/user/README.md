@@ -24,6 +24,10 @@ Die Symbole oben an einer Brix maximieren oder klappen die Kachel ein. Maximiert
 
 Im Bearbeitungsmodus änderst du mit **Spalten** und **Spalten speichern** die Spaltenzahl des aktuellen Tabs. Ältere Tabs ohne Einstellung und neu angelegte Tabs beginnen mit zwei Spalten. Bei wenig Platz kannst du im Tab horizontal scrollen. In einem einspaltigen Tab erscheint auch eine zweispaltig eingestellte Brix in einer Spalte. Ihre eingestellte Breite bleibt beim Wechsel zu einem breiteren Raster erhalten.
 
+## Workspace-Titel ändern
+
+Öffne **Workspace bearbeiten** und wähle den System-Tab **Einstellungen** am Ende der Tab-Leiste. Gib unter **Workspace-Titel** den gewünschten Namen ein und wähle **Titel speichern**. Der Name erscheint als Überschrift und bleibt beim nächsten Öffnen deines Workspace erhalten. Der Standardtitel lautet **WomBrix**. Mit **Fertig** verlässt du die Einstellungen und kehrst zu deinem zuletzt geöffneten Inhaltstab zurück.
+
 ## Link-Sammlungen
 
 Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit **Bearbeiten** kannst du den Namen der Sammlung, Linktitel, HTTP- oder HTTPS-Adressen und Symbole ändern. Mehrere Sammlungen behalten ihre eigenen Einstellungen.

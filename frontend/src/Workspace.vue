@@ -15,6 +15,10 @@ const editing = ref(false)
 const editor = ref(null)
 const dirty = ref(false)
 const activeId = ref('')
+const settingsActive = ref(false)
+const titleDraft = ref('')
+const workspaceSettings = computed(() => workspace.value?.settings ?? {})
+const workspaceTitle = computed(() => workspaceSettings.value.title ?? 'WomBrix')
 const tabAction = ref('')
 const tabIdPrefix = useId()
 const activeIndex = computed(() => workspace.value.tabs.findIndex((tab) => tab.id === activeId.value))
@@ -73,7 +77,7 @@ onMounted(async () => {
   }
 })
 
-async function save(tabs, selected = activeId.value) {
+async function save(tabs, selected = activeId.value, settings = workspace.value.settings) {
   busy.value = true
   error.value = ''
   try {
@@ -81,7 +85,7 @@ async function save(tabs, selected = activeId.value) {
     const response = await fetch('/api/workspace', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
-      body: JSON.stringify({ revision: workspace.value.revision, tabs }),
+      body: JSON.stringify({ revision: workspace.value.revision, tabs, settings }),
     })
     if (response.status === 409) {
       error.value = 'Der Workspace wurde in einem anderen Fenster geändert. Lade die Seite neu.'
@@ -114,11 +118,25 @@ function updateColumns(columns) {
 }
 
 function selectTab(id) {
-  if (id === activeId.value || !canDiscard()) return
+  const selected = settingsActive.value ? null : activeId.value
+  if (id === selected || !canDiscard()) return
 
   setEditor(null)
   tabAction.value = ''
-  activeId.value = id
+  settingsActive.value = id === null
+  titleDraft.value = workspaceTitle.value
+  if (id !== null) activeId.value = id
+}
+
+function saveSettings(patch) {
+  return save(workspace.value.tabs, activeId.value, { ...workspaceSettings.value, ...patch })
+}
+
+async function saveTitle() {
+  const title = titleDraft.value.trim()
+  if (title && await saveSettings({ title })) {
+    titleDraft.value = workspaceTitle.value
+  }
 }
 
 async function addTab(title) {
@@ -181,7 +199,8 @@ function add(type) {
 }
 
 function canDiscard() {
-  return !dirty.value || window.confirm('Ungespeicherte Eingaben verwerfen?')
+  const hasUnsavedTitle = settingsActive.value && titleDraft.value !== workspaceTitle.value
+  return (!dirty.value && !hasUnsavedTitle) || window.confirm('Ungespeicherte Eingaben verwerfen?')
 }
 
 function setEditor(id, button) {
@@ -205,6 +224,7 @@ function toggleMode() {
     if (!canDiscard()) return
     setEditor(null)
     tabAction.value = ''
+    settingsActive.value = false
   }
   editing.value = !editing.value
 }
@@ -250,16 +270,18 @@ async function remove(index) {
 </script>
 
 <template>
+  <h1>{{ workspaceTitle }}</h1>
   <p v-if="error" role="alert">{{ error }}</p>
   <fieldset v-if="workspace" :disabled="busy" @keydown.esc="restoreMaximized">
     <legend>Workspace</legend>
-    <nav :inert.attr="maximized !== null ? '' : null" aria-label="Workspace-Tabs">
+    <nav :inert.attr="maximized !== null ? '' : null" aria-label="Workspace-Navigation">
       <WorkspaceTabs
         v-model:action="tabAction"
         :tabs="workspace.tabs"
         :active-index="activeIndex"
         :other-tabs="otherTabs"
         :editing="editing"
+        :settings-active="settingsActive"
         :id-prefix="tabIdPrefix"
         @select="selectTab"
         @add="addTab"
@@ -274,8 +296,8 @@ async function remove(index) {
         :label="editing ? 'Fertig' : 'Workspace bearbeiten'"
         @click="toggleMode"
       />
-      <WorkspaceColumns v-if="editing" :key="activeId" :columns="activeColumns" @save="updateColumns" />
-      <details v-if="editing">
+      <WorkspaceColumns v-if="editing && !settingsActive" :key="activeId" :columns="activeColumns" @save="updateColumns" />
+      <details v-if="editing && !settingsActive">
         <summary>Brix hinzufügen</summary>
         <div aria-label="Brix-Katalog">
           <button v-for="(definition, type) in definitions" :key="type" type="button" @click="add(type)">
@@ -290,10 +312,10 @@ async function remove(index) {
       :key="tab.id"
       role="tabpanel"
       :aria-labelledby="tabIdPrefix + '-tab-' + tabIndex"
-      :hidden="tabIndex !== activeIndex"
+      :hidden="settingsActive || tabIndex !== activeIndex"
       tabindex="0"
     >
-      <div v-if="tabIndex === activeIndex" class="workspace-grid" :style="activeGrid">
+      <div v-if="!settingsActive && tabIndex === activeIndex" class="workspace-grid" :style="activeGrid">
         <article
           v-for="(brix, index) in tab.brix"
           :key="brix.id"
@@ -363,6 +385,25 @@ async function remove(index) {
           </div>
         </article>
       </div>
+    </section>
+    <section
+      v-if="editing"
+      :id="tabIdPrefix + '-settings-panel'"
+      role="tabpanel"
+      :aria-labelledby="tabIdPrefix + '-settings-tab'"
+      :hidden="!settingsActive"
+      tabindex="0"
+    >
+      <template v-if="settingsActive">
+        <form aria-label="Workspace-Titel" @submit.prevent="saveTitle">
+          <label>
+            Workspace-Titel
+            <input v-model="titleDraft" name="workspace-title" required>
+          </label>
+          <button type="submit" :disabled="!titleDraft.trim()">Titel speichern</button>
+        </form>
+        <slot name="appearance-settings" :settings="workspaceSettings" :save-settings="saveSettings" :busy="busy" />
+      </template>
     </section>
   </fieldset>
 </template>

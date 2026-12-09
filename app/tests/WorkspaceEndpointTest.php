@@ -16,6 +16,57 @@ use WomBrix\WorkspaceStore;
 
 final class WorkspaceEndpointTest extends TestCase
 {
+    public function testSettingsAreValidatedAndStoredInTheirOwnWorkspace(): void
+    {
+        $firstPath = tempnam(sys_get_temp_dir(), 'wombrix-');
+        $secondPath = tempnam(sys_get_temp_dir(), 'wombrix-');
+        unlink($firstPath);
+        unlink($secondPath);
+        $endpoint = new WorkspaceEndpoint();
+        $first = new WorkspaceStore($firstPath);
+        $second = new WorkspaceStore($secondPath);
+        $get = Request::create('https://localhost/api/workspace');
+        $put = static fn (array $workspace) => Request::create(
+            'https://localhost/api/workspace', 'PUT', content: json_encode($workspace)
+        );
+        $default = ['revision' => 0, 'tabs' => [['id' => 'workspace', 'title' => 'Workspace', 'brix' => []]]];
+
+        try {
+            foreach ([null, ['foo'], ['title' => null], ['title' => '  ']] as $settings) {
+                self::assertSame(422, $endpoint->handle($put([...$default, 'settings' => $settings]), $first)->getStatusCode());
+            }
+
+            $personal = [...$default, 'settings' => ['title' => 'Projekte']];
+            $response = $endpoint->handle($put($personal), $first);
+            self::assertSame(200, $response->getStatusCode());
+            $personal['revision'] = 1;
+            self::assertSame($personal, json_decode($response->getContent(), true));
+            self::assertSame($personal, json_decode($endpoint->handle($get, $first)->getContent(), true));
+            self::assertSame($default, json_decode($endpoint->handle($get, $second)->getContent(), true));
+
+            $other = [...$default, 'settings' => ['theme' => 'default']];
+            self::assertSame(200, $endpoint->handle($put($other), $second)->getStatusCode());
+
+            $layout = $default;
+            $layout['revision'] = 1;
+            $layout['tabs'][0]['title'] = 'Links';
+            $response = $endpoint->handle($put($layout), $first);
+            self::assertSame(200, $response->getStatusCode());
+            $layout['revision'] = 2;
+            self::assertSame([...$layout, 'settings' => $personal['settings']], json_decode($response->getContent(), true));
+            $other['revision'] = 1;
+            self::assertSame($other, json_decode($endpoint->handle($get, $second)->getContent(), true));
+            $other['settings']['title'] = 'Privat';
+            self::assertSame(200, $endpoint->handle($put($other), $second)->getStatusCode());
+            $other['revision'] = 2;
+            self::assertSame($other, json_decode($endpoint->handle($get, $second)->getContent(), true));
+        } finally {
+            foreach ([$firstPath, $firstPath.'.lock', $secondPath, $secondPath.'.lock'] as $path) {
+                if (is_file($path)) unlink($path);
+            }
+        }
+    }
+
     public function testOnlyAuthenticatedCsrfProtectedChangesPersist(): void
     {
         $directory = sys_get_temp_dir().'/wombrix-'.bin2hex(random_bytes(6));

@@ -14,8 +14,11 @@ export default {
 
 <template>
   <main>
-    <h1>WomBrix</h1>
-    <Workspace />
+    <Workspace>
+      <template #appearance-settings="props">
+        <slot name="appearance-settings" v-bind="props" />
+      </template>
+    </Workspace>
   </main>
   <footer>Version {{ version }}</footer>
 </template>

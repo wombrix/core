@@ -64,18 +64,19 @@ final class LocalAccountsTest extends TestCase
 
         $brix = [['id' => 'notes', 'type' => 'markdown', 'config' => ['title' => 'Private', 'content' => 'Only Ella']]];
         $tabs = [$emptyTab, ['id' => 'private', 'title' => 'Privat', 'brix' => $brix, 'columns' => 5]];
-        $payload = ['revision' => 0, 'tabs' => $tabs, 'account' => 'operator'];
+        $ellaSettings = ['title' => 'Ellas Workspace'];
+        $payload = ['revision' => 0, 'tabs' => $tabs, 'settings' => $ellaSettings, 'account' => 'operator'];
         $write = Request::create(
             'https://localhost/api/workspace?account=operator',
             'PUT',
             server: ['HTTP_X_CSRF_TOKEN' => $ella->get('csrf')],
             content: json_encode($payload, JSON_THROW_ON_ERROR),
         );
-        self::assertSame(['revision' => 1, 'tabs' => $tabs], $this->workspace($ellaCore, $write));
+        self::assertSame(['revision' => 1, 'tabs' => $tabs, 'settings' => $ellaSettings], $this->workspace($ellaCore, $write));
         self::assertSame($operatorState, $this->workspace($operatorCore, $workspace));
         self::assertSame($legacy, json_decode(file_get_contents($operatorPath), true, flags: JSON_THROW_ON_ERROR));
-        self::assertSame(['revision' => 1, 'tabs' => $tabs], $this->workspace($ellaCore, $workspace));
-        self::assertSame(['revision' => 1, 'tabs' => $tabs], json_decode(file_get_contents($accountDirectory.'/state.json'), true));
+        self::assertSame(['revision' => 1, 'tabs' => $tabs, 'settings' => $ellaSettings], $this->workspace($ellaCore, $workspace));
+        self::assertSame(['revision' => 1, 'tabs' => $tabs, 'settings' => $ellaSettings], json_decode(file_get_contents($accountDirectory.'/state.json'), true));
 
         unlink($this->directory.'/accounts.json');
         self::assertSame(401, $this->core($ella)->handle($workspace)->getStatusCode());
@@ -87,7 +88,19 @@ final class LocalAccountsTest extends TestCase
         $ellaCore = $this->core($ella);
         self::assertSame(401, $ellaCore->handle($workspace)->getStatusCode());
         $this->login($ellaCore, $ella, ['username' => 'ella', 'password' => 'new password']);
-        self::assertSame(['revision' => 1, 'tabs' => $tabs], $this->workspace($ellaCore, $workspace));
+        self::assertSame(['revision' => 1, 'tabs' => $tabs, 'settings' => $ellaSettings], $this->workspace($ellaCore, $workspace));
+
+        $operatorState['settings'] = ['title' => 'Betreiber'];
+        $operatorWrite = Request::create(
+            'https://localhost/api/workspace',
+            'PUT',
+            server: ['HTTP_X_CSRF_TOKEN' => $operator->get('csrf')],
+            content: json_encode($operatorState, JSON_THROW_ON_ERROR),
+        );
+        $operatorState['revision'] = 5;
+        self::assertSame($operatorState, $this->workspace($operatorCore, $operatorWrite));
+        self::assertSame($operatorState, $this->workspace($operatorCore, $workspace));
+        self::assertSame(['revision' => 1, 'tabs' => $tabs, 'settings' => $ellaSettings], $this->workspace($ellaCore, $workspace));
     }
 
     public function testOnlyConfiguredLocalIdentitiesCanAuthenticate(): void
