@@ -86,7 +86,9 @@ Maximieren und Einklappen sind Ansichtsstatus im Browser. Das Rasterelement blei
 
 Der optionale Wert `settings.theme` enthält die Hex-Farben `background`, `tileBackground` und `tileText`. Der Server prüft erlaubte Farbfelder und das Format `#RRGGBB`. Der Browser ergänzt fehlende Werte aus der mitgelieferten Palette und reicht die Standardfarben über CSS-Eigenschaften an die Kacheln weiter. Das Zurücksetzen speichert eine leere Palette für den angemeldeten Workspace.
 
-Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit.
+Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit. Jeder Tab kann `columns` als positive, in JavaScript exakt darstellbare ganze Zahl speichern. Ohne das Feld gelten zwei Spalten. Die Einstellung wird mit dem Tab im persönlichen Workspace gespeichert. PUT lehnt ungültige Spaltenzahlen mit HTTP 422 ab.
+
+Die Rasterbreite berücksichtigt alle konfigurierten Spalten mit einer Mindestbreite von `14rem` und einem Abstand von `1rem`. Angelegt werden nur CSS-Grid-Spuren, die vorhandene Brix belegen können. Bei weniger Platz scrollt der Tab horizontal. Ist eine Brix breiter als ihr Tab, begrenzt die Oberfläche nur die sichtbare Spaltenbelegung.
 
 Der Markdown-Typ speichert `title` und `content` als Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert den gespeicherten Inhalt mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle. Der visuelle Editor verwendet ProseMirror mit denselben Markdown-Tokens, wobei er Linkziele auch bei der Eingabe und beim Einfügen aus der Zwischenablage prüft.
 
