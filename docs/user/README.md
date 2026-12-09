@@ -4,17 +4,17 @@
 
 ## Geschützter Desktop
 
-Gib auf der Anmeldeseite den Benutzernamen und das Passwort ein, die du vom Betreiber erhalten hast. Nutzt du das bisherige Betreiberpasswort, verwende den vorbelegten Benutzernamen `operator`. Der bestehende Workspace ist weiterhin über dieses Konto verfügbar. Mit **Abmelden** beendest du die Sitzung.
+Gib auf der Anmeldeseite den Benutzernamen und das Passwort ein, die du vom Betreiber erhalten hast. Nutzt du das bisherige Betreiberpasswort, verwende den vorbelegten Benutzernamen `operator`. Der bestehende Workspace ist weiterhin über dieses Konto verfügbar. Mit dem Logout-Symbol **Abmelden** beendest du die Sitzung.
 
 ## Workspace ansehen und bearbeiten
 
 Nach der Anmeldung öffnet sich dein eigener Workspace in der Ansicht. Ein neu eingerichtetes Konto startet mit einem leeren Workspace. Du kannst direkt mit den Brix arbeiten und beispielsweise einen gespeicherten Link öffnen.
 
-Mit **Workspace bearbeiten** wechselst du zur Bearbeitung. Unter **Brix hinzufügen** findest du die verfügbaren Typen. An jeder Brix öffnet **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du direkt an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. **Brix entfernen** entfernt die Instanz aus dem Workspace.
+Mit dem Stift **Workspace bearbeiten** wechselst du zur Bearbeitung. Unter **Brix hinzufügen** findest du die verfügbaren Typen. An jeder Brix öffnet der Stift **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du direkt an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. **Brix entfernen** entfernt die Instanz aus dem Workspace.
 
 Hinzufügen und Layoutänderungen werden unmittelbar gespeichert. Im Formular speicherst du Änderungen mit der dortigen Speichern-Schaltfläche. Nach erfolgreichem Speichern kannst du im Bearbeitungsmodus weiterarbeiten. Bei ungültigen Eingaben bleiben das Formular und deine Änderungen geöffnet.
 
-Mit **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular geändert hast, fragt WomBrix vor dem Verlassen oder dem Wechsel zu einem anderen Formular, ob du die ungespeicherten Eingaben verwerfen willst.
+Mit dem Haken **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular geändert hast, fragt WomBrix vor dem Verlassen oder dem Wechsel zu einem anderen Formular, ob du die ungespeicherten Eingaben verwerfen willst.
 
 ## Link-Sammlungen
 
