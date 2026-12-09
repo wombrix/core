@@ -48,6 +48,7 @@ final class WorkspaceBackgroundImageTest extends TestCase
             'data:image/png,'.self::PNG,
             'data:image/png;base64,!'.self::PNG,
             'data:image/png;base64,'.self::PNG.'=',
+            'data:image/png;base64,'.self::PNG.',extra',
             'data:image/png;base64,'.rtrim(self::PNG, '='),
             'data:image/png;base64,'.substr(self::PNG, 0, -2).'J=',
             'data:image/png;base64,'.self::PNG."\n",
@@ -62,9 +63,24 @@ final class WorkspaceBackgroundImageTest extends TestCase
         $limit = 2 * 1024 * 1024;
         self::assertTrue(WorkspaceBackgroundImage::isValid('data:image/png;base64,'.self::pngWithSize($limit - 1)));
         self::assertTrue(WorkspaceBackgroundImage::isValid('data:image/png;base64,'.self::pngWithSize($limit)));
+        self::assertTrue(WorkspaceBackgroundImage::isValid('data:image/jpeg;base64,'.self::jpegWithSize($limit)));
         self::assertFalse(WorkspaceBackgroundImage::isValid('data:image/png;base64,'.self::pngWithSize($limit + 1)));
         self::assertFalse(WorkspaceBackgroundImage::isValid('data:image/png;base64,'.self::pngWithSize($limit + 2)));
         self::assertFalse(WorkspaceBackgroundImage::isValid('data:image/jpeg;base64,'.self::JPEG.str_repeat('A', 3 * 1024 * 1024)));
+    }
+
+    private static function jpegWithSize(int $size): string
+    {
+        $jpeg = base64_decode(self::JPEG, true);
+        $remaining = $size - strlen($jpeg);
+        $comments = '';
+        while ($remaining > 0) {
+            $length = min($remaining, 65537);
+            $comments .= "\xff\xfe".pack('n', $length - 2).str_repeat('a', $length - 4);
+            $remaining -= $length;
+        }
+
+        return base64_encode(substr($jpeg, 0, 2).$comments.substr($jpeg, 2));
     }
 
     private static function pngWithSize(int $size): string
