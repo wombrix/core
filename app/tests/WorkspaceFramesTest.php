@@ -195,6 +195,40 @@ final class WorkspaceFramesTest extends TestCase
         self::assertSame(200, $this->frame('/api/frame?id=frame')->getStatusCode());
     }
 
+    public function testIndependentOriginGrantsSurviveEditsAndArePrunedAfterRemoval(): void
+    {
+        $this->account('operator');
+        $notes = ['id' => 'notes', 'type' => 'markdown', 'config' => ['title' => 'Notes', 'content' => '']];
+        $first = $this->brix('https://first.test/admin');
+        $second = $this->brix('https://second.test/admin', 'other');
+        self::assertSame('allowed', $this->config($this->send('/api/workspace', 'PUT', $this->document(0, $notes, $first)), 1)['frameStatus']);
+        $secondSave = $this->send('/api/workspace', 'PUT', $this->document(1, $notes, $first, $second));
+        self::assertSame('allowed', $this->config($secondSave, 1)['frameStatus']);
+        self::assertSame('allowed', $this->config($secondSave, 2)['frameStatus']);
+
+        $revoked = $this->choice('revoke', 'https://second.test', 'other');
+        self::assertSame('allowed', $this->config($revoked, 1)['frameStatus']);
+        self::assertSame('pending', $this->config($revoked, 2)['frameStatus']);
+
+        self::assertSame(200, $this->send('/api/workspace', 'PUT', $this->document(3, $notes, $second))->getStatusCode());
+        $persisted = json_decode(file_get_contents($this->directory.'/workspace/state.json'), true);
+        self::assertSame([], $persisted['frameGrants']);
+        self::assertSame('pending', $this->config($this->send('/api/workspace'), 1)['frameStatus']);
+    }
+
+    public function testConsentRequiresAnIndividuallyValidIdOriginAndAction(): void
+    {
+        $this->account('operator');
+        $this->legacy('https://example.test/admin');
+        $choice = ['id' => 'frame', 'origin' => 'https://example.test', 'action' => 'always'];
+        foreach ([['id' => null], ['origin' => []], ['action' => 'unknown']] as $invalid) {
+            $response = $this->send('/api/workspace/frame', 'POST', array_replace($choice, $invalid));
+            self::assertSame(422, $response->getStatusCode());
+            self::assertSame(['error' => 'invalid_choice'], json_decode($response->getContent(), true));
+        }
+        self::assertSame('pending', $this->config($this->send('/api/workspace'))['frameStatus']);
+    }
+
     public function testInvalidLegacyTargetsAndUnavailableStorageDoNotBreakUnrelatedWrites(): void
     {
         $this->account('operator');

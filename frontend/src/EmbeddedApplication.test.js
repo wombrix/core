@@ -19,7 +19,7 @@ test('shows a normalized origin while editing and accepts only HTTPS targets wit
   const brix = mount(EmbeddedApplication, { props: { editing: true, config } })
   expect(brix.get('.frame-origin').text()).toContain('https://files.example')
   let draft = brix.get('[type=url]')
-  for (const invalid of ['http://files.example', 'https://person@files.example/', 'https://', 'https://[bad]', 'https://files.example\\docs']) {
+  for (const invalid of ['http://files.example', 'xhttps://files.example', 'https://person@files.example/', 'https://', 'https://[bad]', 'https://files.example\\docs']) {
     await draft.setValue(invalid)
     expect(draft.attributes('aria-invalid')).toBe('true')
     await brix.get('form').trigger('submit')
@@ -50,6 +50,11 @@ test('requires a decision for an undecided target and remembers one load only in
   await brix.setProps({ config: { ...props.config, url: 'https://files.example/new' } })
   expect(brix.get('iframe').attributes('src')).toBe('/api/frame?id=a&once=grant')
   expect(brix.get('iframe').element).not.toBe(previousFrame)
+  await brix.setProps({ config: { ...props.config, frameStatus: 'blocked' } })
+  expect(brix.find('iframe, a').exists()).toBe(false)
+  expect(brix.get('[role=status]').text()).toContain('Instanzrichtlinie')
+  await brix.setProps({ config: props.config })
+  expect(brix.get('iframe').attributes('src')).toBe('/api/frame?id=a&once=grant')
   await brix.setProps({ config: { ...props.config, origin: 'https://other.example', url: 'https://other.example/' } })
   expect(brix.find('iframe').exists()).toBe(false)
   expect(brix.get('[role=status]').text()).toContain('https://other.example')

@@ -46,6 +46,11 @@ final class EmbeddedTargetsTest extends TestCase
         $oldParsing = EmbeddedTargets::fromEnvironment(false, false, ' https://example.com/,HTTPS://example.com/');
         self::assertFalse($oldParsing->allows('https://example.com/'));
         self::assertFalse($oldParsing->allows('HTTPS://example.com/'));
+        $mixedLegacy = EmbeddedTargets::fromEnvironment(false, false, 'https://first.example/, https://ignored.example/,https://last.example/');
+        self::assertTrue($mixedLegacy->allows('https://first.example/'));
+        self::assertFalse($mixedLegacy->allows('https://ignored.example/'));
+        self::assertTrue($mixedLegacy->allows('https://last.example/'));
+        self::assertTrue(EmbeddedTargets::fromEnvironment('', false, false)->allows($url));
         $managed = EmbeddedTargets::fromEnvironment('managed', ' https://example.com/, https://bad.test/path, https://query.test?x, https://fragment.test#y', false);
         self::assertTrue($managed->allows($url));
         self::assertFalse($managed->allows('https://example.com:8443/admin'));
