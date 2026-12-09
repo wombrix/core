@@ -89,7 +89,7 @@ final class WorkspaceEndpointTest extends TestCase
         $session->set('account_credentials', $accounts->fingerprint(LocalAccounts::OPERATOR));
         self::assertSame(404, $core->handle(Request::create('https://localhost/api/table?source=unknown'))->getStatusCode());
         $session->set('csrf', 'token');
-        self::assertSame("frame-ancestors 'none'; frame-src https://files.example:8443 https://other.example", $core->handle(Request::create('https://localhost/'))->headers->get('Content-Security-Policy'));
+        self::assertSame("frame-ancestors 'none'; frame-src 'self'", $core->handle(Request::create('https://localhost/'))->headers->get('Content-Security-Policy'));
         $tab = static fn (mixed $brix, string $id = 'workspace', string $title = 'Workspace') => ['id' => $id, 'title' => $title, 'brix' => $brix];
         $document = static fn (mixed $brix, int $revision = 0) => ['revision' => $revision, 'tabs' => [$tab($brix)]];
         self::assertSame($document([]), json_decode($core->handle($get)->getContent(), true));
@@ -163,18 +163,33 @@ final class WorkspaceEndpointTest extends TestCase
             $current = ['revision' => 0, 'tabs' => [$tab([$item, $second, $notes]), $tab([$frame, $emptyFrame, $table], 'apps', 'Anwendungen')]];
             $request = $put($current);
             $current['revision'] = 1;
-            self::assertSame($current, json_decode($core->handle($request)->getContent(), true));
+            $presented = $current;
+            $presented['tabs'][1]['brix'][0]['config'] += [
+                'origin' => 'https://files.example:8443',
+                'frameStatus' => 'allowed',
+                'frameUrl' => '/api/frame?id=frame',
+            ];
+            $presented['tabs'][1]['brix'][1]['config'] += ['origin' => null, 'frameStatus' => 'empty'];
+            self::assertSame($presented, json_decode($core->handle($request)->getContent(), true));
             self::assertSame(409, $core->handle($request)->getStatusCode());
-            self::assertSame($current, json_decode($core->handle($get)->getContent(), true));
+            self::assertSame($presented, json_decode($core->handle($get)->getContent(), true));
             $restricted = new WorkspaceEndpoint(new EmbeddedTargets(['https://files.example:8443/other']));
             $store = new WorkspaceStore($path);
             $current = json_decode($restricted->handle($get, $store)->getContent(), true);
-            self::assertSame(['title' => 'Dateien', 'url' => '', 'revoked' => true], $current['tabs'][1]['brix'][0]['config']);
+            self::assertSame([
+                'title' => 'Dateien',
+                'url' => 'https://files.example:8443/app',
+                'origin' => 'https://files.example:8443',
+                'frameStatus' => 'blocked',
+                'frameApproved' => true,
+            ], $current['tabs'][1]['brix'][0]['config']);
             self::assertSame(200, $restricted->handle($put($current), $store)->getStatusCode());
 
             $legacy = ['revision' => 9, 'brix' => [$item, $notes, $frame]];
             file_put_contents($path, json_encode($legacy));
-            self::assertSame($document($legacy['brix'], 9), json_decode($core->handle($get)->getContent(), true));
+            $legacyView = $legacy['brix'];
+            $legacyView[2]['config'] += ['origin' => 'https://files.example:8443', 'frameStatus' => 'pending'];
+            self::assertSame($document($legacyView, 9), json_decode($core->handle($get)->getContent(), true));
             self::assertSame($legacy, json_decode(file_get_contents($path), true));
             $migrated = ['revision' => 9, 'tabs' => [$tab($legacy['brix']), $tab([$table], 'apps')]];
             self::assertSame(200, $core->handle($put($migrated))->getStatusCode());
@@ -184,7 +199,9 @@ final class WorkspaceEndpointTest extends TestCase
             self::assertSame(422, $response->getStatusCode());
             self::assertSame(['error' => 'populated_tab'], json_decode($response->getContent(), true));
             $migrated['revision'] = 10;
-            self::assertSame($migrated, json_decode($core->handle($get)->getContent(), true));
+            $view = $migrated;
+            $view['tabs'][0]['brix'][2] = $legacyView[2];
+            self::assertSame($view, json_decode($core->handle($get)->getContent(), true));
 
             $migrated = ['revision' => 10, 'tabs' => [$tab([$table, $item, $notes, $frame], 'apps')]];
             self::assertSame(200, $core->handle($put($migrated))->getStatusCode());

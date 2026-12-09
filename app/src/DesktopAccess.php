@@ -23,7 +23,9 @@ final readonly class DesktopAccess
     {
         $response = $this->respond($request, $route, $desktop);
         $response->headers->set('Cache-Control', 'no-store');
-        $response->headers->set('Content-Security-Policy', $this->workspace->framePolicy());
+        if (!$response->headers->has('Content-Security-Policy')) {
+            $response->headers->set('Content-Security-Policy', "frame-ancestors 'none'; frame-src 'self'");
+        }
         return $response;
     }
 
@@ -37,17 +39,21 @@ final readonly class DesktopAccess
             return new Response('Desktop access has not been configured', 503);
         }
 
-        if ($route === 'workspace' || $route === 'table') {
+        if (in_array($route, ['workspace', 'table', 'frame', 'frame-consent'], true)) {
             $account = $this->currentAccount();
             if ($account === null) {
                 return new Response('Authentication required', 401);
             }
-            if ($request->isMethod('PUT') && !hash_equals($this->session->get('csrf'), (string) $request->headers->get('X-CSRF-Token'))) {
+            if (!$request->isMethodSafe() && !hash_equals($this->session->get('csrf'), (string) $request->headers->get('X-CSRF-Token'))) {
                 return new Response('Invalid CSRF token', 403);
             }
-            return $route === 'table'
-                ? $this->workspace->table($request)
-                : $this->workspace->handle($request, new WorkspaceStore($this->storage->directory($account).'/state.json'));
+            $store = new WorkspaceStore($this->storage->directory($account).'/state.json');
+            return match ($route) {
+                'table' => $this->workspace->table($request),
+                'frame' => $this->workspace->frame($request, $store, $this->session),
+                'frame-consent' => $this->workspace->frameConsent($request, $store, $this->session),
+                default => $this->workspace->handle($request, $store),
+            };
         }
 
         if ($request->isMethod('POST')) {

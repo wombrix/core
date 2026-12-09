@@ -52,9 +52,15 @@ Markiere für einen Link den gewünschten Text und wähle das Linksymbol. Gib im
 
 Unter **Markdown** bearbeitest du den Quelltext in Festbreitenschrift. In beiden Modi nutzt die Schreibfläche die Breite der Kachel und scrollt bei langen Notizen in sich. Beim Moduswechsel bleibt der Entwurf erhalten. Referenzlinks, Tabellen und andere Schreibweisen, die sich visuell nicht genau zurückschreiben lassen, bleiben im Quelltextmodus bearbeitbar. Erst **Text speichern** übernimmt Titel und Inhalt. Eingebettetes HTML erscheint in der Ansicht als Text.
 
-## Freigegebene Anwendung einbetten
+## Anwendung einbetten
 
-Wähle **Eingebettete Anwendung hinzufügen** und öffne **Brix bearbeiten**. Speichere Titel und die vom Betreiber freigegebene HTTPS-Adresse. Manche Anwendungen verweigern die Einbettung oder benötigen Browserfunktionen, die im eingebetteten Fenster gesperrt sind. Wähle dann **Anwendung direkt öffnen**.
+Wähle **Eingebettete Anwendung hinzufügen** und öffne **Brix bearbeiten**. Gib Titel und die HTTPS-Adresse ein. Der Editor zeigt dir den Ursprung, also HTTPS, Host und bei Bedarf den abweichenden Port. Beim Speichern einer neuen Zieladresse mit einem neuen Ursprung stimmst du dem automatischen Laden in deinem Workspace zu. Änderungen am Titel, Raster oder Pfad ändern die Freigabe nicht.
+
+Bei älteren Einbettungen ohne zuordenbare Freigabe zeigt die Kachel zunächst den Zielursprung an. Mit **Einmal laden** lädst du diese Kachel in der aktuellen Ansicht. Nach dem Neuladen erscheint der Platzhalter wieder. Mit **In diesem Workspace immer laden** erlaubst du den Ursprung dauerhaft für dein Konto in diesem Workspace. **Persönliche Freigabe widerrufen** beendet das automatische Laden dieses Ursprungs. Wenn du die letzte Kachel für einen Ursprung entfernst, entfällt auch die Freigabe.
+
+Die Meldung **Die Instanzrichtlinie sperrt diese Einbettung** erscheint, wenn dein Betreiber das Ziel eingeschränkt hat. Ein gesperrtes Ziel kann über die persönliche Freigabe nicht geladen werden. Die Kontrolle gilt für Einbettungen. Normale Einträge in Link-Sammlungen öffnen sich weiterhin auf Klick.
+
+Manche Anwendungen verweigern die Einbettung oder benötigen Browserfunktionen, die im eingebetteten Fenster gesperrt sind. Bei einem geladenen Ziel kannst du **Anwendung direkt öffnen** wählen.
 
 ## API-Tabelle
 

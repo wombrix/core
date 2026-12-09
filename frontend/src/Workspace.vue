@@ -82,20 +82,55 @@ onMounted(async () => {
   }
 })
 
+function csrfHeaders() {
+  const token = document.querySelector('form[action="/logout"] input[name="csrf"]').value
+  return { 'Content-Type': 'application/json', 'X-CSRF-Token': token }
+}
+
+async function changeFramePermission(id, action, origin) {
+  busy.value = true
+  error.value = ''
+  let result = null
+  try {
+    const response = await fetch('/api/workspace/frame', {
+      method: 'POST',
+      headers: csrfHeaders(),
+      body: JSON.stringify({ id, action, origin }),
+    })
+    if (!response.ok) throw new Error('Frame permission could not be changed')
+    result = await response.json()
+    if (action !== 'once') {
+      const tab = result.tabs.find(({ id }) => id === activeId.value) ?? result.tabs[0]
+      if (editor.value !== null && (tab.id !== activeId.value || !tab.brix.some(({ id }) => id === editor.value))) {
+        setEditor(null)
+      }
+      activeId.value = tab.id
+      workspace.value = result
+    }
+  } catch {
+    error.value = 'Die iFrame-Freigabe konnte nicht geändert werden. Lade den Workspace neu.'
+  } finally {
+    busy.value = false
+  }
+  return result
+}
+
 async function save(tabs, selected = activeId.value, settings = workspace.value.settings) {
   busy.value = true
   error.value = ''
   try {
-    const token = document.querySelector('form[action="/logout"] input[name="csrf"]').value
     const response = await fetch('/api/workspace', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
+      headers: csrfHeaders(),
       body: JSON.stringify({ revision: workspace.value.revision, tabs, settings }),
     })
     if (response.status === 409) {
       error.value = 'Der Workspace wurde in einem anderen Fenster geändert. Lade die Seite neu.'
     } else if (response.status === 422) {
-      error.value = 'Die Eingaben konnten nicht gespeichert werden. Prüfe die Angaben.'
+      const failure = await response.json()
+      error.value = failure.error === 'iframe_blocked'
+        ? 'Die Instanzrichtlinie sperrt die Adresse dieser Einbettung.'
+        : 'Die Eingaben konnten nicht gespeichert werden. Prüfe die Angaben.'
     } else if (response.ok) {
       workspace.value = await response.json()
       activeId.value = selected
@@ -378,6 +413,7 @@ async function remove(index) {
               <component
                 :is="definitions[brix.type].component"
                 :config="brix.config"
+                v-bind="brix.type === 'embedded-application' ? { changePermission: (action, origin) => changeFramePermission(brix.id, action, origin) } : {}"
                 :editing="editor === brix.id"
                 @change="edit(index, $event)"
                 @dirty="updateDirty(brix.id, $event)"

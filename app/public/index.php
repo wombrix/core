@@ -26,7 +26,11 @@ $session = new Session(new NativeSessionStorage([
     'use_strict_mode' => true,
 ]));
 $dataDirectory = '/var/lib/wombrix';
-$frames = new EmbeddedTargets(explode(',', (string) getenv('WOMBRIX_EMBEDDED_URLS')));
+$frames = EmbeddedTargets::fromEnvironment(
+    getenv('WOMBRIX_IFRAME_MODE'),
+    getenv('WOMBRIX_IFRAME_ORIGINS'),
+    getenv('WOMBRIX_EMBEDDED_URLS'),
+);
 $sourcesFile = $dataDirectory.'/api-sources.json';
 $sources = is_readable($sourcesFile) ? json_decode((string) file_get_contents($sourcesFile), true) : [];
 $tables = new ApiTables(is_array($sources) ? $sources : []);
