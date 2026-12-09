@@ -1,4 +1,5 @@
 <script>
+import IconButton from './IconButton.vue'
 import { ref, watch } from 'vue'
 import { defaultWorkspaceTheme, themeStyles } from './workspaceTheme.js'
 
@@ -9,6 +10,7 @@ const fields = {
 }
 
 export default {
+  components: { IconButton },
   props: {
     theme: { type: Object, required: true },
   },
@@ -40,8 +42,8 @@ export default {
       <div class="theme-preview" :style="themeStyles(draft)">
         <span>Vorschau der Kachel</span>
       </div>
-      <button type="submit">Farben speichern</button>
-      <button type="button" @click="reset">Standardfarben wiederherstellen</button>
+      <IconButton icon="save" label="Farben speichern" type="submit" />
+      <IconButton icon="restore" label="Standardfarben wiederherstellen" @click="reset" />
     </fieldset>
   </form>
 </template>

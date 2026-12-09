@@ -6,7 +6,7 @@ namespace WomBrix;
 
 final class WorkspaceDocument
 {
-    private const MAX_COLUMNS = 9007199254740991;
+    private const MAX_GRID_SPAN = 9007199254740991;
 
     public static function fromLegacy(array $workspace): array
     {
@@ -34,14 +34,18 @@ final class WorkspaceDocument
                 || !is_array($tab['brix'] ?? null) || !array_is_list($tab['brix'])) {
                 return false;
             }
-            if (array_key_exists('columns', $tab) && (!is_int($tab['columns'])
-                || $tab['columns'] < 1 || $tab['columns'] > self::MAX_COLUMNS)) {
+            if (array_key_exists('columns', $tab) && !self::isValidGridSpan($tab['columns'])) {
                 return false;
             }
             $ids[$tab['id']] = true;
         }
 
         return true;
+    }
+
+    public static function isValidGridSpan(mixed $span): bool
+    {
+        return is_int($span) && $span >= 1 && $span <= self::MAX_GRID_SPAN;
     }
 
     private static function hasValidSettings(mixed $settings): bool

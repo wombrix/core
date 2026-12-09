@@ -95,7 +95,12 @@ final class WorkspaceEndpointTest extends TestCase
         self::assertSame($document([]), json_decode($core->handle($get)->getContent(), true));
         $item = ['id' => 'a', 'type' => 'link-collection', 'width' => 2, 'height' => 2, 'config' => [
             'title' => 'Arbeit',
-            'links' => [['title' => 'Beispiel', 'url' => 'https://example.org/', 'icon' => '⭐']],
+            'links' => [
+                ['title' => 'Beispiel', 'url' => 'https://example.org/', 'icon' => '⭐'],
+                ['title' => 'Symbol', 'url' => 'https://example.org/', 'icon' => 'icon:star'],
+                ['title' => 'Emoji', 'url' => 'https://example.org/', 'icon' => str_repeat('🧪', 16)],
+                ['title' => 'Ohne', 'url' => 'https://example.org/', 'icon' => ''],
+            ],
         ]];
 
         $put = static fn (mixed $payload, string $csrf = 'token') => Request::create(
@@ -125,7 +130,12 @@ final class WorkspaceEndpointTest extends TestCase
                 $document([array_replace($item, ['type' => 'markdown'])]),
                 $document([array_replace($item, ['type' => 'api-table'])]),
                 $document([array_replace($item, ['config' => []])]),
-                $document([array_replace($item, ['width' => 3])]),
+                $document([array_replace($item, ['width' => 0])]),
+                $document([array_replace($item, ['width' => -1])]),
+                $document([array_replace($item, ['width' => false])]),
+                $document([array_replace($item, ['width' => '3'])]),
+                $document([array_replace($item, ['width' => 1.5])]),
+                $document([array_replace($item, ['width' => 9007199254740992])]),
                 $document([array_replace($item, ['height' => '2'])]),
                 $document([array_replace($item, ['config' => ['title' => 'T']])]),
                 $document([array_replace($item, ['config' => ['title' => 'T', 'links' => ['a' => []]]])]),
@@ -133,7 +143,7 @@ final class WorkspaceEndpointTest extends TestCase
                 self::assertSame(422, $core->handle($put($invalid))->getStatusCode());
             }
             foreach ([
-                ['url' => null], ['title' => null], ['icon' => 'unknown'], ['url' => 'javascript:alert(1)'], ['url' => 'https:invalid'],
+                ['url' => null], ['title' => null], ['icon' => 1], ['icon' => null], ['icon' => str_repeat('🧪', 17)], ['url' => 'javascript:alert(1)'], ['url' => 'https:invalid'],
             ] as $invalid) {
                 $invalidItem = $item;
                 $invalidItem['config']['links'][0] = array_replace($item['config']['links'][0], $invalid);
@@ -225,9 +235,12 @@ final class WorkspaceEndpointTest extends TestCase
             self::assertSame(200, $endpoint->handle($put($tabs), $store)->getStatusCode());
             self::assertSame(['revision' => 1, 'tabs' => $tabs], json_decode($endpoint->handle($get, $store)->getContent(), true));
             $tabs[0]['columns'] = 2;
+            $tabs[0]['brix'][0]['width'] = 9007199254740991;
             $tabs[1]['columns'] = 9007199254740991;
             self::assertSame(200, $endpoint->handle($put($tabs, 1), $store)->getStatusCode());
             self::assertSame(['revision' => 2, 'tabs' => $tabs], json_decode(file_get_contents($path), true));
+            $tabs[1]['brix'] = $tabs[0]['brix'];
+            $tabs[1]['columns'] = 1;
             $tabs[0]['brix'] = [];
             self::assertSame(200, $endpoint->handle($put($tabs, 2), $store)->getStatusCode());
             self::assertSame(['revision' => 3, 'tabs' => $tabs], json_decode($endpoint->handle($get, $store)->getContent(), true));

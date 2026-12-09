@@ -1,11 +1,12 @@
 <script>
+import IconButton from './IconButton.vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { markdown, visualDocument } from './markdownEditor.js'
 import MarkdownVisualEditor from './MarkdownVisualEditor.vue'
 import { useBrixDraft } from './useBrixDraft.js'
 
 export default {
-  components: { MarkdownVisualEditor },
+  components: { IconButton, MarkdownVisualEditor },
   props: {
     config: { type: Object, required: true },
     editing: Boolean,
@@ -46,24 +47,27 @@ export default {
 
 <template>
   <section class="markdown-note">
-    <form v-if="editing" class="markdown-form" @submit.prevent="save">
-      <div class="markdown-title-row">
-        <label>Titel <input v-model="draft.title" required></label>
-        <button type="submit" class="markdown-save">Text speichern</button>
-      </div>
-      <div class="markdown-mode" role="group" aria-label="Bearbeitungsmodus">
-        <button type="button" data-mode="visual" :aria-pressed="!!visual" @click="openVisual">Visuell</button>
-        <button type="button" data-mode="source" aria-label="Markdown-Quelltext" :aria-pressed="!visual" @click="openSource">Markdown</button>
-      </div>
-      <MarkdownVisualEditor :document="visual" @update="draft.content = $event">
-        <textarea v-model="draft.content" class="markdown-source" aria-label="Markdown-Quelltext" spellcheck="false"></textarea>
-      </MarkdownVisualEditor>
-      <p v-if="sourceNotice" class="markdown-notice" role="status">Dieser Inhalt bleibt im Quelltext bearbeitbar, damit die Markdown-Syntax erhalten bleibt.</p>
-    </form>
-    <template v-else>
+    <div v-if="editing || $slots.settings" class="brix-editor compact-icons">
+      <form v-if="editing" class="markdown-form" @submit.prevent="save">
+        <div class="markdown-title-row">
+          <label>Titel <input v-model="draft.title" required></label>
+          <IconButton icon="done" label="Text speichern" type="submit" class="markdown-save" />
+        </div>
+        <div class="markdown-mode" role="group" aria-label="Bearbeitungsmodus">
+          <button type="button" data-mode="visual" :aria-pressed="!!visual" @click="openVisual">Visuell</button>
+          <button type="button" data-mode="source" aria-label="Markdown-Quelltext" :aria-pressed="!visual" @click="openSource">Markdown</button>
+        </div>
+        <MarkdownVisualEditor :document="visual" @update="draft.content = $event">
+          <textarea v-model="draft.content" class="markdown-source" aria-label="Markdown-Quelltext" spellcheck="false"></textarea>
+        </MarkdownVisualEditor>
+        <p v-if="sourceNotice" class="markdown-notice" role="status">Dieser Inhalt bleibt im Quelltext bearbeitbar, damit die Markdown-Syntax erhalten bleibt.</p>
+      </form>
+      <slot name="settings" />
+    </div>
+    <div class="brix-content">
       <h2>{{ config.title }}</h2>
       <div v-html="rendered"></div>
-    </template>
+    </div>
   </section>
 </template>
 

@@ -1,6 +1,6 @@
 # WomBrix betreiben
 
-Symfony verarbeitet `GET /` und `GET /health`. Vite baut die Vue-Startseite und ihre statischen Assets für das Container-Image. Der Healthcheck antwortet mit HTTP 200 und `{"status":"ok","version":"<SemVer>"}`. Der Docker-Build übergibt dieselbe Anwendungsversion an PHP für den Healthcheck und über `VITE_WOMBRIX_VERSION` an Vite für den Footer.
+Symfony verarbeitet `GET /` und `GET /health`. Vite baut die Vue-Startseite und ihre statischen Assets für das Container-Image. Der Healthcheck antwortet mit HTTP 200 und `{"status":"ok","version":"<SemVer>"}`. Der Docker-Build übergibt dieselbe Anwendungsversion an PHP für den Healthcheck und über `VITE_WOMBRIX_VERSION` an Vite für den Workspace-Kopf. Die Anwendung importiert das Logo aus `frontend/src/assets/logo.png`, auf das auch die Repository-README verweist.
 
 ## Qualitätsprüfungen
 
@@ -90,9 +90,11 @@ Der optionale Wert `settings.backgroundImage` speichert ein PNG-, JPEG- oder Web
 
 Das optionale Objekt `brix.appearance` speichert `background`, `text` und `image` im revisionsgeschützten Workspace. Ein fehlender oder auf `null` gesetzter Farbwert erbt die Workspace-Palette. Das Hintergrundbild wird nur bei gesetztem `image` gerendert. Die Validierung teilt sich die Farb- und Bildprüfungen mit den Workspace-Einstellungen. Styles werden an der Kachel gesetzt und greifen nur bis zur Grenze eines eingebetteten Dokuments.
 
-Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit. Jeder Tab kann `columns` als positive, in JavaScript exakt darstellbare ganze Zahl speichern. Ohne das Feld gelten zwei Spalten. Die Einstellung wird mit dem Tab im persönlichen Workspace gespeichert. PUT lehnt ungültige Spaltenzahlen mit HTTP 422 ab.
+Das Workspace-Raster speichert `columns` des Tabs und `width` der Kachel als positive, in JavaScript exakt darstellbare ganze Zahlen. Bei fehlenden Feldern gelten zwei Tab-Spalten und eine Einheit Kachelbreite. `height` bleibt eine oder zwei Rastereinheiten. PUT lehnt ungültige Werte mit HTTP 422 ab.
 
-Die Rasterbreite berücksichtigt alle konfigurierten Spalten mit einer Mindestbreite von `14rem` und einem Abstand von `1rem`. Angelegt werden nur CSS-Grid-Spuren, die vorhandene Brix belegen können. Bei weniger Platz scrollt der Tab horizontal. Ist eine Brix breiter als ihr Tab, begrenzt die Oberfläche nur die sichtbare Spaltenbelegung.
+Die Rasterbreite berücksichtigt alle konfigurierten Spalten. Angelegt werden nur CSS-Grid-Spuren, die vorhandene Brix belegen können. Bei weniger Platz scrollt der Tab horizontal. Ist eine Brix nach einem Tabwechsel oder einer Änderung der Spaltenzahl breiter als der Tab, begrenzt die Oberfläche sowohl die sichtbare Spaltenbelegung als auch den angezeigten Feldwert. Erst das explizite Speichern der Breite überschreibt den Wunschwert. Tab-Spalten und Kachelbreite teilen dieselbe numerische Formular-Komponente.
+
+Pro Kachel rendert `Workspace` eine einzeilige Steuerleiste. Die Brix-Komponenten rendern ihre Felder und die gemeinsamen Kacheleinstellungen im weißen Editorbereich oberhalb des weiterhin angezeigten Inhalts. Kachelgestaltung und Formularfarben bleiben dadurch unabhängig. `IconButton` nutzt den zugänglichen Aktionsnamen auch für den Tooltip bei Hover und sichtbarem Tastaturfokus.
 
 Der Markdown-Typ speichert `title` und `content` als Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert den gespeicherten Inhalt mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle. Der visuelle Editor verwendet ProseMirror mit denselben Markdown-Tokens, wobei er Linkziele auch bei der Eingabe und beim Einfügen aus der Zwischenablage prüft.
 
@@ -105,3 +107,7 @@ Die visuelle Formatleiste verwendet `IconButton` mit lokal begrenzten Abmessunge
 Setze WOMBRIX_EMBEDDED_URLS in der lokalen .env-Datei für Compose auf die durch Kommas getrennten, exakt freigegebenen HTTPS-URLs. Anwendungen müssen die Einbettung durch den WomBrix-Ursprung selbst zulassen. Der Desktop begrenzt Frame-Ursprünge über CSP und verwendet eine Sandbox ohne gegenseitigen Zugriff auf den Browser-Ursprung.
 
 API-Tabellen verwenden eine operatorverwaltete Datei api-sources.json im Datenverzeichnis. Ein Eintrag sieht etwa so aus: `{"orders":{"url":"https://api.example.org/orders","ip":"192.168.2.100"}}`. Verwende einen bekannten TLS-Hostnamen und seine ausdrücklich freigegebene IPv4-Adresse. Die Anwendung bindet die Verbindung an diese IP, prüft das TLS-Zertifikat und folgt keinen Weiterleitungen. Der interne Endpunkt GET /api/table lädt ausschließlich per registrierter Quell-ID. Er erwartet ein JSON-Array von Objekten mit skalaren Feldern. Das Zeitlimit beträgt drei Sekunden, die maximale Antwortgröße 256 KiB. Der Tabellenvertrag erlaubt bis zu 100 Zeilen und insgesamt höchstens 20 unterschiedliche Spalten. Der erste Anwendungsfall verwendet lesende Quellen ohne Zugangsdaten.
+
+## Link-Sammlungen
+
+Der Link-Sammlungstyp speichert das Symbol eines Links im bestehenden Feld `links[].icon`. Die eingebauten Kennungen mit dem Präfix `icon:` für Link, Ordner, Stern, Buch, Kalender, Brief, Haus und Globus rendert die Vue-Komponente als mitgelieferte SVG-Pfade. Andere Zeichenfolgen, einschließlich gespeicherter Symbole und Emojis, werden als Text ausgegeben. Ein leerer Wert blendet das Symbol aus. Das Symbolfeld ist in der Workspace-Schnittstelle auf 64 UTF-8-Bytes begrenzt.

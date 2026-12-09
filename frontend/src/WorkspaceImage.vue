@@ -1,10 +1,12 @@
 <script>
+import IconButton from './IconButton.vue'
 import { ref } from 'vue'
 
 const maxBytes = 2 * 1024 * 1024
 const accept = 'image/png,image/jpeg,image/webp'
 
 export default {
+  components: { IconButton },
   props: {
     image: { type: String, default: null },
     label: { type: String, required: true },
@@ -64,6 +66,6 @@ export default {
       <input :accept="accept" type="file" @change="select">
     </label>
     <p v-if="error" role="alert">{{ error }}</p>
-    <button v-if="image" type="button" @click="remove">Bild entfernen</button>
+    <IconButton v-if="image" icon="remove" label="Bild entfernen" @click="remove" />
   </fieldset>
 </template>
