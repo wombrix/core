@@ -8,13 +8,15 @@ Gib auf der Anmeldeseite den Benutzernamen und das Passwort ein, die du vom Betr
 
 ## Workspace ansehen und bearbeiten
 
-Nach der Anmeldung öffnet sich dein eigener Workspace in der Ansicht. Ein neu eingerichtetes Konto startet mit einem leeren Workspace. Du kannst direkt mit den Brix arbeiten und beispielsweise einen gespeicherten Link öffnen.
+Nach der Anmeldung öffnet sich dein eigener Workspace in der Ansicht mit dem ersten Inhaltstab. Ein neu eingerichtetes Konto startet mit einem leeren Inhaltstab. Wähle einen Tab unter **Workspace**, um seine Brix anzuzeigen. Bei fokussierter Tab-Leiste wechselst du mit Pfeil links und rechts zwischen den Tabs. Pos1 und Ende wählen den ersten beziehungsweise letzten Tab. Deine bereits gespeicherten Brix erscheinen nach dem Update mit ihrem bisherigen Layout im Tab **Workspace**.
 
-Mit dem Stift **Workspace bearbeiten** wechselst du zur Bearbeitung. Unter **Brix hinzufügen** findest du die verfügbaren Typen. An jeder Brix öffnet der Stift **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du direkt an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. **Brix entfernen** entfernt die Instanz aus dem Workspace.
+Mit dem Stift **Workspace bearbeiten** wechselst du zur Bearbeitung. Du kannst Tabs hinzufügen, umbenennen und nach links oder rechts schieben. Ein neuer Tab öffnet sich beim Speichern. Unter **Brix hinzufügen** findest du die Typen, die du im gerade geöffneten Tab anlegen kannst. An jeder Brix öffnet der Stift **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du direkt an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. Bei mehreren Tabs kannst du an der Brix unter **Tab wechseln** einen Zieltab wählen. Die Brix wird am Ende des Zieltabs eingefügt und behält ihre Größe und Konfiguration. **Brix entfernen** entfernt die Instanz aus dem Workspace.
+
+Mit **Tab entfernen** entfernst du den geöffneten Tab. Enthält er Brix, wähle zuerst einen Zieltab und bestätige mit **Brix verschieben und Tab entfernen**. Die Brix werden in ihrer bisherigen Reihenfolge an den Zieltab angehängt. Der Workspace behält mindestens einen Inhaltstab.
 
 Hinzufügen und Layoutänderungen werden unmittelbar gespeichert. Im Formular speicherst du Änderungen mit der dortigen Speichern-Schaltfläche. Nach erfolgreichem Speichern kannst du im Bearbeitungsmodus weiterarbeiten. Bei ungültigen Eingaben bleiben das Formular und deine Änderungen geöffnet.
 
-Mit dem Haken **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular geändert hast, fragt WomBrix vor dem Verlassen oder dem Wechsel zu einem anderen Formular, ob du die ungespeicherten Eingaben verwerfen willst.
+Mit dem Haken **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular geändert hast, fragt WomBrix vor dem Verlassen oder dem Wechsel zu einem anderen Formular oder Tab, ob du die ungespeicherten Eingaben verwerfen willst.
 
 ## Kachelansicht ändern
 

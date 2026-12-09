@@ -39,8 +39,12 @@ final class LocalAccountsTest extends TestCase
         $accountDirectory = $this->directory.'/accounts/ella';
         mkdir($accountDirectory, 0700, true);
         mkdir($this->directory.'/workspace', 0700);
-        $operatorState = ['revision' => 4, 'brix' => []];
-        file_put_contents($this->directory.'/workspace/state.json', json_encode($operatorState, JSON_THROW_ON_ERROR));
+        $operatorBrix = [['id' => 'operator-notes', 'type' => 'markdown', 'width' => 2, 'height' => 2,
+            'config' => ['title' => 'Operator', 'content' => 'Existing notes']]];
+        $operatorPath = $this->directory.'/workspace/state.json';
+        $legacy = ['revision' => 4, 'brix' => $operatorBrix];
+        file_put_contents($operatorPath, json_encode($legacy, JSON_THROW_ON_ERROR));
+        $operatorState = ['revision' => 4, 'tabs' => [['id' => 'workspace', 'title' => 'Workspace', 'brix' => $operatorBrix]]];
         file_put_contents($this->directory.'/password.hash', password_hash('existing password', PASSWORD_DEFAULT)."\n");
         file_put_contents($this->directory.'/accounts.json', json_encode([
             'ella' => password_hash('ella password', PASSWORD_DEFAULT),
@@ -55,20 +59,23 @@ final class LocalAccountsTest extends TestCase
 
         $workspace = Request::create('https://localhost/api/workspace?account=operator', server: ['HTTP_X_WOMBRIX_ACCOUNT' => 'operator']);
         self::assertSame($operatorState, $this->workspace($operatorCore, $workspace));
-        self::assertSame(['revision' => 0, 'brix' => []], $this->workspace($ellaCore, $workspace));
+        $emptyTab = ['id' => 'workspace', 'title' => 'Workspace', 'brix' => []];
+        self::assertSame(['revision' => 0, 'tabs' => [$emptyTab]], $this->workspace($ellaCore, $workspace));
 
         $brix = [['id' => 'notes', 'type' => 'markdown', 'config' => ['title' => 'Private', 'content' => 'Only Ella']]];
-        $payload = ['revision' => 0, 'brix' => $brix, 'account' => 'operator'];
+        $tabs = [$emptyTab, ['id' => 'private', 'title' => 'Privat', 'brix' => $brix]];
+        $payload = ['revision' => 0, 'tabs' => $tabs, 'account' => 'operator'];
         $write = Request::create(
             'https://localhost/api/workspace?account=operator',
             'PUT',
             server: ['HTTP_X_CSRF_TOKEN' => $ella->get('csrf')],
             content: json_encode($payload, JSON_THROW_ON_ERROR),
         );
-        self::assertSame(['revision' => 1, 'brix' => $brix], $this->workspace($ellaCore, $write));
+        self::assertSame(['revision' => 1, 'tabs' => $tabs], $this->workspace($ellaCore, $write));
         self::assertSame($operatorState, $this->workspace($operatorCore, $workspace));
-        self::assertSame(['revision' => 1, 'brix' => $brix], $this->workspace($ellaCore, $workspace));
-        self::assertSame(['revision' => 1, 'brix' => $brix], json_decode(file_get_contents($accountDirectory.'/state.json'), true));
+        self::assertSame($legacy, json_decode(file_get_contents($operatorPath), true, flags: JSON_THROW_ON_ERROR));
+        self::assertSame(['revision' => 1, 'tabs' => $tabs], $this->workspace($ellaCore, $workspace));
+        self::assertSame(['revision' => 1, 'tabs' => $tabs], json_decode(file_get_contents($accountDirectory.'/state.json'), true));
 
         unlink($this->directory.'/accounts.json');
         self::assertSame(401, $this->core($ella)->handle($workspace)->getStatusCode());
@@ -80,7 +87,7 @@ final class LocalAccountsTest extends TestCase
         $ellaCore = $this->core($ella);
         self::assertSame(401, $ellaCore->handle($workspace)->getStatusCode());
         $this->login($ellaCore, $ella, ['username' => 'ella', 'password' => 'new password']);
-        self::assertSame(['revision' => 1, 'brix' => $brix], $this->workspace($ellaCore, $workspace));
+        self::assertSame(['revision' => 1, 'tabs' => $tabs], $this->workspace($ellaCore, $workspace));
     }
 
     public function testOnlyConfiguredLocalIdentitiesCanAuthenticate(): void

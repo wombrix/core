@@ -65,9 +65,13 @@ $cookieHeader = cookie($headers);
 [$headers, $desktop] = send('/', headers: [$cookieHeader]);
 check(str_contains($headers[0], '200'), 'Authenticated desktop unavailable');
 $workspaceHeaders = [$cookieHeader, 'Content-Type: application/json', 'X-CSRF-Token: '.csrf($desktop)];
-$state = ['revision' => 0, 'brix' => [['id' => 'smoke', 'type' => 'link-collection', 'config' => [
+$brix = ['id' => 'smoke', 'type' => 'link-collection', 'config' => [
     'title' => 'WomBrix', 'links' => [['title' => 'Core', 'url' => 'https://github.com/wombrix/core', 'icon' => '']],
-]]]];
+]];
+$state = ['revision' => 0, 'tabs' => [
+    ['id' => 'workspace', 'title' => 'Workspace', 'brix' => []],
+    ['id' => 'smoke-tab', 'title' => 'Smoke', 'brix' => [$brix]],
+]];
 [$headers, $saved] = send('/api/workspace', 'PUT', $workspaceHeaders, json_encode($state, JSON_THROW_ON_ERROR));
 check(str_contains($headers[0], '200'), 'Workspace update failed');
 $state['revision'] = 1;
@@ -83,13 +87,13 @@ check(str_contains($headers[0], '303') && in_array('Location: /', $headers, true
 $extraCookie = cookie($headers);
 [$headers, $loaded] = send('/api/workspace?account=operator', headers: [$extraCookie]);
 check(str_contains($headers[0], '200'), 'Named account could not load its workspace');
-check(json_decode($loaded, true, flags: JSON_THROW_ON_ERROR) === ['revision' => 0, 'brix' => []],
+$extraState = ['revision' => 0, 'tabs' => [['id' => 'workspace', 'title' => 'Workspace', 'brix' => []]]];
+check(json_decode($loaded, true, flags: JSON_THROW_ON_ERROR) === $extraState,
     'Named account accessed the existing operator workspace');
 
 [$headers, $desktop] = send('/', headers: [$extraCookie]);
 check(str_contains($headers[0], '200'), 'Named account desktop unavailable');
 $extraHeaders = [$extraCookie, 'Content-Type: application/json', 'X-CSRF-Token: '.csrf($desktop)];
-$extraState = ['revision' => 0, 'brix' => []];
 [$headers] = send('/api/workspace?account=operator', 'PUT', $extraHeaders, json_encode($extraState, JSON_THROW_ON_ERROR));
 check(str_contains($headers[0], '200'), 'Named account could not save its workspace');
 [$headers, $loaded] = send('/api/workspace', headers: [$cookieHeader]);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WomBrix;
 
+use DomainException;
 use JsonException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -30,12 +31,17 @@ final readonly class WorkspaceEndpoint
         try {
             if ($request->isMethod('GET')) {
                 $workspace = $store->load();
-                foreach ($workspace['brix'] as &$brix) {
-                    if ($brix['type'] === 'embedded-application' && !$this->frames->allows($brix['config']['url'])) {
-                        $brix['config']['url'] = '';
-                        $brix['config']['revoked'] = true;
+                foreach ($workspace['tabs'] as &$tab) {
+                    foreach ($tab['brix'] as &$brix) {
+                        if ($brix['type'] === 'embedded-application' && !$this->frames->allows($brix['config']['url'])) {
+                            $brix['config']['url'] = '';
+                            $brix['config']['revoked'] = true;
+                        }
                     }
+                    unset($brix);
                 }
+                unset($tab);
+
                 return new JsonResponse($workspace);
             }
 
@@ -44,10 +50,12 @@ final readonly class WorkspaceEndpoint
                 return new JsonResponse(['error' => 'invalid_workspace'], 422);
             }
 
-            $saved = $store->save($workspace['revision'], $workspace['brix']);
+            $saved = $store->save($workspace['revision'], $workspace['tabs']);
             return $saved === null
                 ? new JsonResponse(['error' => 'revision_conflict'], 409)
                 : new JsonResponse($saved);
+        } catch (DomainException) {
+            return new JsonResponse(['error' => 'populated_tab'], 422);
         } catch (RuntimeException | JsonException) {
             return new JsonResponse(['error' => 'storage_unavailable'], 503);
         }
@@ -55,13 +63,23 @@ final readonly class WorkspaceEndpoint
 
     private function isValid(mixed $workspace): bool
     {
-        if (!is_int($workspace['revision'] ?? null) || !is_array($workspace['brix'] ?? null)
-            || !array_is_list($workspace['brix'])) {
+        if (!WorkspaceDocument::hasValidStructure($workspace)) {
             return false;
         }
 
         $ids = [];
-        foreach ($workspace['brix'] as $brix) {
+        foreach ($workspace['tabs'] as $tab) {
+            if (!$this->hasValidBrix($tab['brix'], $ids)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function hasValidBrix(array $items, array &$ids): bool
+    {
+        foreach ($items as $brix) {
             if (!is_string($brix['id'] ?? null) || $brix['id'] === '' || isset($ids[$brix['id']])
                 || !in_array($brix['width'] ?? 1, [1, 2], true)
                 || !in_array($brix['height'] ?? 1, [1, 2], true)) {

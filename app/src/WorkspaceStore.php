@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WomBrix;
 
+use DomainException;
 use RuntimeException;
 
 final readonly class WorkspaceStore
@@ -15,7 +16,7 @@ final readonly class WorkspaceStore
     public function load(): array
     {
         if (!is_file($this->path)) {
-            return ['revision' => 0, 'brix' => []];
+            return WorkspaceDocument::fromLegacy(['revision' => 0, 'brix' => []]);
         }
 
         $contents = @file_get_contents($this->path);
@@ -24,14 +25,17 @@ final readonly class WorkspaceStore
         }
 
         $workspace = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
-        if (!is_int($workspace['revision'] ?? null) || !is_array($workspace['brix'] ?? null)
-            || !array_is_list($workspace['brix'])) {
+        if (!isset($workspace['tabs']) && is_array($workspace['brix'] ?? null) && array_is_list($workspace['brix'])) {
+            $workspace = WorkspaceDocument::fromLegacy($workspace);
+        }
+
+        if (!WorkspaceDocument::hasValidStructure($workspace)) {
             throw new RuntimeException('Workspace data is invalid');
         }
         return $workspace;
     }
 
-    public function save(int $revision, array $brix): ?array
+    public function save(int $revision, array $tabs): ?array
     {
         $lock = @fopen($this->path.'.lock', 'c');
         if ($lock === false) {
@@ -43,11 +47,17 @@ final readonly class WorkspaceStore
                 throw new RuntimeException('Workspace could not be locked');
             }
 
-            if ($this->load()['revision'] !== $revision) {
+            $workspace = $this->load();
+            if ($workspace['revision'] !== $revision) {
                 return null;
             }
 
-            $workspace = ['revision' => $revision + 1, 'brix' => $brix];
+            if (!WorkspaceDocument::preservesBrixFromRemovedTabs($workspace['tabs'], $tabs)) {
+                throw new DomainException('A populated tab cannot be removed without moving its Brix');
+            }
+
+            $workspace['revision'] = $revision + 1;
+            $workspace['tabs'] = $tabs;
             $this->replace(json_encode($workspace, JSON_THROW_ON_ERROR));
             return $workspace;
         } finally {
