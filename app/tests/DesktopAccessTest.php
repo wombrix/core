@@ -6,17 +6,18 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use WomBrix\AccountStorage;
 use WomBrix\Core;
 use WomBrix\DesktopAccess;
+use WomBrix\LocalAccounts;
 use WomBrix\WorkspaceEndpoint;
-use WomBrix\WorkspaceStore;
 
 final class DesktopAccessTest extends TestCase
 {
     public function testSessionProtectsTheDesktopAndLogout(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $access = new DesktopAccess($session, password_hash('correct', PASSWORD_DEFAULT), new WorkspaceEndpoint(new WorkspaceStore('/unused')));
+        $access = new DesktopAccess($session, new LocalAccounts(password_hash('correct', PASSWORD_DEFAULT), []), new AccountStorage('/unused'), new WorkspaceEndpoint());
         $core = new Core('1.2.3', '<body><main>Desktop</main></body>', $access);
 
         $anonymous = $core->handle(Request::create('https://localhost/'));
@@ -29,6 +30,7 @@ final class DesktopAccessTest extends TestCase
         self::assertSame(200, $form->getStatusCode());
         self::assertStringContainsString('<main><h1>WomBrix</h1><form method="post" action="/login">', $form->getContent());
         self::assertStringContainsString('<label>Passwort <input type="password" name="password" required autocomplete="current-password"></label><button>Anmelden</button></form></main></html>', $form->getContent());
+        self::assertStringContainsString('<label>Benutzername <input name="username" value="operator" autocomplete="username"></label>', $form->getContent());
         $token = $session->get('csrf');
         self::assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $token);
         self::assertStringContainsString('<input type="hidden" name="csrf" value="'.$token.'">', $form->getContent());
@@ -62,7 +64,7 @@ final class DesktopAccessTest extends TestCase
 
     public function testMissingConfigurationFailsClosed(): void
     {
-        $core = new Core('1', '', new DesktopAccess(new Session(new MockArraySessionStorage()), '', new WorkspaceEndpoint(new WorkspaceStore('/unused'))));
+        $core = new Core('1', '', new DesktopAccess(new Session(new MockArraySessionStorage()), new LocalAccounts('', []), new AccountStorage('/unused'), new WorkspaceEndpoint()));
         self::assertSame(503, $core->handle(Request::create('https://localhost/'))->getStatusCode());
         self::assertSame(200, $core->handle(Request::create('/health'))->getStatusCode());
     }

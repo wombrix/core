@@ -6,10 +6,11 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use WomBrix\AccountStorage;
 use WomBrix\Core;
 use WomBrix\DesktopAccess;
+use WomBrix\LocalAccounts;
 use WomBrix\WorkspaceEndpoint;
-use WomBrix\WorkspaceStore;
 
 final class CoreTest extends TestCase
 {
@@ -52,6 +53,6 @@ final class CoreTest extends TestCase
 
     private function core(): Core
     {
-        return new Core('1.2.3', '', new DesktopAccess(new Session(new MockArraySessionStorage()), '', new WorkspaceEndpoint(new WorkspaceStore('/unused'))));
+        return new Core('1.2.3', '', new DesktopAccess(new Session(new MockArraySessionStorage()), new LocalAccounts('', []), new AccountStorage('/unused'), new WorkspaceEndpoint()));
     }
 }

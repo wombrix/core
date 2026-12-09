@@ -1,14 +1,14 @@
 # WomBrix benutzen
 
-Öffne die vom Betreiber angegebene HTTP-Adresse im Heimnetz. Die Startseite zeigt den WomBrix-Desktop. Unten auf der Startseite zeigt der Footer die laufende Version. Vergleiche die Nummer mit dem GitHub Release, etwa `Version 1.1.0` mit dem Tag `v1.1.0`. Unter `/health` kannst du dieselbe Version und die Erreichbarkeit als JSON prüfen.
+Öffne die vom Betreiber angegebene HTTPS-Adresse. Unten auf der Startseite zeigt der Footer die laufende Version. Vergleiche die Nummer mit dem GitHub Release, etwa `Version 1.1.0` mit dem Tag `v1.1.0`. Unter `/health` kannst du dieselbe Version und die Erreichbarkeit als JSON prüfen.
 
 ## Geschützter Desktop
 
-Öffne die vom Betreiber angegebene HTTPS-Adresse. Gib auf der Anmeldeseite dein Passwort ein. Mit **Abmelden** beendest du die Sitzung. Der Healthcheck bleibt separat erreichbar.
+Gib auf der Anmeldeseite den Benutzernamen und das Passwort ein, die du vom Betreiber erhalten hast. Nutzt du das bisherige Betreiberpasswort, verwende den vorbelegten Benutzernamen `operator`. Der bestehende Workspace ist weiterhin über dieses Konto verfügbar. Mit **Abmelden** beendest du die Sitzung.
 
 ## Workspace ansehen und bearbeiten
 
-Nach der Anmeldung öffnet sich der Workspace in der Ansicht. Du kannst direkt mit den Brix arbeiten und beispielsweise einen gespeicherten Link öffnen.
+Nach der Anmeldung öffnet sich dein eigener Workspace in der Ansicht. Ein neu eingerichtetes Konto startet mit einem leeren Workspace. Du kannst direkt mit den Brix arbeiten und beispielsweise einen gespeicherten Link öffnen.
 
 Mit **Workspace bearbeiten** wechselst du zur Bearbeitung. Unter **Brix hinzufügen** findest du die verfügbaren Typen. An jeder Brix öffnet **Bearbeiten** das zugehörige Formular. Breite und Höhe stellst du direkt an der Brix ein. Mit **Nach oben** und **Nach unten** änderst du die Reihenfolge. **Brix entfernen** entfernt die Instanz aus dem Workspace.
 
