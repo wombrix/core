@@ -139,9 +139,10 @@ final class WorkspaceEndpointTest extends TestCase
         $put = static fn (array $tabs, int $revision = 0) => Request::create(
             'https://localhost/api/workspace', 'PUT', content: json_encode(['revision' => $revision, 'tabs' => $tabs])
         );
-        $legacy = ['revision' => 0, 'brix' => []];
+        $notes = ['id' => 'notes', 'type' => 'markdown', 'width' => 2, 'config' => ['title' => 'Notizen', 'content' => 'Text']];
+        $legacy = ['revision' => 0, 'brix' => [$notes]];
         file_put_contents($path, json_encode($legacy));
-        $first = ['id' => 'workspace', 'title' => 'Workspace', 'brix' => []];
+        $first = ['id' => 'workspace', 'title' => 'Workspace', 'brix' => [$notes]];
         $second = ['id' => 'other', 'title' => 'Andere', 'brix' => [], 'columns' => 5];
         try {
             self::assertSame(['revision' => 0, 'tabs' => [$first]], json_decode($endpoint->handle($get)->getContent(), true));
@@ -156,6 +157,9 @@ final class WorkspaceEndpointTest extends TestCase
             $tabs[1]['columns'] = 9007199254740991;
             self::assertSame(200, $endpoint->handle($put($tabs, 1))->getStatusCode());
             self::assertSame(['revision' => 2, 'tabs' => $tabs], json_decode(file_get_contents($path), true));
+            $tabs[0]['brix'] = [];
+            self::assertSame(200, $endpoint->handle($put($tabs, 2))->getStatusCode());
+            self::assertSame(['revision' => 3, 'tabs' => $tabs], json_decode($endpoint->handle($get)->getContent(), true));
         } finally {
             unlink($path);
             if (is_file($path.'.lock')) unlink($path.'.lock');
