@@ -9,6 +9,7 @@
     "mutation": "stryker run"
   },
   "dependencies": {
+    "emojibase-data": "17.0.0",
     "markdown-it": "^15.0.3",
     "prosemirror-commands": "^1.7.2",
     "prosemirror-history": "^1.5.3",
