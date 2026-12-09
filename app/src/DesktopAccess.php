@@ -58,7 +58,9 @@ final readonly class DesktopAccess
             return new RedirectResponse('/login', 303);
         }
 
-        $logout = '<form method="post" action="/logout">'.$this->tokenField().'<button>Abmelden</button></form>';
+        $logout = '<form method="post" action="/logout">'.$this->tokenField().'<button type="submit" class="icon-button" aria-label="Abmelden" title="Abmelden">'
+            .'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M11 4H5v16h6m-2-8h12m-5-5 5 5-5 5"/></svg>'
+            .'</button></form>';
         return new Response(str_replace('</body>', $logout.'</body>', $desktop));
     }
 
