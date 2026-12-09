@@ -70,7 +70,9 @@ Beim Lesen eines älteren Dokuments mit `revision` und einer flachen `brix`-List
 
 Die Vue-Komponente `Workspace` startet bei jedem Aufruf im Ansichtsmodus und verwaltet den Modus, den aktiven Editor, den Brix-Katalog und die Layoutaktionen. `WorkspaceTabs` rendert die Tabs und ihre Verwaltungsaktionen. Beim Öffnen wählt der Browser den ersten Tab. Dieselbe Komponenteninstanz rendert die Brix-Inhalte in beiden Modi. Jede Brix rendert ihr Formular bei Bedarf und verwaltet einen lokalen Entwurf. Nach einer erfolgreichen Formularspeicherung schließt der Editor, bei HTTP 422 bleibt der Entwurf erhalten. Beim Verlassen eines geänderten Entwurfs fragt der Workspace nach Bestätigung. Die Auswahl des aktiven Tabs, der Modus und Entwürfe gelten für die geöffnete Workspace-Ansicht im Browser. Der geschützte Workspace gewährt derzeit allen angemeldeten Benutzern dieselben Rechte. Die serverseitige Sitzungs-, CSRF- und Revisionsprüfung gilt weiterhin für alle Schreiboperationen.
 
-Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit.
+Das Workspace-Raster speichert pro Instanz die Breite und Höhe als je eine oder zwei Rastereinheiten. Bereits gespeicherte Instanzen ohne diese Felder verwenden jeweils eine Einheit. Jeder Tab kann `columns` als positive, in JavaScript exakt darstellbare ganze Zahl speichern. Ohne das Feld gelten zwei Spalten. Die Einstellung wird mit dem Tab im persönlichen Workspace gespeichert. PUT lehnt ungültige Spaltenzahlen mit HTTP 422 ab.
+
+Die Rasterbreite berücksichtigt alle konfigurierten Spalten mit einer Mindestbreite von `14rem` und einem Abstand von `1rem`. Angelegt werden nur CSS-Grid-Spuren, die vorhandene Brix belegen können. Bei weniger Platz scrollt der Tab horizontal. Ist eine Brix breiter als ihr Tab, begrenzt die Oberfläche nur die sichtbare Spaltenbelegung.
 
 Der Markdown-Typ speichert Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert ihn mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle.
 

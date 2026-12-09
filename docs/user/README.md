@@ -18,6 +18,8 @@ Hinzufügen und Layoutänderungen werden unmittelbar gespeichert. Im Formular sp
 
 Mit **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular geändert hast, fragt WomBrix vor dem Verlassen oder dem Wechsel zu einem anderen Formular oder Tab, ob du die ungespeicherten Eingaben verwerfen willst.
 
+Im Bearbeitungsmodus änderst du mit **Spalten** und **Spalten speichern** die Spaltenzahl des aktuellen Tabs. Ältere Tabs ohne Einstellung und neu angelegte Tabs beginnen mit zwei Spalten. Bei wenig Platz kannst du im Tab horizontal scrollen. In einem einspaltigen Tab erscheint auch eine zweispaltig eingestellte Brix in einer Spalte. Ihre eingestellte Breite bleibt beim Wechsel zu einem breiteren Raster erhalten.
+
 ## Link-Sammlungen
 
 Wähle unter **Brix hinzufügen** die Aktion **Link-Sammlung hinzufügen**. Mit **Bearbeiten** kannst du den Namen der Sammlung, Linktitel, HTTP- oder HTTPS-Adressen und Symbole ändern. Mehrere Sammlungen behalten ihre eigenen Einstellungen.

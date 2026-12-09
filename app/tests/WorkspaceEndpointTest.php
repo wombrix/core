@@ -130,4 +130,35 @@ final class WorkspaceEndpointTest extends TestCase
             if (is_file($path.'.lock')) unlink($path.'.lock');
         }
     }
+
+    public function testWorkspacePersistsAndValidatesIndependentTabColumnCounts(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'wombrix-');
+        $endpoint = new WorkspaceEndpoint(new WorkspaceStore($path));
+        $get = Request::create('https://localhost/api/workspace');
+        $put = static fn (array $tabs, int $revision = 0) => Request::create(
+            'https://localhost/api/workspace', 'PUT', content: json_encode(['revision' => $revision, 'tabs' => $tabs])
+        );
+        $legacy = ['revision' => 0, 'brix' => []];
+        file_put_contents($path, json_encode($legacy));
+        $first = ['id' => 'workspace', 'title' => 'Workspace', 'brix' => []];
+        $second = ['id' => 'other', 'title' => 'Andere', 'brix' => [], 'columns' => 5];
+        try {
+            self::assertSame(['revision' => 0, 'tabs' => [$first]], json_decode($endpoint->handle($get)->getContent(), true));
+            foreach ([null, false, '2', 1.5, 0, -1, 9007199254740992] as $invalidColumns) {
+                self::assertSame(422, $endpoint->handle($put([$first + ['columns' => $invalidColumns]]))->getStatusCode());
+            }
+            self::assertSame($legacy, json_decode(file_get_contents($path), true));
+            $tabs = [$first + ['columns' => 1], $second];
+            self::assertSame(200, $endpoint->handle($put($tabs))->getStatusCode());
+            self::assertSame(['revision' => 1, 'tabs' => $tabs], json_decode($endpoint->handle($get)->getContent(), true));
+            $tabs[0]['columns'] = 2;
+            $tabs[1]['columns'] = 9007199254740991;
+            self::assertSame(200, $endpoint->handle($put($tabs, 1))->getStatusCode());
+            self::assertSame(['revision' => 2, 'tabs' => $tabs], json_decode(file_get_contents($path), true));
+        } finally {
+            unlink($path);
+            if (is_file($path.'.lock')) unlink($path.'.lock');
+        }
+    }
 }

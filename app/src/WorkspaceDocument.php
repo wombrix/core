@@ -6,6 +6,8 @@ namespace WomBrix;
 
 final class WorkspaceDocument
 {
+    private const MAX_COLUMNS = 9007199254740991;
+
     public static function fromLegacy(array $workspace): array
     {
         $workspace['tabs'] = [['id' => 'workspace', 'title' => 'Workspace', 'brix' => $workspace['brix']]];
@@ -26,6 +28,10 @@ final class WorkspaceDocument
             if (!is_string($tab['id'] ?? null) || $tab['id'] === '' || isset($ids[$tab['id']])
                 || !is_string($tab['title'] ?? null) || trim($tab['title']) === ''
                 || !is_array($tab['brix'] ?? null) || !array_is_list($tab['brix'])) {
+                return false;
+            }
+            if (array_key_exists('columns', $tab) && (!is_int($tab['columns'])
+                || $tab['columns'] < 1 || $tab['columns'] > self::MAX_COLUMNS)) {
                 return false;
             }
             $ids[$tab['id']] = true;

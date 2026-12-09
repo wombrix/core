@@ -516,3 +516,53 @@ test('keeps tab management forms open with the entered values when saving fails'
   expect(desktop.get('[aria-selected=true]').text()).toBe('Zweiter')
   expect(desktop.get('article').text()).toContain('Alt')
 })
+
+test('saves column counts per tab, keeps defaults, and limits spans only in the layout', async () => {
+  const configured = {
+    revision: 3,
+    tabs: [
+      { id: 'legacy', title: 'Workspace', brix: [{ id: 'wide', type: 'markdown', width: 2, height: 2, config: { title: 'Breit', content: '' } }] },
+      { id: 'other', title: 'Andere', columns: 5, brix: [] },
+    ],
+  }
+  const fetch = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => configured })
+  fetch.mockImplementation(async (_, request) => {
+    const { revision, tabs } = JSON.parse(request.body)
+    return { ok: true, json: async () => ({ revision: revision + 1, tabs }) }
+  })
+  const desktop = render(fetch)
+  await flushPromises()
+  const grid = () => desktop.get('.workspace-grid').element.style
+  expect(grid().getPropertyValue('--column-count')).toBe('2')
+  expect(desktop.get('article').element.style.gridColumn).toBe('span 2')
+  expect(desktop.find('input[name=columns]').exists()).toBe(false)
+  await startEditing(desktop)
+  const input = () => desktop.get('input[name=columns]')
+  expect(input().element.value).toBe('2')
+  for (const invalid of ['', '0', '1.5', '9007199254740992']) {
+    await input().setValue(invalid)
+    await desktop.get('form[aria-label="Tab-Raster"]').trigger('submit')
+  }
+  expect(fetch).toHaveBeenCalledTimes(1)
+  await input().setValue('1')
+  await desktop.get('form[aria-label="Tab-Raster"]').trigger('submit')
+  await flushPromises()
+  expect(grid().getPropertyValue('--column-count')).toBe('1')
+  expect(grid().getPropertyValue('--track-count')).toBe('1')
+  expect(desktop.get('article').element.style.gridColumn).toBe('span 1')
+  expect(desktop.get('article').element.style.gridRow).toBe('span 2')
+  expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({
+    revision: 3, tabs: [{ ...configured.tabs[0], columns: 1 }, configured.tabs[1]],
+  })
+  await desktop.findAll('[role=tab]')[1].trigger('click')
+  expect(input().element.value).toBe('5')
+  expect(grid().getPropertyValue('--column-count')).toBe('5')
+  expect(grid().getPropertyValue('--track-count')).toBe('1')
+  await input().setValue('9007199254740991')
+  await desktop.get('form[aria-label="Tab-Raster"]').trigger('submit')
+  await flushPromises()
+  expect(grid().getPropertyValue('--column-count')).toBe('9007199254740991')
+  expect(grid().getPropertyValue('--track-count')).toBe('1')
+  await desktop.findAll('[role=tab]')[0].trigger('click')
+  expect(input().element.value).toBe('1')
+})
