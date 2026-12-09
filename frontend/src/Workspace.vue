@@ -2,6 +2,7 @@
 import { nextTick, onMounted, ref } from 'vue'
 import ApiTable from './ApiTable.vue'
 import EmbeddedApplication from './EmbeddedApplication.vue'
+import IconButton from './IconButton.vue'
 import LinkCollection from './LinkCollection.vue'
 import MarkdownBrix from './MarkdownBrix.vue'
 
@@ -132,7 +133,11 @@ async function remove(index) {
   <fieldset v-if="workspace" :disabled="busy">
     <legend>Workspace</legend>
     <header>
-      <button type="button" @click="toggleMode">{{ editing ? 'Fertig' : 'Workspace bearbeiten' }}</button>
+      <IconButton
+        :icon="editing ? 'done' : 'edit'"
+        :label="editing ? 'Fertig' : 'Workspace bearbeiten'"
+        @click="toggleMode"
+      />
       <details v-if="editing">
         <summary>Brix hinzufügen</summary>
         <div aria-label="Brix-Katalog">
@@ -148,6 +153,18 @@ async function remove(index) {
         :key="brix.id"
         :style="{ gridColumn: 'span ' + (brix.width ?? 1), gridRow: 'span ' + (brix.height ?? 1) }"
       >
+        <div v-if="editing" class="brix-actions" aria-label="Brix-Aktionen" role="group">
+          <IconButton
+            icon="edit"
+            label="Bearbeiten"
+            :disabled="editor === brix.id"
+            :aria-expanded="editor === brix.id"
+            @click="openEditor(brix.id, $event)"
+          />
+          <IconButton icon="up" label="Nach oben" :disabled="index === 0" @click="move(index, index - 1)" />
+          <IconButton icon="down" label="Nach unten" :disabled="index === workspace.brix.length - 1" @click="move(index, index + 1)" />
+          <IconButton icon="remove" label="Brix entfernen" @click="remove(index)" />
+        </div>
         <component
           :is="definitions[brix.type].component"
           :config="brix.config"
@@ -156,12 +173,6 @@ async function remove(index) {
           @dirty="updateDirty(brix.id, $event)"
         />
         <div v-if="editing">
-          <button
-            type="button"
-            :disabled="editor === brix.id"
-            :aria-expanded="editor === brix.id"
-            @click="openEditor(brix.id, $event)"
-          >Bearbeiten</button>
           <label>
             Breite
             <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
@@ -176,9 +187,6 @@ async function remove(index) {
               <option value="2">Hoch</option>
             </select>
           </label>
-          <button type="button" :disabled="index === 0" @click="move(index, index - 1)">Nach oben</button>
-          <button type="button" :disabled="index === workspace.brix.length - 1" @click="move(index, index + 1)">Nach unten</button>
-          <button type="button" @click="remove(index)">Brix entfernen</button>
         </div>
       </article>
     </div>
@@ -186,6 +194,19 @@ async function remove(index) {
 </template>
 
 <style scoped>
+.brix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.375rem;
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

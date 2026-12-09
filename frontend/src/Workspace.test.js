@@ -16,7 +16,7 @@ function render(fetch) {
 }
 
 function button(wrapper, label) {
-  return wrapper.findAll('button').find((control) => control.text() === label)
+  return wrapper.findAll('button').find((control) => (control.attributes('aria-label') ?? control.text()) === label)
 }
 
 async function startEditing(desktop) {
@@ -160,7 +160,7 @@ test('opens a populated workspace in view mode and preserves content and layout 
   const link = desktop.get('article a')
   expect(link.attributes('href')).toBe('https://example.org/')
   expect(link.attributes('target')).toBe('_blank')
-  expect(desktop.findAll('button').map((control) => control.text())).toEqual(['Workspace bearbeiten'])
+  expect(desktop.findAll('button').map((control) => control.attributes('aria-label'))).toEqual(['Workspace bearbeiten'])
   expect(desktop.find('article form, article select, summary').exists()).toBe(false)
   const article = desktop.get('article')
   expect(article.element.style.gridColumn).toBe('span 2')
@@ -175,7 +175,7 @@ test('opens a populated workspace in view mode and preserves content and layout 
   await article.get('[aria-label="Brix-Größe"]').setValue('1')
   await flushPromises()
   await button(desktop, 'Fertig').trigger('click')
-  expect(desktop.findAll('button').map((control) => control.text())).toEqual(['Workspace bearbeiten'])
+  expect(desktop.findAll('button').map((control) => control.attributes('aria-label'))).toEqual(['Workspace bearbeiten'])
   desktop.unmount()
   const reopened = render(fetch)
   await flushPromises()
@@ -288,4 +288,28 @@ test('disables write controls while a workspace save is pending and enables them
   await flushPromises()
   expect(desktop.get('fieldset').element.disabled).toBe(false)
   expect(button(desktop, 'Fertig')).toBeDefined()
+})
+
+test('labels the icon actions and keeps edit actions in the correct toolbar', async () => {
+  const desktop = render(vi.fn().mockResolvedValue({
+    ok: true, json: async () => ({ revision: 1, brix: [
+      { id: 'notes', type: 'markdown', config: { title: 'Notizen', content: '' } },
+    ] }),
+  }))
+  await flushPromises()
+  function checkIcon(scope, label) {
+    const control = button(scope, label)
+    expect(control.attributes('aria-label')).toBe(label)
+    expect(control.attributes('title')).toBe(label)
+    expect(control.classes()).toContain('icon-button')
+    expect(control.get('svg').attributes('aria-hidden')).toBe('true')
+    expect(control.text()).toBe('')
+  }
+  checkIcon(desktop.get('header'), 'Workspace bearbeiten')
+  expect(desktop.get('article').find('button').exists()).toBe(false)
+  await startEditing(desktop)
+  checkIcon(desktop.get('header'), 'Fertig')
+  for (const label of ['Bearbeiten', 'Nach oben', 'Nach unten', 'Brix entfernen']) {
+    checkIcon(desktop.get('article'), label)
+  }
 })
