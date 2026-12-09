@@ -24,6 +24,7 @@ const titleDraft = ref('')
 const workspaceSettings = computed(() => workspace.value?.settings ?? {})
 const workspaceTitle = computed(() => workspaceSettings.value.title ?? 'WomBrix')
 const tabAction = ref('')
+const catalogOpen = ref(false)
 const tabIdPrefix = useId()
 const activeIndex = computed(() => workspace.value.tabs.findIndex((tab) => tab.id === activeId.value))
 const activeTab = computed(() => workspace.value.tabs[activeIndex.value])
@@ -127,6 +128,7 @@ function selectTab(id) {
 
   setEditor(null)
   tabAction.value = ''
+  catalogOpen.value = false
   settingsActive.value = id === null
   titleDraft.value = workspaceTitle.value
   if (id !== null) activeId.value = id
@@ -228,6 +230,7 @@ function toggleMode() {
     if (!canDiscard()) return
     setEditor(null)
     tabAction.value = ''
+    catalogOpen.value = false
     settingsActive.value = false
   }
   editing.value = !editing.value
@@ -290,7 +293,7 @@ async function remove(index) {
 </script>
 
 <template>
-  <h1>{{ workspaceTitle }}</h1>
+  <slot name="heading" :title="workspaceTitle"><h1>{{ workspaceTitle }}</h1></slot>
   <p v-if="error" role="alert">{{ error }}</p>
   <fieldset v-if="workspace" class="workspace-surface" :style="{ ...themeStyles(workspaceSettings.theme), backgroundImage: imageStyle(workspaceSettings.backgroundImage) }" :disabled="busy" @keydown.esc="restoreMaximized">
     <legend>Workspace</legend>
@@ -310,21 +313,22 @@ async function remove(index) {
         @remove="removeTab"
       />
     </nav>
-    <header :inert.attr="maximized !== null ? '' : null">
+    <header class="workspace-actions compact-icons" :inert.attr="maximized !== null ? '' : null">
       <IconButton
         :icon="editing ? 'done' : 'edit'"
         :label="editing ? 'Fertig' : 'Workspace bearbeiten'"
         @click="toggleMode"
       />
       <WorkspaceColumns v-if="editing && !settingsActive" :key="activeId" :columns="activeColumns" @save="updateColumns" />
-      <details v-if="editing && !settingsActive">
-        <summary>Brix hinzufügen</summary>
-        <div aria-label="Brix-Katalog">
-          <button v-for="(definition, type) in definitions" :key="type" type="button" @click="add(type)">
-            {{ definition.title }} hinzufügen
-          </button>
+      <div v-if="editing && !settingsActive" class="compact-icons brix-catalog">
+        <IconButton icon="plus" label="Brix hinzufügen" :aria-expanded="catalogOpen" @click="catalogOpen = !catalogOpen" />
+        <div v-show="catalogOpen" aria-label="Brix-Katalog">
+          <div v-for="(definition, type) in definitions" :key="type" class="brix-catalog-item">
+            <IconButton icon="plus" :label="definition.title + ' hinzufügen'" @click="add(type)" />
+            <span>{{ definition.title }}</span>
+          </div>
         </div>
-      </details>
+      </div>
     </header>
     <section
       v-for="(tab, tabIndex) in workspace.tabs"
@@ -343,7 +347,7 @@ async function remove(index) {
           :inert.attr="maximized !== null && maximized !== brix.id ? '' : null"
         >
           <div class="brix-panel" :style="brixAppearance(brix.appearance)" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': collapsed.has(brix.id) }">
-            <div class="brix-actions compact-icons" aria-label="Kachelansicht" role="group">
+            <div class="brix-actions compact-icons" aria-label="Kachelaktionen" role="group">
               <h2 v-if="collapsed.has(brix.id)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
               <IconButton
                 :icon="maximized === brix.id ? 'restore' : 'maximize'"
@@ -357,63 +361,66 @@ async function remove(index) {
                 :aria-expanded="!collapsed.has(brix.id)"
                 @click="toggleCollapsed(brix.id)"
               />
-            </div>
-            <div v-show="!collapsed.has(brix.id)">
-              <div v-if="editing" class="brix-actions compact-icons" aria-label="Brix-Aktionen" role="group">
+              <template v-if="editing && !collapsed.has(brix.id)">
                 <IconButton
                   icon="edit"
-                  label="Bearbeiten"
+                  label="Brix bearbeiten"
                   :disabled="editor === brix.id"
                   :aria-expanded="editor === brix.id"
                   @click="openEditor(brix.id, $event)"
                 />
-                <IconButton icon="up" label="Nach oben" :disabled="index === 0" @click="move(index, index - 1)" />
-                <IconButton icon="down" label="Nach unten" :disabled="index === tab.brix.length - 1" @click="move(index, index + 1)" />
+                <IconButton icon="up" label="Brix nach oben verschieben" :disabled="index === 0" @click="move(index, index - 1)" />
+                <IconButton icon="down" label="Brix nach unten verschieben" :disabled="index === tab.brix.length - 1" @click="move(index, index + 1)" />
                 <IconButton icon="remove" label="Brix entfernen" @click="remove(index)" />
-              </div>
+              </template>
+            </div>
+            <div v-show="!collapsed.has(brix.id)">
               <component
                 :is="definitions[brix.type].component"
                 :config="brix.config"
                 :editing="editor === brix.id"
                 @change="edit(index, $event)"
                 @dirty="updateDirty(brix.id, $event)"
-              />
-              <div v-if="editing">
-                <details>
-                  <summary>Kacheleinstellungen</summary>
-                  <label>
-                    Breite
-                    <select aria-label="Brix-Größe" :value="brix.width ?? 1" @change="resize(index, 'width', $event.target.value)">
-                      <option value="1">Einspaltig</option>
-                      <option value="2">Zweispaltig</option>
+              >
+                <template v-if="editing" #settings>
+                  <details>
+                    <summary>Kacheleinstellungen</summary>
+                    <WorkspaceColumns
+                      :columns="Math.min(brix.width ?? 1, activeColumns)"
+                      :max="activeColumns"
+                      label="Breite in Spalten"
+                      name="width"
+                      form-label="Brix-Breite"
+                      save-label="Breite speichern"
+                      @save="resize(index, 'width', $event)"
+                    />
+                    <label>
+                      Höhe
+                      <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
+                        <option value="1">Kompakt</option>
+                        <option value="2">Hoch</option>
+                      </select>
+                    </label>
+                    <BrixColors
+                      :appearance="brix.appearance ?? {}"
+                      :theme="{ ...defaultWorkspaceTheme, ...workspaceSettings.theme }"
+                      @change="setBrixAppearance(index, $event)"
+                    />
+                    <WorkspaceImage
+                      label="Kachelhintergrundbild"
+                      :image="brix.appearance?.image"
+                      @change="setBrixAppearance(index, { image: $event })"
+                    />
+                  </details>
+                  <label v-if="otherTabs.length">
+                    Tab wechseln
+                    <select aria-label="Brix in Tab verschieben" @change="moveBrixToTab(index, $event)">
+                      <option value="" disabled selected>Zieltab wählen</option>
+                      <option v-for="other in otherTabs" :key="other.id" :value="other.id">{{ other.title }}</option>
                     </select>
                   </label>
-                  <label>
-                    Höhe
-                    <select aria-label="Brix-Höhe" :value="brix.height ?? 1" @change="resize(index, 'height', $event.target.value)">
-                      <option value="1">Kompakt</option>
-                      <option value="2">Hoch</option>
-                    </select>
-                  </label>
-                  <BrixColors
-                    :appearance="brix.appearance ?? {}"
-                    :theme="{ ...defaultWorkspaceTheme, ...workspaceSettings.theme }"
-                    @change="setBrixAppearance(index, $event)"
-                  />
-                  <WorkspaceImage
-                    label="Kachelhintergrundbild"
-                    :image="brix.appearance?.image"
-                    @change="setBrixAppearance(index, { image: $event })"
-                  />
-                </details>
-                <label v-if="otherTabs.length">
-                  Tab wechseln
-                  <select aria-label="Brix in Tab verschieben" @change="moveBrixToTab(index, $event)">
-                    <option value="" disabled selected>Zieltab wählen</option>
-                    <option v-for="other in otherTabs" :key="other.id" :value="other.id">{{ other.title }}</option>
-                  </select>
-                </label>
-              </div>
+                </template>
+              </component>
             </div>
           </div>
         </article>
@@ -423,6 +430,7 @@ async function remove(index) {
       v-if="editing"
       :id="tabIdPrefix + '-settings-panel'"
       role="tabpanel"
+      class="compact-icons"
       :aria-labelledby="tabIdPrefix + '-settings-tab'"
       :hidden="!settingsActive"
       tabindex="0"
@@ -433,7 +441,7 @@ async function remove(index) {
             Workspace-Titel
             <input v-model="titleDraft" name="workspace-title" required>
           </label>
-          <button type="submit" :disabled="!titleDraft.trim()">Titel speichern</button>
+          <IconButton icon="save" label="Titel speichern" type="submit" :disabled="!titleDraft.trim()" />
         </form>
         <slot name="appearance-settings" :settings="workspaceSettings" :save-settings="saveSettings" :busy="busy" />
       </template>
@@ -467,13 +475,60 @@ article :deep(a) {
 
 .brix-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
-  gap: 0.375rem;
+  gap: 0.25rem;
   align-items: center;
 }
 
+.brix-actions,
+.brix-panel :deep(.brix-editor) {
+  background: #fff;
+  color: #000;
+  color-scheme: light;
+  padding: 0.375rem;
+}
+
+.brix-actions {
+  border-radius: 0.45rem 0.45rem 0 0;
+}
+
+.brix-panel :deep(.brix-editor fieldset) {
+  min-inline-size: 0;
+}
+
+.brix-panel :deep(.brix-editor input:not([type=color])),
+.brix-panel :deep(.brix-editor select) {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+}
+
+.brix-panel :deep(.brix-content) {
+  padding: 0.75rem;
+}
+
+.brix-panel :deep(.brix-editor > form:first-child) {
+  margin-block-end: 0.375rem;
+}
+
+.brix-catalog-item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.brix-catalog-item + .brix-catalog-item {
+  margin-block-start: 0.25rem;
+}
+
+@media (pointer: coarse) {
+  .workspace-grid:has(.brix-actions [aria-label="Brix bearbeiten"]) {
+    --column-min: 19rem;
+  }
+}
+
 .brix-collapsed-title {
+  min-inline-size: 0;
   margin: 0 auto 0 0;
 }
 
@@ -511,7 +566,6 @@ article {
   background-position: center;
   border: 1px solid #8a94a5;
   border-radius: 0.5rem;
-  padding: 0.75rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }

@@ -1,4 +1,5 @@
 <script>
+import IconButton from './IconButton.vue'
 import { computed } from 'vue'
 
 const fields = {
@@ -7,6 +8,7 @@ const fields = {
 }
 
 export default {
+  components: { IconButton },
   props: {
     appearance: { type: Object, required: true },
     theme: { type: Object, required: true },
@@ -29,11 +31,12 @@ export default {
         {{ field.title }}
         <input :value="values[name]" type="color" @change="$emit('change', { [name]: $event.target.value })">
       </label>
-      <button
-        type="button"
+      <IconButton
+        icon="restore"
+        :label="field.title + ' erben'"
         :disabled="!appearance[name]"
         @click="$emit('change', { [name]: null })"
-      >{{ field.title }} erben</button>
+      />
     </div>
   </fieldset>
 </template>

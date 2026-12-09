@@ -84,7 +84,7 @@ final readonly class WorkspaceEndpoint
     {
         foreach ($items as $brix) {
             if (!is_string($brix['id'] ?? null) || $brix['id'] === '' || isset($ids[$brix['id']])
-                || !in_array($brix['width'] ?? 1, [1, 2], true)
+                || !WorkspaceDocument::isValidGridSpan($brix['width'] ?? 1)
                 || !in_array($brix['height'] ?? 1, [1, 2], true)) {
                 return false;
             }
@@ -120,7 +120,7 @@ final readonly class WorkspaceEndpoint
             }
             foreach ($config['links'] as $link) {
                 if (!is_string($link['url'] ?? null) || !is_string($link['title'] ?? null)
-                    || !in_array($link['icon'] ?? null, ['', '🔗', '📁', '⭐'], true)
+                    || !is_string($link['icon'] ?? null) || strlen($link['icon']) > 64
                     || !in_array(parse_url($link['url'], PHP_URL_SCHEME), ['http', 'https'], true)
                     || !filter_var($link['url'], FILTER_VALIDATE_URL)) {
                     return false;

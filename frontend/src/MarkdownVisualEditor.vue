@@ -96,7 +96,7 @@ export default {
       <IconButton
         :icon="tool"
         :label="label"
-        :title="null"
+        :data-tooltip="null"
         :aria-pressed="!!formatting[tool]"
         :aria-expanded="tool === 'link' ? linkOpen : null"
         :aria-haspopup="tool === 'link' ? 'dialog' : null"

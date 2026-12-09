@@ -1,8 +1,10 @@
 <script>
+import IconButton from './IconButton.vue'
 import { computed, ref, watch } from 'vue'
 import { useBrixDraft } from './useBrixDraft.js'
 
 export default {
+  components: { IconButton },
   props: {
     config: { type: Object, required: true },
     editing: Boolean,
@@ -46,24 +48,29 @@ export default {
 
 <template>
   <section>
-    <h2>{{ config.title }}</h2>
-    <p v-if="state === 'loading'" role="status">Daten werden geladen.</p>
-    <p v-else-if="state === 'error'" role="alert">Daten konnten nicht geladen werden.</p>
-    <template v-else-if="state === 'ready'">
-      <table v-if="rows.length">
-        <thead><tr><th v-for="column in columns" :key="column" scope="col">{{ column }}</th></tr></thead>
-        <tbody>
-          <tr v-for="(row, index) in rows" :key="index">
-            <td v-for="column in columns" :key="column">{{ row[column] }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-else>Keine Daten vorhanden.</p>
-    </template>
-    <form v-if="editing" @submit.prevent="save">
-      <label>Titel <input v-model="draft.title" required></label>
-      <label>Quell-ID <input v-model="draft.source"></label>
-      <button type="submit">Datenquelle speichern</button>
-    </form>
+    <div v-if="editing || $slots.settings" class="brix-editor compact-icons">
+      <form v-if="editing" @submit.prevent="save">
+        <label>Titel <input v-model="draft.title" required></label>
+        <label>Quell-ID <input v-model="draft.source"></label>
+        <IconButton icon="done" label="Datenquelle speichern" type="submit" />
+      </form>
+      <slot name="settings" />
+    </div>
+    <div class="brix-content">
+      <h2>{{ config.title }}</h2>
+      <p v-if="state === 'loading'" role="status">Daten werden geladen.</p>
+      <p v-else-if="state === 'error'" role="alert">Daten konnten nicht geladen werden.</p>
+      <template v-else-if="state === 'ready'">
+        <table v-if="rows.length">
+          <thead><tr><th v-for="column in columns" :key="column" scope="col">{{ column }}</th></tr></thead>
+          <tbody>
+            <tr v-for="(row, index) in rows" :key="index">
+              <td v-for="column in columns" :key="column">{{ row[column] }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else>Keine Daten vorhanden.</p>
+      </template>
+    </div>
   </section>
 </template>

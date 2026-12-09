@@ -1,5 +1,12 @@
 <script>
 const paths = {
+  plus: 'M12 5v14M5 12h14',
+  save: 'M4 3h13l4 4v14H3V3zm3 0v7h10V3M7 21v-7h10v7',
+  cancel: 'm6 6 12 12M18 6 6 18',
+  left: 'm10 5-7 7 7 7m-7-7h18',
+  right: 'm14 5 7 7-7 7m7-7H3',
+  settings: 'M10 3h4l1 3 3 1 3 4-2 2v3l-2 3-3-1-2 3-3-2-3 1-2-3 1-3-2-2 2-4 3-1zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0',
+
   bold: 'M6 4h7a4 4 0 0 1 0 8H6m7 0h1a4 4 0 0 1 0 8H6V4',
   italic: 'M11 4h8M5 20h8M15 4 9 20',
   bullets: 'M10 6h10M10 12h10M10 18h10M4 6h.01M4 12h.01M4 18h.01',
@@ -21,6 +28,7 @@ export default {
   props: {
     icon: { type: String, required: true },
     label: { type: String, required: true },
+    type: { type: String, default: 'button' },
   },
   setup() {
     return { paths }
@@ -29,7 +37,7 @@ export default {
 </script>
 
 <template>
-  <button type="button" class="icon-button" :aria-label="label" :title="label">
+  <button :type="type" class="icon-button" :aria-label="label" :data-tooltip="label">
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
       <path :d="paths[icon]" />
     </svg>
