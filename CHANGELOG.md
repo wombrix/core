@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.0](https://github.com/wombrix/core/compare/v1.14.0...v1.15.0) (2026-12-09)
+
+
+### Features
+
+* Workspace-Raster, ZIP-Transfer und Emoji-Auswahl ergänzen ([#75](https://github.com/wombrix/core/issues/75)) ([231a440](https://github.com/wombrix/core/commit/231a4402b3804aa4ead6b5a94b1f951434870298))
+
 ## [1.14.0](https://github.com/wombrix/core/compare/v1.13.0...v1.14.0) (2026-12-09)
 
 
