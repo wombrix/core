@@ -15,16 +15,17 @@ export default {
   components: { IconButton },
   props: {
     theme: { type: Object, required: true },
+    themeDefaults: { type: Object, default: () => defaultWorkspaceTheme },
   },
   emits: ['change'],
   setup(props, { emit }) {
     const draft = ref({})
     watch(() => JSON.stringify(props.theme), () => {
-      draft.value = { ...defaultWorkspaceTheme, ...props.theme }
+      draft.value = { ...props.themeDefaults, ...props.theme }
     }, { immediate: true })
 
     function reset() {
-      draft.value = { ...defaultWorkspaceTheme }
+      draft.value = { ...props.themeDefaults }
       emit('change', {})
     }
 

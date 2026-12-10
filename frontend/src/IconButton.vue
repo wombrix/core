@@ -41,5 +41,6 @@ export default {
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
       <path :d="paths[icon]" />
     </svg>
+    <slot />
   </button>
 </template>

@@ -81,3 +81,12 @@ Manche Anwendungen verweigern die Einbettung oder benötigen Browserfunktionen, 
 ## API-Tabelle
 
 Wähle **API-Tabelle hinzufügen** und gib unter **Brix bearbeiten** die vom Betreiber genannte Quell-ID an. Beim Öffnen des Workspace lädt WomBrix die Daten. Eine leere Antwort und ein Ladefehler erscheinen getrennt.
+
+## Workspace-Designvergleich
+
+In der separaten [Designvorschau](../technical/README.md#workspace-designvorschau)
+wechselst du über **A** und **B** zwischen den beiden Entwürfen. Der Beispieldatensatz
+öffnet **Team Neusta**. Beim Wechsel bleiben der aktive Tab, die Positionen und
+geöffnete Brix erhalten. Unter **Bearbeiten → Workspace-Einstellungen** kannst du
+Sprache, Farben und Hintergrundbild ausprobieren. Ein Neuladen stellt die
+Beispieldaten wieder her.

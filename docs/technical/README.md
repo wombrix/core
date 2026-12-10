@@ -161,3 +161,28 @@ API-Tabellen verwenden eine operatorverwaltete Datei api-sources.json im Datenve
 Die Emoji-Auswahl verwendet die im Build enthaltenen deutschen Unicode-Emoji-17-Daten aus `emojibase-data`. Die Anwendung lädt die Daten beim Öffnen der Auswahl von WomBrix. Es gibt keine Abhängigkeit von einem externen Bilderdienst. Die Suche verwendet deutsche Namen und Stichwörter. Hauttöne und kombinierte Varianten bleiben als vollständige Unicode-Sequenzen erhalten. Die Lizenzhinweise liegen unter `frontend/emoji-data-NOTICE.txt`.
 
 Der Link-Sammlungstyp speichert das Symbol eines Links im bestehenden Feld `links[].icon`. Die eingebauten Kennungen mit dem Präfix `icon:` für Link, Ordner, Stern, Buch, Kalender, Brief, Haus und Globus rendert die Vue-Komponente als mitgelieferte SVG-Pfade. Andere Zeichenfolgen, einschließlich gespeicherter Symbole und Emojis, werden als Text ausgegeben. Ein leerer Wert blendet das Symbol aus. Das Symbolfeld ist in der Workspace-Schnittstelle auf 64 UTF-8-Bytes begrenzt.
+
+## Workspace-Designvorschau
+
+Starte im Repository unter `frontend/` den separaten Vite-Einstieg:
+
+```bash
+npm ci
+npm exec vite -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+- [Variante A](http://127.0.0.1:4173/preview/?variant=a)
+- [Variante B](http://127.0.0.1:4173/preview/?variant=b)
+
+Läuft Vite auf dem Pi, öffne auf deinem Rechner einen SSH-Tunnel mit
+`ssh -N -L 4173:127.0.0.1:4173 pi5` und verwende dieselben URLs.
+
+Die Vorschau verwendet die Workspace-, Tab-, Brix- und Einstellungs-Komponenten
+des Frontends und lädt ihre Stile nur über `frontend/preview/index.html`. Der
+reguläre Build verwendet weiterhin `frontend/index.html`. Die Beispieldaten
+liegen im Arbeitsspeicher der Seite. Das Abmelden beendet die Vorschau und
+weder Kontositzungen noch persönliche Workspace-Daten sind beteiligt. ZIP-Transfer,
+API-Tabellen und das Laden echter Einbettungen sind in der Vorschau deaktiviert.
+
+Die Referenzbilder für [Desktop und Smartphone](../images/workspace-design)
+zeigen die Startansicht beider Varianten in Chromium.

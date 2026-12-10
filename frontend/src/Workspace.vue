@@ -1,3 +1,15 @@
+<script>
+export default {
+  props: {
+    request: { type: Function, default: (...args) => fetch(...args) },
+    initialTabId: String,
+    toolbarTarget: String,
+    sample: Boolean,
+    themeDefaults: Object,
+  },
+}
+</script>
+
 <script setup>
 import { applyLanguage, clearValidity, language, languageOptions, localizeValidity, t } from './i18n.js'
 import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
@@ -13,6 +25,8 @@ import WorkspaceTabs from './WorkspaceTabs.vue'
 import WorkspaceTransfer from './WorkspaceTransfer.vue'
 import { imageStyle } from './imageStyle.js'
 import { defaultWorkspaceTheme, themeStyles } from './workspaceTheme.js'
+
+const props = defineProps()
 
 const workspace = ref(null)
 const busy = ref(true)
@@ -30,6 +44,7 @@ watch(() => workspaceSettings.value.locale, (locale) => {
   applyLanguage(locale)
   languageDraft.value = language.value
 }, { flush: 'sync' })
+const workspaceTheme = computed(() => ({ ...defaultWorkspaceTheme, ...props.themeDefaults, ...workspaceSettings.value.theme }))
 const workspaceTitle = computed(() => workspaceSettings.value.title ?? 'WomBrix')
 const tabAction = ref('')
 const catalogOpen = ref(false)
@@ -82,10 +97,10 @@ const definitions = {
 
 onMounted(async () => {
   try {
-    const response = await fetch('/api/workspace')
+    const response = await props.request('/api/workspace')
     if (!response.ok) throw new Error('Workspace unavailable')
     workspace.value = await response.json()
-    activeId.value = workspace.value.tabs[0].id
+    activeId.value = workspace.value.tabs.find(({ id }) => id === props.initialTabId)?.id ?? workspace.value.tabs[0].id
   } catch {
     error.value = 'workspace.loadFailed'
   } finally {
@@ -107,7 +122,7 @@ async function importWorkspace(archive) {
   body.set('revision', workspace.value.revision)
 
   try {
-    const response = await fetch('/api/workspace/import', {
+    const response = await props.request('/api/workspace/import', {
       method: 'POST',
       headers: { 'X-CSRF-Token': csrfHeaders()['X-CSRF-Token'] },
       body,
@@ -143,7 +158,7 @@ async function changeFramePermission(id, action, origin) {
   error.value = ''
   let result = null
   try {
-    const response = await fetch('/api/workspace/frame', {
+    const response = await props.request('/api/workspace/frame', {
       method: 'POST',
       headers: csrfHeaders(),
       body: JSON.stringify({ id, action, origin }),
@@ -170,7 +185,7 @@ async function save(tabs, selected = activeId.value, settings = workspace.value.
   busy.value = true
   error.value = ''
   try {
-    const response = await fetch('/api/workspace', {
+    const response = await props.request('/api/workspace', {
       method: 'PUT',
       headers: csrfHeaders(),
       body: JSON.stringify({ revision: workspace.value.revision, tabs, settings }),
@@ -392,7 +407,7 @@ async function remove(index) {
   </slot>
   <p v-if="error" role="alert">{{ t(error) }}</p>
   <p v-if="transferNotice" role="status">{{ t(transferNotice) }}</p>
-  <fieldset v-if="workspace" class="workspace-surface" :aria-labelledby="tabIdPrefix + '-heading'" :style="{ ...themeStyles(workspaceSettings.theme), backgroundImage: imageStyle(workspaceSettings.backgroundImage) }" :disabled="busy" @keydown.esc="restoreMaximized" @invalid.capture="localizeValidity" @input.capture="clearValidity">
+  <fieldset v-if="workspace" class="workspace-surface" :aria-labelledby="tabIdPrefix + '-heading'" :style="{ ...themeStyles(workspaceTheme), backgroundImage: imageStyle(workspaceSettings.backgroundImage) }" :disabled="busy" @keydown.esc="restoreMaximized" @invalid.capture="localizeValidity" @input.capture="clearValidity">
     <nav :inert.attr="maximized !== null ? '' : null" :aria-label="t('workspace.nav')">
       <WorkspaceTabs
         v-model:action="tabAction"
@@ -409,23 +424,30 @@ async function remove(index) {
         @remove="removeTab"
       />
     </nav>
-    <header class="workspace-actions compact-icons" :inert.attr="maximized !== null ? '' : null">
-      <IconButton
-        :icon="editing ? 'done' : 'edit'"
-        :label="editing ? t('action.done') : t('workspace.edit')"
-        @click="toggleMode"
-      />
-      <WorkspaceColumns v-if="editing && !settingsActive" :key="activeId" :columns="activeColumns" @save="updateColumns" />
-      <div v-if="editing && !settingsActive" class="compact-icons brix-catalog">
-        <IconButton icon="plus" :label="t('brix.add')" :aria-expanded="catalogOpen" @click="catalogOpen = !catalogOpen" />
-        <div v-show="catalogOpen" :aria-label="t('brix.catalog')">
-          <div v-for="(definition, type) in definitions" :key="type" class="brix-catalog-item">
-            <IconButton icon="plus" :label="t(definition.add)" @click="add(type)" />
-            <span>{{ t(definition.title) }}</span>
+    <Teleport :to="toolbarTarget ?? 'body'" :disabled="!toolbarTarget">
+      <header class="workspace-actions compact-icons" :inert.attr="maximized !== null || (toolbarTarget && busy) ? '' : null">
+        <IconButton
+          :icon="editing ? 'done' : 'edit'"
+          :label="editing ? t('action.done') : t('workspace.edit')"
+          @click="toggleMode"
+        >
+          <span v-if="toolbarTarget">{{ editing ? t('action.done') : t('action.edit') }}</span>
+        </IconButton>
+        <slot name="account-actions" />
+        <WorkspaceColumns v-if="editing && !settingsActive" :key="activeId" :columns="activeColumns" @save="updateColumns" />
+        <div v-if="editing && !settingsActive" class="compact-icons brix-catalog">
+          <IconButton icon="plus" :label="t('brix.add')" :aria-expanded="catalogOpen" @click="catalogOpen = !catalogOpen" />
+          <div v-show="catalogOpen" :aria-label="t('brix.catalog')">
+            <template v-for="(definition, type) in definitions" :key="type">
+              <div v-if="!sample || type !== 'api-table'" class="brix-catalog-item">
+                <IconButton icon="plus" :label="t(definition.add)" @click="add(type)" />
+                <span>{{ t(definition.title) }}</span>
+              </div>
+            </template>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </Teleport>
     <section
       v-for="(tab, tabIndex) in workspace.tabs"
       :id="tabIdPrefix + '-panel-' + tabIndex"
@@ -449,7 +471,7 @@ async function remove(index) {
         >
           <div class="brix-panel" :style="brixAppearance(brix.appearance)" :class="{ 'brix-maximized': maximized === brix.id, 'brix-collapsed': isCollapsed(brix) }">
             <div class="brix-actions compact-icons" :aria-label="t('brix.actions')" role="group">
-              <h2 v-if="isCollapsed(brix)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
+              <h2 v-if="toolbarTarget || isCollapsed(brix)" class="brix-collapsed-title">{{ brix.config.title }}</h2>
               <IconButton
                 :icon="maximized === brix.id ? 'restore' : 'maximize'"
                 :label="maximized === brix.id ? t('brix.restore') : t('brix.maximize')"
@@ -518,7 +540,7 @@ async function remove(index) {
                     </label>
                     <BrixColors
                       :appearance="brix.appearance ?? {}"
-                      :theme="{ ...defaultWorkspaceTheme, ...workspaceSettings.theme }"
+                      :theme="workspaceTheme"
                       @change="setBrixAppearance(index, $event)"
                     />
                     <WorkspaceImage
@@ -568,7 +590,7 @@ async function remove(index) {
           <IconButton icon="save" :label="t('language.save')" type="submit" :disabled="languageDraft === language" />
         </form>
         <slot name="appearance-settings" :settings="workspaceSettings" :save-settings="saveSettings" :busy="busy" />
-        <WorkspaceTransfer :title="workspaceTitle" @import="importWorkspace" />
+        <WorkspaceTransfer v-if="!sample" :title="workspaceTitle" @import="importWorkspace" />
       </template>
     </section>
   </fieldset>
