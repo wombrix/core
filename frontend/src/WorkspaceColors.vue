@@ -1,15 +1,17 @@
 <script>
+import { t } from './i18n.js'
 import IconButton from './IconButton.vue'
 import { ref, watch } from 'vue'
 import { defaultWorkspaceTheme, themeStyles } from './workspaceTheme.js'
 
 const fields = {
-  background: 'Workspace-Hintergrund',
-  tileBackground: 'Kachelhintergrund',
-  tileText: 'Kacheltext',
+  background: 'workspace.background',
+  tileBackground: 'brix.background',
+  tileText: 'brix.text',
 }
 
 export default {
+  methods: { t },
   components: { IconButton },
   props: {
     theme: { type: Object, required: true },
@@ -32,18 +34,20 @@ export default {
 </script>
 
 <template>
-  <form aria-label="Workspace-Farben" @submit.prevent="$emit('change', { ...draft })">
+  <form :aria-label="t('workspace.colors')" @submit.prevent="$emit('change', { ...draft })">
     <fieldset>
-      <legend>Workspace-Farben</legend>
+      <legend>{{ t('workspace.colors') }}</legend>
       <label v-for="(label, name) in fields" :key="name">
-        {{ label }}
+        {{ t(label) }}
         <input v-model="draft[name]" type="color" :name="name">
       </label>
       <div class="theme-preview" :style="themeStyles(draft)">
-        <span>Vorschau der Kachel</span>
+        <span>{{ t('appearance.preview') }}</span>
       </div>
-      <IconButton icon="save" label="Farben speichern" type="submit" />
-      <IconButton icon="restore" label="Standardfarben wiederherstellen" @click="reset" />
+      <div class="control-row">
+        <IconButton icon="save" :label="t('appearance.save')" type="submit" />
+        <IconButton icon="restore" :label="t('appearance.reset')" @click="reset" />
+      </div>
     </fieldset>
   </form>
 </template>

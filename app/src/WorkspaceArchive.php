@@ -36,6 +36,7 @@ final class WorkspaceArchive
             $document = ['version' => 1, 'tabs' => $workspace['tabs']];
             if (isset($workspace['settings'])) {
                 $document['settings'] = $workspace['settings'];
+                self::omitLocale($document);
             }
 
             $total = 0;
@@ -91,11 +92,22 @@ final class WorkspaceArchive
                 return self::resolveAsset($reference, $assets, $total);
             });
             unset($document['version']);
+            self::omitLocale($document);
             return $document;
         } catch (ParseException $error) {
             throw new InvalidArgumentException('Invalid workspace YAML', previous: $error);
         } finally {
             $archive->close();
+        }
+    }
+
+    private static function omitLocale(array &$document): void
+    {
+        if (is_array($document['settings'] ?? null) && array_key_exists('locale', $document['settings'])) {
+            unset($document['settings']['locale']);
+            if ($document['settings'] === []) {
+                unset($document['settings']);
+            }
         }
     }
 

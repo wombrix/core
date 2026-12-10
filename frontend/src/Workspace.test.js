@@ -68,7 +68,7 @@ test('loads a workspace and saves adding, editing, reordering and removing indep
   expect(edit.attributes('aria-expanded')).toBe('false')
 
   const tileSettings = first.get('details')
-  expect(tileSettings.get('summary').text()).toBe('Kacheleinstellungen')
+  expect(tileSettings.get('summary').text()).toBe('Brix-Einstellungen')
   await tileSettings.get('input[name="width"]').setValue('2')
   await tileSettings.get('form[aria-label="Brix-Breite"]').trigger('submit')
   await flushPromises()
@@ -791,7 +791,7 @@ test('keeps all tile actions in one bar above the editor and its settings', asyn
   const desktop = render(vi.fn().mockResolvedValue({ ok: true, json: async () => documentWith([item]) }))
   await flushPromises()
   const tile = desktop.get('article')
-  const actions = tile.get('[aria-label="Kachelaktionen"]')
+  const actions = tile.get('[aria-label="Brix-Aktionen"]')
   expect(actions.findAll('button').map((control) => control.attributes('aria-label'))).toEqual(['Brix maximieren', 'Brix einklappen'])
   await startEditing(desktop)
   expect(actions.findAll('button').map((control) => control.attributes('aria-label'))).toEqual([
@@ -801,7 +801,7 @@ test('keeps all tile actions in one bar above the editor and its settings', asyn
   await button(tile, 'Brix bearbeiten').trigger('click')
   const editor = tile.get('.brix-editor')
   expect(editor.get('form').exists()).toBe(true)
-  expect(editor.get('details summary').text()).toBe('Kacheleinstellungen')
+  expect(editor.get('details summary').text()).toBe('Brix-Einstellungen')
   expect(editor.get('input[type=color]').element.value).toBe('#222222')
   expect(tile.get('.markdown-note').text()).toContain('Inhalt')
   expect(actions.element.compareDocumentPosition(editor.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -963,6 +963,7 @@ test('persists startup collapse separately from the active view and reapplies ro
   await startEditing(desktop)
 
   const thirdTile = () => desktop.findAll('article')[2]
+  expect(thirdTile().classes()).not.toContain('brix-spanning')
   await thirdTile().get('input[name="rowSpan"]').setValue('2')
   await thirdTile().get('form[aria-label="Brix-Rasterhöhe"]').trigger('submit')
   await flushPromises()
@@ -973,17 +974,21 @@ test('persists startup collapse separately from the active view and reapplies ro
   expect(stored.tabs[0].brix[2]).toMatchObject({ height: 2, rowSpan: 2, collapsedByDefault: true })
   expect(thirdTile().find('.brix-collapsed-title').exists()).toBe(false)
   expect(thirdTile().element.style.gridRow).toBe('span 2')
+  expect(thirdTile().classes()).toContain('brix-spanning')
 
   desktop.unmount()
   desktop = render(fetch)
   await flushPromises()
   expect(thirdTile().get('.brix-collapsed-title').text()).toBe('C')
   expect(thirdTile().element.style.gridRow).toBe('span 1')
+  expect(thirdTile().classes()).not.toContain('brix-spanning')
   const calls = fetch.mock.calls.length
   await button(thirdTile(), 'Brix ausklappen').trigger('click')
   expect(thirdTile().element.style.gridRow).toBe('span 2')
+  expect(thirdTile().classes()).toContain('brix-spanning')
   await button(thirdTile(), 'Brix einklappen').trigger('click')
   expect(thirdTile().element.style.gridRow).toBe('span 1')
+  expect(thirdTile().classes()).not.toContain('brix-spanning')
   expect(fetch.mock.calls).toHaveLength(calls)
   expect(stored.tabs[0].brix[2].collapsedByDefault).toBe(true)
 })

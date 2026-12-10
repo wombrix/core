@@ -101,7 +101,7 @@ final class WorkspaceFramesTest extends TestCase
         self::assertSame(401, $this->choice('once', 'https://example.test')->getStatusCode());
         $this->account('operator');
         $item = $this->brix('https://EXAMPLE.test:443/admin?a=1&b=2');
-        $config = $this->config($this->send('/api/workspace', 'PUT', $this->document(0, $item)));
+        $config = $this->config($this->send('/api/workspace', 'PUT', $this->document(0, $item) + ['settings' => ['locale' => 'en']]));
         self::assertSame('https://example.test', $config['origin']);
         self::assertSame('allowed', $config['frameStatus']);
         self::assertSame('/api/frame?id=frame', $config['frameUrl']);
@@ -112,6 +112,8 @@ final class WorkspaceFramesTest extends TestCase
         self::assertSame("default-src 'none'; frame-ancestors 'self'; frame-src https://example.test; style-src 'unsafe-inline'", $response->headers->get('Content-Security-Policy'));
         self::assertSame('no-store, private', $response->headers->get('Cache-Control'));
         self::assertSame('no-referrer', $response->headers->get('Referrer-Policy'));
+        self::assertSame('en', $response->headers->get('Content-Language'));
+        self::assertStringContainsString('<html lang="en" dir="ltr">', $response->getContent());
         self::assertStringContainsString('src="https://EXAMPLE.test:443/admin?a=1&amp;b=2" title="A &lt; B"', $response->getContent());
         self::assertStringContainsString('sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer"', $response->getContent());
         self::assertSame(403, $this->send($config['frameUrl'])->getStatusCode());

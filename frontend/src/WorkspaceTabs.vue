@@ -1,8 +1,10 @@
 <script>
+import { t } from './i18n.js'
 import { nextTick, ref, watch } from 'vue'
 import IconButton from './IconButton.vue'
 
 export default {
+  methods: { t },
   components: { IconButton },
   props: ['tabs', 'activeIndex', 'otherTabs', 'editing', 'settingsActive', 'action', 'idPrefix'],
   emits: ['select', 'move', 'add', 'rename', 'remove', 'update:action'],
@@ -63,7 +65,7 @@ export default {
 </script>
 
 <template>
-  <div ref="tablist" class="workspace-tabs compact-icons" role="tablist" aria-label="Workspace-Tabs">
+  <div ref="tablist" class="workspace-tabs compact-icons" role="tablist" :aria-label="t('tabs.list')">
     <button
       v-for="(tab, index) in tabs"
       :id="idPrefix + '-tab-' + index"
@@ -79,7 +81,7 @@ export default {
     <IconButton
       v-if="editing"
       icon="settings"
-      label="Workspace-Einstellungen"
+      :label="t('workspace.settings')"
       :id="idPrefix + '-settings-tab'"
       class="settings-tab"
       type="button"
@@ -92,38 +94,38 @@ export default {
     />
   </div>
 
-  <div v-if="editing && !settingsActive" class="workspace-tab-actions compact-icons" role="group" aria-label="Tabs verwalten">
-    <IconButton icon="plus" label="Tab hinzufügen" @click="openForm('add')" />
-    <IconButton icon="edit" label="Tab umbenennen" @click="openForm('rename')" />
-    <IconButton icon="left" label="Tab nach links verschieben" :disabled="activeIndex === 0" @click="$emit('move', activeIndex - 1)" />
-    <IconButton icon="right" label="Tab nach rechts verschieben" :disabled="activeIndex === tabs.length - 1" @click="$emit('move', activeIndex + 1)" />
-    <IconButton icon="remove" label="Tab entfernen" :disabled="tabs.length === 1" @click="requestRemoval" />
+  <div v-if="editing && !settingsActive" class="workspace-tab-actions compact-icons" role="group" :aria-label="t('tabs.manage')">
+    <IconButton icon="plus" :label="t('tabs.add')" @click="openForm('add')" />
+    <IconButton icon="edit" :label="t('tabs.rename')" @click="openForm('rename')" />
+    <IconButton icon="left" :label="t('tabs.left')" :disabled="activeIndex === 0" @click="$emit('move', activeIndex - 1)" />
+    <IconButton icon="right" :label="t('tabs.right')" :disabled="activeIndex === tabs.length - 1" @click="$emit('move', activeIndex + 1)" />
+    <IconButton icon="remove" :label="t('tabs.remove')" :disabled="tabs.length === 1" @click="requestRemoval" />
   </div>
 
   <form
-    class="compact-icons"
+    class="compact-icons control-row"
     v-if="action === 'add' || action === 'rename'"
-    :aria-label="action === 'add' ? 'Tab hinzufügen' : 'Tab umbenennen'"
+    :aria-label="action === 'add' ? t('tabs.add') : t('tabs.rename')"
     @submit.prevent="submitName"
   >
-    <label>
-      Tabname
+    <label class="title-field">
+      {{ t('tabs.name') }}
       <input ref="formControl" v-model="title" name="tab-title" required>
     </label>
-    <IconButton icon="save" label="Tabnamen speichern" type="submit" :disabled="!title.trim()" />
-    <IconButton icon="cancel" label="Abbrechen" @click="$emit('update:action', '')" />
+    <IconButton icon="save" :label="t('tabs.save')" type="submit" :disabled="!title.trim()" />
+    <IconButton icon="cancel" :label="t('action.cancel')" @click="$emit('update:action', '')" />
   </form>
 
-  <form class="compact-icons" v-else-if="action === 'remove'" aria-label="Brix übernehmen" @submit.prevent="$emit('remove', target)">
+  <form class="compact-icons control-row" v-else-if="action === 'remove'" :aria-label="t('tabs.transfer')" @submit.prevent="$emit('remove', target)">
     <label>
-      Brix vor dem Entfernen in diesen Tab verschieben
+      {{ t('tabs.moveBeforeRemove') }}
       <select ref="formControl" v-model="target" name="target-tab" required>
-        <option value="" disabled>Zieltab wählen</option>
+        <option value="" disabled>{{ t('tabs.choose') }}</option>
         <option v-for="tab in otherTabs" :key="tab.id" :value="tab.id">{{ tab.title }}</option>
       </select>
     </label>
-    <IconButton icon="remove" label="Brix verschieben und Tab entfernen" type="submit" :disabled="!target" />
-    <IconButton icon="cancel" label="Abbrechen" @click="$emit('update:action', '')" />
+    <IconButton icon="remove" :label="t('tabs.moveAndRemove')" type="submit" :disabled="!target" />
+    <IconButton icon="cancel" :label="t('action.cancel')" @click="$emit('update:action', '')" />
   </form>
 </template>
 
@@ -132,7 +134,7 @@ export default {
 .workspace-tab-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
+  gap: var(--control-gap);
   margin-bottom: 0.75rem;
 }
 

@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import MarkdownIt from 'markdown-it'
 import { baseKeymap, setBlockType, toggleMark } from 'prosemirror-commands'
 import { history, redo, undo } from 'prosemirror-history'
@@ -115,7 +116,7 @@ export function editorFormatting(state) {
 
 export function mountMarkdownEditor(target, doc, onChange, onState) {
   return new EditorView(target, {
-    attributes: { role: 'textbox', 'aria-label': 'Visueller Markdown-Editor', 'aria-multiline': 'true' },
+    attributes: { role: 'textbox', 'aria-label': t('markdown.editor'), 'aria-multiline': 'true' },
     state: EditorState.create({
       doc,
       plugins: [history(), keymap({ 'Mod-b': bold, 'Mod-i': italic, 'Mod-z': undo, 'Mod-Shift-z': redo }), keymap(baseKeymap)],

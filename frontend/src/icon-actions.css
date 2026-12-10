@@ -98,3 +98,42 @@ form[action="/logout"] .icon-button:is(:hover, :focus-visible)::after {
   --tooltip-start: auto;
   --tooltip-end: 0;
 }
+
+:root {
+  --control-gap: 4px;
+}
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--control-gap);
+  min-inline-size: 0;
+}
+
+.title-field {
+  display: grid;
+  gap: var(--control-gap);
+  inline-size: min(100%, 36rem);
+  min-inline-size: 0;
+}
+
+.control-row > .title-field {
+  flex: 1 1 11rem;
+  max-inline-size: 36rem;
+}
+
+.title-field > input,
+.control-row input[type="file"] {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.control-row > label {
+  max-inline-size: 100%;
+}
+
+.control-row .icon-button {
+  flex-shrink: 0;
+}

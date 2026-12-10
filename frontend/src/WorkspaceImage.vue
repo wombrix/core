@@ -1,4 +1,5 @@
 <script>
+import { t } from './i18n.js'
 import IconButton from './IconButton.vue'
 import { ref } from 'vue'
 
@@ -6,6 +7,7 @@ const maxBytes = 2 * 1024 * 1024
 const accept = 'image/png,image/jpeg,image/webp'
 
 export default {
+  methods: { t },
   components: { IconButton },
   props: {
     image: { type: String, default: null },
@@ -23,7 +25,7 @@ export default {
 
       field.value = ''
       if (file.size > maxBytes || !accept.split(',').includes(file.type)) {
-        error.value = 'Wähle ein PNG-, JPEG- oder WebP-Bild bis 2 MiB.'
+        error.value = 'image.format'
         return
       }
 
@@ -36,14 +38,14 @@ export default {
           preview.close()
           emit('change', reader.result)
         } catch {
-          error.value = 'Das ausgewählte Bild konnte nicht dekodiert werden.'
+          error.value = 'image.decode'
         } finally {
           reading.value = false
         }
       }
       reader.onerror = () => {
         reading.value = false
-        error.value = 'Das Bild konnte nicht gelesen werden.'
+        error.value = 'image.read'
       }
       reader.readAsDataURL(file)
     }
@@ -61,11 +63,13 @@ export default {
 <template>
   <fieldset :disabled="reading">
     <legend>{{ label }}</legend>
-    <label>
-      Bild auswählen oder ersetzen
-      <input :accept="accept" type="file" @change="select">
-    </label>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <IconButton v-if="image" icon="remove" label="Bild entfernen" @click="remove" />
+    <div class="control-row">
+      <label>
+        {{ t('image.select') }}
+        <input :accept="accept" type="file" @change="select">
+      </label>
+      <IconButton v-if="image" icon="remove" :label="t('image.remove')" @click="remove" />
+    </div>
+    <p v-if="error" role="alert">{{ t(error) }}</p>
   </fieldset>
 </template>

@@ -178,14 +178,16 @@ final readonly class WorkspaceEndpoint
             }
             $url = htmlspecialchars($config['url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $title = htmlspecialchars($config['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $language = UiLanguage::normalize($workspace['settings']['locale'] ?? null);
             return new Response(
-                '<!doctype html><html lang="de"><meta charset="utf-8"><title>'.$title.'</title>'
+                '<!doctype html><html '.UiLanguage::attributes($language).'><meta charset="utf-8"><title>'.$title.'</title>'
                 .'<style>html,body{height:100%;margin:0}iframe{display:block;width:100%;height:100%;border:0}</style>'
                 .'<iframe src="'.$url.'" title="'.$title.'" sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer"></iframe>',
                 200,
                 [
                     'Content-Security-Policy' => "default-src 'none'; frame-ancestors 'self'; frame-src ".$origin."; style-src 'unsafe-inline'",
                     'Referrer-Policy' => 'no-referrer',
+                    'Content-Language' => $language,
                 ],
             );
         } catch (RuntimeException | JsonException) {

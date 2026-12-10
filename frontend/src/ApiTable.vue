@@ -1,9 +1,11 @@
 <script>
+import { t } from './i18n.js'
 import IconButton from './IconButton.vue'
 import { computed, ref, watch } from 'vue'
 import { useBrixDraft } from './useBrixDraft.js'
 
 export default {
+  methods: { t },
   components: { IconButton },
   props: {
     config: { type: Object, required: true },
@@ -50,16 +52,18 @@ export default {
   <section>
     <div v-if="editing || $slots.settings" class="brix-editor compact-icons">
       <form v-if="editing" @submit.prevent="save">
-        <label>Titel <input v-model="draft.title" required></label>
-        <label>Quell-ID <input v-model="draft.source"></label>
-        <IconButton icon="done" label="Datenquelle speichern" type="submit" />
+        <label class="title-field">{{ t('field.title') }} <input v-model="draft.title" required></label>
+        <div class="control-row">
+          <label>{{ t('api.source') }} <input v-model="draft.source"></label>
+          <IconButton icon="done" :label="t('api.save')" type="submit" />
+        </div>
       </form>
       <slot name="settings" />
     </div>
     <div class="brix-content">
       <h2>{{ config.title }}</h2>
-      <p v-if="state === 'loading'" role="status">Daten werden geladen.</p>
-      <p v-else-if="state === 'error'" role="alert">Daten konnten nicht geladen werden.</p>
+      <p v-if="state === 'loading'" role="status">{{ t('api.loading') }}</p>
+      <p v-else-if="state === 'error'" role="alert">{{ t('api.loadFailed') }}</p>
       <template v-else-if="state === 'ready'">
         <table v-if="rows.length">
           <thead><tr><th v-for="column in columns" :key="column" scope="col">{{ column }}</th></tr></thead>
@@ -69,7 +73,7 @@ export default {
             </tr>
           </tbody>
         </table>
-        <p v-else>Keine Daten vorhanden.</p>
+        <p v-else>{{ t('api.empty') }}</p>
       </template>
     </div>
   </section>
