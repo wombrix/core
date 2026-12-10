@@ -1,20 +1,25 @@
 <script>
+import { language, t } from './i18n.js'
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
-import data from 'emojibase-data/de/compact.json'
-import messages from 'emojibase-data/de/messages.json'
+import germanData from 'emojibase-data/de/compact.json'
+import germanMessages from 'emojibase-data/de/messages.json'
+import englishData from 'emojibase-data/en/compact.json'
+import englishMessages from 'emojibase-data/en/messages.json'
 
 const columns = 6
 const pageSize = 72
-const normalize = (value) => value.toLocaleLowerCase('de').normalize('NFD').replace(/\p{M}/gu, '')
+const normalize = (value) => value.toLocaleLowerCase(language.value).normalize('NFD').replace(/\p{M}/gu, '')
 const symbol = (emoji) => emoji.unicode.replace(/(\p{Emoji_Presentation})\uFE0F/gu, '$1')
-const categories = messages.groups
-const catalog = data.filter((emoji) => Number.isInteger(emoji.group)).map((emoji) => ({
+const catalogs = { de: germanData, en: englishData }
+const categories = { de: germanMessages.groups, en: englishMessages.groups }
+const createCatalog = (data) => data.filter((emoji) => Number.isInteger(emoji.group)).map((emoji) => ({
   ...emoji,
   keywords: normalize([emoji.label, emoji.tags, emoji.unicode].flat().join(' ')),
   keyLabel: normalize(emoji.label),
 }))
 
 export default {
+  methods: { t },
   props: { value: { type: String, required: true } },
   emits: ['select', 'close'],
   setup(_, { emit }) {
@@ -26,16 +31,18 @@ export default {
     const search = ref(null)
     const grid = ref(null)
     const tones = ref(null)
+    const catalog = computed(() => createCatalog(catalogs[language.value]))
+    const groups = computed(() => categories[language.value])
     const matches = computed(() => {
       const term = normalize(query.value.trim())
-      return catalog.filter((emoji) => (category.value === '' || emoji.group === category.value) && emoji.keywords.includes(term))
+      return catalog.value.filter((emoji) => (category.value === '' || emoji.group === category.value) && emoji.keywords.includes(term))
         .sort((a, b) => Number(b.keyLabel === term) - Number(a.keyLabel === term))
     })
     const displayed = computed(() => matches.value.slice(0, limit.value))
     const offsets = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns }
 
     onMounted(() => search.value.focus())
-    watch([query, category], () => {
+    watch([query, category, language], () => {
       active.value = 0
       limit.value = pageSize
       variant.value = null
@@ -80,7 +87,7 @@ export default {
     }
 
     return {
-      query, category, limit, active, variant, search, grid, tones, matches, displayed, categories,
+      query, category, limit, active, variant, search, grid, tones, matches, displayed, categories: groups,
       symbol, navigate, showMore, choose, returnToEmoji, columns,
     }
   },
@@ -88,25 +95,25 @@ export default {
 </script>
 
 <template>
-  <div class="emoji-picker" role="group" aria-label="Emoji-Auswahl" @keydown.esc.stop="$emit('close')">
-    <label>Emoji suchen <input ref="search" v-model="query" name="emoji-search" type="search" @keydown.enter.prevent></label>
+  <div class="emoji-picker" role="group" :aria-label="t('emoji.picker')" @keydown.esc.stop="$emit('close')">
+    <label>{{ t('emoji.search') }} <input ref="search" v-model="query" name="emoji-search" type="search" @keydown.enter.prevent></label>
     <label>
-      Kategorie
+      {{ t('emoji.category') }}
       <select v-model="category" name="emoji-category">
-        <option value="">Alle Kategorien</option>
+        <option value="">{{ t('emoji.allCategories') }}</option>
         <option v-for="group in categories" :key="group.key" :value="group.order">{{ group.message }}</option>
       </select>
     </label>
 
-    <p v-if="!displayed.length" role="status">Keine Emojis gefunden.</p>
-    <div ref="grid" class="emoji-grid" :style="{ '--emoji-columns': columns }" role="group" aria-label="Emojis">
+    <p role="status">{{ displayed.length ? t('emoji.resultCount', { count: matches.length }) : t('emoji.empty') }}</p>
+    <div ref="grid" class="emoji-grid" :style="{ '--emoji-columns': columns }" role="group" :aria-label="t('emoji.items')">
       <button
         v-for="(emoji, index) in displayed"
         :key="emoji.hexcode"
         type="button"
         data-emoji
         :tabindex="index === active ? 0 : -1"
-        :aria-label="emoji.skins ? emoji.label + ', Hauttöne verfügbar' : emoji.label"
+        :aria-label="emoji.skins ? t('emoji.hasTones', { label: emoji.label }) : emoji.label"
         :aria-pressed="symbol(emoji) === value"
         :title="emoji.label"
         @focus="active = index"
@@ -115,7 +122,7 @@ export default {
       >{{ symbol(emoji) }}</button>
     </div>
 
-    <div v-if="variant" ref="tones" class="emoji-variants" role="group" :aria-label="'Hauttöne für ' + variant.label">
+    <div v-if="variant" ref="tones" class="emoji-variants" role="group" :aria-label="t('emoji.tones', { label: variant.label })">
       <button
         v-for="emoji in [variant, ...variant.skins]"
         :key="emoji.hexcode"
@@ -126,11 +133,11 @@ export default {
         :title="emoji.label"
         @click="$emit('select', symbol(emoji))"
       >{{ symbol(emoji) }}</button>
-      <button type="button" @click="returnToEmoji">Zurück zu Emojis</button>
+      <button type="button" @click="returnToEmoji">{{ t('emoji.back') }}</button>
     </div>
 
-    <button v-if="matches.length > limit" type="button" @click="showMore">Weitere Emojis anzeigen</button>
-    <button type="button" @click="$emit('close')">Auswahl schließen</button>
+    <button v-if="matches.length > limit" type="button" @click="showMore">{{ t('emoji.more') }}</button>
+    <button type="button" @click="$emit('close')">{{ t('emoji.close') }}</button>
   </div>
 </template>
 

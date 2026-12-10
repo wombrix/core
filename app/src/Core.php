@@ -38,9 +38,9 @@ final readonly class Core
         try {
             $route = $matcher->match($request->getPathInfo())['_route'];
         } catch (MethodNotAllowedException $error) {
-            return new Response('', 405, ['Allow' => implode(', ', $error->getAllowedMethods())]);
+            return $this->access->routingError($request, 'error.method_not_allowed', 405, ['Allow' => implode(', ', $error->getAllowedMethods())]);
         } catch (ResourceNotFoundException) {
-            return new Response('', 404);
+            return $this->access->routingError($request, 'error.not_found', 404);
         }
 
         return $route === 'health'

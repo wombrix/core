@@ -1,24 +1,26 @@
 <script>
+import { t } from './i18n.js'
 import { computed, defineAsyncComponent, h, ref, shallowRef, useId, watch } from 'vue'
 import IconButton from './IconButton.vue'
 import { useBrixDraft } from './useBrixDraft.js'
 
 const icons = new Map([
-  ['icon:link', { label: 'Link', path: 'M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m3 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2' }],
-  ['icon:folder', { label: 'Ordner', path: 'M3 5h6l2 2h10v12H3z' }],
-  ['icon:star', { label: 'Stern', path: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z' }],
-  ['icon:book', { label: 'Buch', path: 'M12 5c-2-2-6-2-9-1v15c3-1 7-1 9 1 2-2 6-2 9-1V4c-3-1-7-1-9 1v15' }],
-  ['icon:calendar', { label: 'Kalender', path: 'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4' }],
-  ['icon:mail', { label: 'Brief', path: 'M3 5h18v14H3zM3 6l9 7 9-7' }],
-  ['icon:home', { label: 'Haus', path: 'm3 11 9-8 9 8M5 10v11h14V10m-9 11v-7h4v7' }],
-  ['icon:globe', { label: 'Globus', path: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3a14 14 0 0 0 0 18 14 14 0 0 0 0-18Z' }],
+  ['icon:link', { label: 'symbol.link', path: 'M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m3 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2' }],
+  ['icon:folder', { label: 'symbol.folder', path: 'M3 5h6l2 2h10v12H3z' }],
+  ['icon:star', { label: 'symbol.star', path: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z' }],
+  ['icon:book', { label: 'symbol.book', path: 'M12 5c-2-2-6-2-9-1v15c3-1 7-1 9 1 2-2 6-2 9-1V4c-3-1-7-1-9 1v15' }],
+  ['icon:calendar', { label: 'symbol.calendar', path: 'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4' }],
+  ['icon:mail', { label: 'symbol.mail', path: 'M3 5h18v14H3zM3 6l9 7 9-7' }],
+  ['icon:home', { label: 'symbol.home', path: 'm3 11 9-8 9 8M5 10v11h14V10m-9 11v-7h4v7' }],
+  ['icon:globe', { label: 'symbol.globe', path: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3a14 14 0 0 0 0 18 14 14 0 0 0 0-18Z' }],
 ])
 const EmojiPicker = defineAsyncComponent({
   loader: () => import('./EmojiPicker.vue'),
-  errorComponent: { render: () => h('p', { role: 'alert' }, 'Emoji-Auswahl konnte nicht geladen werden. Lade den Workspace neu.') },
+  errorComponent: { render: () => h('p', { role: 'alert' }, t('emoji.loadFailed')) },
 })
 
 export default {
+  methods: { t },
   components: { IconButton, EmojiPicker },
   props: {
     config: { type: Object, required: true },
@@ -47,7 +49,7 @@ export default {
 
     function save() {
       if (draft.value.links.some((link) => !isWebUrl(link.url))) {
-        error.value = 'Gib für jeden Link eine gültige HTTP- oder HTTPS-Adresse ein.'
+        error.value = 'links.invalidUrl'
         return
       }
 
@@ -87,11 +89,11 @@ export default {
   <section>
     <div v-if="editing || $slots.settings" class="brix-editor compact-icons">
       <form v-if="editing" @submit.prevent="save">
-        <label>Titel der Sammlung <input v-model="draft.title" name="collection-title" required></label>
+        <label class="title-field">{{ t('links.title') }} <input v-model="draft.title" name="collection-title" required></label>
         <fieldset v-for="(link, index) in draft.links" :key="index">
-          <legend>Link {{ index + 1 }}</legend>
-          <label class="link-field">Titel <input v-model="link.title" name="link-title" required></label>
-          <label class="link-field">Adresse <input v-model="link.url" name="link-url" type="url" required></label>
+          <legend>{{ t('links.number', { number: index + 1 }) }}</legend>
+          <label class="link-field">{{ t('field.title') }} <input v-model="link.title" name="link-title" required></label>
+          <label class="link-field">{{ t('field.address') }} <input v-model="link.url" name="link-url" type="url" required></label>
           <div class="link-symbol-field">
             <div class="link-symbol-controls">
               <button
@@ -101,13 +103,13 @@ export default {
                 :aria-controls="symbolGroup + '-' + index"
                 @click="toggleSymbols(index, $event)"
               >
-                <span v-if="icons.has(link.icon)">{{ icons.get(link.icon).label }} (bisheriges Symbol) · Ändern</span>
-                <span v-else-if="link.icon">{{ link.icon }} Ändern</span>
-                <span v-else>Symbol wählen</span>
+                <span v-if="icons.has(link.icon)">{{ t('links.legacySymbol', { name: t(icons.get(link.icon).label) }) }}</span>
+                <span v-else-if="link.icon">{{ t('links.changeSymbol', { symbol: link.icon }) }}</span>
+                <span v-else>{{ t('links.pickSymbol') }}</span>
               </button>
-              <button type="button" data-symbol-clear @click="link.icon = ''; openSymbol = null">Kein Symbol</button>
+              <button type="button" data-symbol-clear @click="link.icon = ''; openSymbol = null">{{ t('links.clearSymbol') }}</button>
             </div>
-            <IconButton icon="remove" label="Link entfernen" data-remove-link @click="removeLink(index)" />
+            <IconButton icon="remove" :label="t('links.remove')" data-remove-link @click="removeLink(index)" />
           </div>
           <div :id="symbolGroup + '-' + index">
             <EmojiPicker
@@ -118,9 +120,11 @@ export default {
             />
           </div>
         </fieldset>
-        <p v-if="error" role="alert">{{ error }}</p>
-        <IconButton icon="plus" label="Link hinzufügen" data-add-link @click="addLink" />
-        <IconButton icon="done" label="Sammlung speichern" type="submit" />
+        <p v-if="error" role="alert">{{ t(error) }}</p>
+        <div class="control-row">
+          <IconButton icon="plus" :label="t('links.add')" data-add-link @click="addLink" />
+          <IconButton icon="done" :label="t('links.save')" type="submit" />
+        </div>
       </form>
       <slot name="settings" />
     </div>
@@ -162,12 +166,12 @@ export default {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.375rem;
+  gap: var(--control-gap);
 }
 
 .link-symbol-controls {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--control-gap);
   flex-wrap: wrap;
 }
 

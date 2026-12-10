@@ -28,7 +28,7 @@ final class DesktopAccessTest extends TestCase
 
         $form = $core->handle(Request::create('https://localhost/login'));
         self::assertSame(200, $form->getStatusCode());
-        self::assertStringContainsString('<main><h1>WomBrix</h1><form method="post" action="/login">', $form->getContent());
+        self::assertStringContainsString('<main><h1>WomBrix</h1><form method="post" action="/login" novalidate>', $form->getContent());
         self::assertStringContainsString('<label>Passwort <input type="password" name="password" required autocomplete="current-password"></label><button>Anmelden</button></form></main></html>', $form->getContent());
         self::assertStringContainsString('<label>Benutzername <input name="username" value="operator" autocomplete="username"></label>', $form->getContent());
         $token = $session->get('csrf');

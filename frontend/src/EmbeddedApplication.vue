@@ -1,4 +1,5 @@
 <script>
+import { t } from './i18n.js'
 import { computed, shallowRef } from 'vue'
 import IconButton from './IconButton.vue'
 import { useBrixDraft } from './useBrixDraft.js'
@@ -10,6 +11,7 @@ function httpsOrigin(value) {
 }
 
 export default {
+  methods: { t },
   components: { IconButton },
   props: {
     config: { type: Object, required: true },
@@ -55,28 +57,30 @@ export default {
   <section>
     <div v-if="editing || $slots.settings" class="brix-editor compact-icons">
       <form v-if="editing" @submit.prevent="save">
-        <label>Titel <input v-model="draft.title" required></label>
-        <label>HTTPS-Adresse <input v-model.trim="draft.url" type="url" :aria-invalid="invalidUrl"></label>
-        <p v-if="invalidUrl" role="status">Gib eine vollständige HTTPS-Adresse ohne Zugangsdaten ein.</p>
-        <p v-if="draftOrigin" class="frame-origin">Zielursprung <strong>{{ draftOrigin }}</strong>. Wenn du einen neuen Zielursprung speicherst, lädt WomBrix ihn in deinem Workspace künftig automatisch.</p>
-        <IconButton icon="done" label="Einbettung speichern" type="submit" :disabled="invalidUrl" />
+        <label class="title-field">{{ t('field.title') }} <input v-model="draft.title" required></label>
+        <div class="control-row">
+          <label class="title-field">{{ t('frame.address') }} <input v-model.trim="draft.url" type="url" :aria-invalid="invalidUrl"></label>
+          <IconButton icon="done" :label="t('frame.save')" type="submit" :disabled="invalidUrl" />
+        </div>
+        <p v-if="invalidUrl" role="status">{{ t('frame.invalidUrl') }}</p>
+        <p v-if="draftOrigin" class="frame-origin">{{ t('frame.origin') }} <strong>{{ draftOrigin }}</strong>. {{ t('frame.saveNotice') }}</p>
       </form>
       <slot name="settings" />
     </div>
     <div class="brix-content">
       <h2>{{ config.title }}</h2>
       <iframe v-if="frameUrl" :key="config.url" :src="frameUrl" :title="config.title" referrerpolicy="no-referrer"></iframe>
-      <p v-if="config.frameStatus === 'blocked'" role="status">Die Instanzrichtlinie sperrt diese Einbettung.<template v-if="config.origin"> Zielursprung: {{ config.origin }}</template></p>
+      <p v-if="config.frameStatus === 'blocked'" role="status">{{ t('frame.blocked') }}<template v-if="config.origin"> {{ t('frame.origin') }}: {{ config.origin }}</template></p>
       <template v-else-if="config.frameStatus === 'pending'">
-        <p v-if="!frameUrl" role="status">Persönliche Freigabe ausstehend. Zielursprung: <strong>{{ config.origin }}</strong></p>
-        <button v-if="!frameUrl" type="button" data-frame-action="once" @click="requestPermission('once')">Einmal laden</button>
-        <button type="button" data-frame-action="always" @click="requestPermission('always')">In diesem Workspace immer laden</button>
+        <p v-if="!frameUrl" role="status">{{ t('frame.pending') }} {{ t('frame.origin') }}: <strong>{{ config.origin }}</strong></p>
+        <button v-if="!frameUrl" type="button" data-frame-action="once" @click="requestPermission('once')">{{ t('frame.once') }}</button>
+        <button type="button" data-frame-action="always" @click="requestPermission('always')">{{ t('frame.always') }}</button>
       </template>
-      <p v-else-if="config.frameStatus === 'empty'" role="status">Keine Anwendung eingerichtet.</p>
+      <p v-else-if="config.frameStatus === 'empty'" role="status">{{ t('frame.empty') }}</p>
       <template v-if="frameUrl">
-        <p><a :href="config.url" target="_blank" rel="noopener noreferrer">Anwendung direkt öffnen</a></p>
+        <p><a :href="config.url" target="_blank" rel="noopener noreferrer">{{ t('frame.open') }}</a></p>
       </template>
-      <button v-if="config.frameStatus === 'allowed' || config.frameApproved" type="button" data-frame-action="revoke" @click="requestPermission('revoke')">Persönliche Freigabe widerrufen</button>
+      <button v-if="config.frameStatus === 'allowed' || config.frameApproved" type="button" data-frame-action="revoke" @click="requestPermission('revoke')">{{ t('frame.revoke') }}</button>
     </div>
   </section>
 </template>

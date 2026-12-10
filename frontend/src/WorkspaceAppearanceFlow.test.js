@@ -117,7 +117,7 @@ test('overrides Kachel colors and images independently and returns to inheritanc
   const button = (label) => first.findAll('button').find((control) => (control.attributes('aria-label') ?? control.text()) === label)
   await button('Bild entfernen').trigger('click')
   await flushPromises()
-  await button('Kachelhintergrund erben').trigger('click')
+  await button('Brix-Hintergrund erben').trigger('click')
   await flushPromises()
   expect(stored.tabs[0].brix[0].appearance).toEqual({ background: null, image: null })
   expect(first.findAll('input[type=color]')[0].element.value).toBe('#ffeecc')

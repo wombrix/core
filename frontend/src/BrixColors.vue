@@ -1,13 +1,15 @@
 <script>
+import { t } from './i18n.js'
 import IconButton from './IconButton.vue'
 import { computed } from 'vue'
 
 const fields = {
-  background: { title: 'Kachelhintergrund', inherited: 'tileBackground' },
-  text: { title: 'Kacheltext', inherited: 'tileText' },
+  background: { title: 'brix.background', inherited: 'tileBackground' },
+  text: { title: 'brix.text', inherited: 'tileText' },
 }
 
 export default {
+  methods: { t },
   components: { IconButton },
   props: {
     appearance: { type: Object, required: true },
@@ -25,15 +27,15 @@ export default {
 
 <template>
   <fieldset>
-    <legend>Kachelfarben</legend>
-    <div v-for="(field, name) in fields" :key="name">
+    <legend>{{ t('brix.colors') }}</legend>
+    <div class="control-row" v-for="(field, name) in fields" :key="name">
       <label>
-        {{ field.title }}
+        {{ t(field.title) }}
         <input :value="values[name]" type="color" @change="$emit('change', { [name]: $event.target.value })">
       </label>
       <IconButton
         icon="restore"
-        :label="field.title + ' erben'"
+        :label="t('appearance.inherit', { field: t(field.title) })"
         :disabled="!appearance[name]"
         @click="$emit('change', { [name]: null })"
       />

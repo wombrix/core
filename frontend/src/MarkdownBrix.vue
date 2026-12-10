@@ -1,4 +1,5 @@
 <script>
+import { t } from './i18n.js'
 import IconButton from './IconButton.vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { markdown, visualDocument } from './markdownEditor.js'
@@ -6,6 +7,7 @@ import MarkdownVisualEditor from './MarkdownVisualEditor.vue'
 import { useBrixDraft } from './useBrixDraft.js'
 
 export default {
+  methods: { t },
   components: { IconButton, MarkdownVisualEditor },
   props: {
     config: { type: Object, required: true },
@@ -50,17 +52,17 @@ export default {
     <div v-if="editing || $slots.settings" class="brix-editor compact-icons">
       <form v-if="editing" class="markdown-form" @submit.prevent="save">
         <div class="markdown-title-row">
-          <label>Titel <input v-model="draft.title" required></label>
-          <IconButton icon="done" label="Text speichern" type="submit" class="markdown-save" />
+          <label class="title-field">{{ t('field.title') }} <input v-model="draft.title" required></label>
+          <IconButton icon="done" :label="t('markdown.save')" type="submit" class="markdown-save" />
         </div>
-        <div class="markdown-mode" role="group" aria-label="Bearbeitungsmodus">
-          <button type="button" data-mode="visual" :aria-pressed="!!visual" @click="openVisual">Visuell</button>
-          <button type="button" data-mode="source" aria-label="Markdown-Quelltext" :aria-pressed="!visual" @click="openSource">Markdown</button>
+        <div class="markdown-mode" role="group" :aria-label="t('markdown.mode')">
+          <button type="button" data-mode="visual" :aria-pressed="!!visual" @click="openVisual">{{ t('markdown.visual') }}</button>
+          <button type="button" data-mode="source" :aria-label="t('markdown.source')" :aria-pressed="!visual" @click="openSource">{{ t('markdown.name') }}</button>
         </div>
         <MarkdownVisualEditor :document="visual" @update="draft.content = $event">
-          <textarea v-model="draft.content" class="markdown-source" aria-label="Markdown-Quelltext" spellcheck="false"></textarea>
+          <textarea v-model="draft.content" class="markdown-source" :aria-label="t('markdown.source')" spellcheck="false"></textarea>
         </MarkdownVisualEditor>
-        <p v-if="sourceNotice" class="markdown-notice" role="status">Dieser Inhalt bleibt im Quelltext bearbeitbar, damit die Markdown-Syntax erhalten bleibt.</p>
+        <p v-if="sourceNotice" class="markdown-notice" role="status">{{ t('markdown.sourceNotice') }}</p>
       </form>
       <slot name="settings" />
     </div>
@@ -82,7 +84,7 @@ export default {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 0.375rem;
+  gap: var(--control-gap);
 }
 
 .markdown-title-row label {

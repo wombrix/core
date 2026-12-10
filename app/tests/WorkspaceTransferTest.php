@@ -106,10 +106,11 @@ final class WorkspaceTransferTest extends TestCase
     public function testTransfersAllContentWithoutGrantOrCrossAccountChanges(): void
     {
         $source = $this->document();
+        $source['settings']['locale'] = 'en';
         $operator = $this->dir.'/workspace/state.json';
         $ella = $this->dir.'/accounts/ella/state.json';
         file_put_contents($operator, json_encode($source));
-        file_put_contents($ella, json_encode(['revision' => 3, 'tabs' => [['id' => 'old', 'title' => 'Bisher', 'brix' => [
+        file_put_contents($ella, json_encode(['revision' => 3, 'settings' => ['locale' => 'de'], 'tabs' => [['id' => 'old', 'title' => 'Bisher', 'brix' => [
             ['id' => 'own', 'type' => 'markdown', 'config' => ['title' => 'Alt', 'content' => 'Alt']],
         ]]]]));
 
@@ -131,6 +132,7 @@ final class WorkspaceTransferTest extends TestCase
         self::assertSame(1, $yaml['version']);
         self::assertArrayNotHasKey('revision', $yaml);
         self::assertArrayNotHasKey('frameGrants', $yaml);
+        self::assertArrayNotHasKey('locale', $yaml['settings']);
         self::assertSame($yaml['settings']['backgroundImage'], $yaml['tabs'][0]['brix'][0]['appearance']['image']);
         self::assertStringStartsWith('assets/', $yaml['settings']['backgroundImage']);
         self::assertSame(explode(',', self::PNG)[1], base64_encode($archive->getFromName($yaml['settings']['backgroundImage'])));
@@ -146,7 +148,7 @@ final class WorkspaceTransferTest extends TestCase
         $new = json_decode(file_get_contents($ella), true);
         self::assertSame(4, $new['revision']);
         self::assertArrayNotHasKey('frameGrants', $new);
-        self::assertSame($source['settings'], $new['settings']);
+        self::assertSame(['locale' => 'de'] + $source['settings'], $new['settings']);
         self::assertNotSame('a', $new['tabs'][0]['brix'][0]['id']);
         foreach ($new['tabs'][0]['brix'] as $index => &$brix) {
             $brix['id'] = $source['tabs'][0]['brix'][$index]['id'];
@@ -158,7 +160,37 @@ final class WorkspaceTransferTest extends TestCase
         $this->setCore(new WorkspaceEndpoint());
         $repeat = json_decode($this->transfer($path, '7')->getContent(), true);
         self::assertSame(8, $repeat['revision']);
+        self::assertSame('en', $repeat['settings']['locale']);
         self::assertSame('pending', $repeat['tabs'][0]['brix'][2]['config']['frameStatus']);
+    }
+
+    public function testLocaleOnlySettingsStayWithTheAccountWhenTransferring(): void
+    {
+        $state = $this->dir.'/workspace/state.json';
+        $tabs = [['id' => 'tab', 'title' => 'Tab', 'brix' => []]];
+        file_put_contents($state, json_encode(['revision' => 0, 'tabs' => $tabs, 'settings' => ['locale' => 'en']]));
+        $this->login('operator');
+
+        $download = $this->send('/api/workspace/export');
+        self::assertInstanceOf(BinaryFileResponse::class, $download);
+        $path = $download->getFile()->getPathname();
+        rename($path, $this->dir.'/locale-only.zip');
+        $archive = new ZipArchive();
+        self::assertTrue($archive->open($this->dir.'/locale-only.zip'));
+        self::assertSame(['version' => 1, 'tabs' => $tabs], Yaml::parse($archive->getFromName('workspace.yaml')));
+        $archive->close();
+
+        $other = $this->archive(['workspace.yaml' => Yaml::dump([
+            'version' => 1, 'tabs' => $tabs, 'settings' => ['locale' => 'de'],
+        ], 6)]);
+        $imported = $this->transfer($other, '0');
+        self::assertSame(200, $imported->getStatusCode());
+        self::assertSame(['locale' => 'en'], json_decode($imported->getContent(), true)['settings']);
+
+        $this->login('ella');
+        $firstImport = $this->transfer($other, '0');
+        self::assertSame(200, $firstImport->getStatusCode());
+        self::assertArrayNotHasKey('settings', json_decode($firstImport->getContent(), true));
     }
 
     public function testRejectsMalformedPackagesAndStaleOrUnauthenticatedWritesWithoutLosingState(): void

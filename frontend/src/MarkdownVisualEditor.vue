@@ -1,22 +1,24 @@
 <script>
+import { t } from './i18n.js'
 import { ref, useId, watch } from 'vue'
 import IconButton from './IconButton.vue'
 import { editorFormatting, formatCommands, linkCommand, mountMarkdownEditor } from './markdownEditor.js'
 import 'prosemirror-view/style/prosemirror.css'
 
-const blockFormats = { paragraph: 'Absatz', heading1: 'Überschrift 1', heading2: 'Überschrift 2' }
+const blockFormats = { paragraph: 'markdown.paragraph', heading1: 'markdown.heading1', heading2: 'markdown.heading2' }
 
 const tools = {
-  bold: 'Fett',
-  italic: 'Kursiv',
-  bullets: 'Aufzählung',
-  numbering: 'Nummerierung',
-  inlineCode: 'Inline-Code',
-  codeBlock: 'Codeblock',
-  link: 'Link einfügen',
+  bold: 'markdown.bold',
+  italic: 'markdown.italic',
+  bullets: 'markdown.bullets',
+  numbering: 'markdown.numbering',
+  inlineCode: 'markdown.inlineCode',
+  codeBlock: 'markdown.codeBlock',
+  link: 'markdown.insertLink',
 }
 
 export default {
+  methods: { t },
   components: { IconButton },
   directives: { focus: { mounted: (element) => element.focus() } },
   props: { document: Object },
@@ -64,7 +66,7 @@ export default {
     function link() {
       const command = linkCommand(href.value)
       if (!command) {
-        linkError.value = 'Gib eine gültige Linkadresse ein.'
+        linkError.value = 'markdown.invalidLink'
         return
       }
       closeLink()
@@ -83,19 +85,19 @@ export default {
     :inert.attr="document ? null : ''"
     :aria-hidden="!document"
     role="group"
-    aria-label="Text formatieren"
+    :aria-label="t('markdown.format')"
   >
     <span class="markdown-tool">
-      <select aria-label="Blockformat" :value="blockFormats[formatting.block] ? formatting.block : ''" @change="format(formatCommands[$event.target.value])">
-        <option value="" disabled>Blockformat</option>
-        <option v-for="(label, block) in blockFormats" :key="block" :value="block">{{ label }}</option>
+      <select :aria-label="t('markdown.blockFormat')" :value="blockFormats[formatting.block] ? formatting.block : ''" @change="format(formatCommands[$event.target.value])">
+        <option value="" disabled>{{ t('markdown.blockFormat') }}</option>
+        <option v-for="(label, block) in blockFormats" :key="block" :value="block">{{ t(label) }}</option>
       </select>
-      <span class="markdown-tooltip" aria-hidden="true">Blockformat</span>
+      <span class="markdown-tooltip" aria-hidden="true">{{ t('markdown.blockFormat') }}</span>
     </span>
     <span v-for="(label, tool) in tools" :key="tool" class="markdown-tool">
       <IconButton
         :icon="tool"
-        :label="label"
+        :label="t(label)"
         :data-tooltip="null"
         :aria-pressed="!!formatting[tool]"
         :aria-expanded="tool === 'link' ? linkOpen : null"
@@ -103,20 +105,20 @@ export default {
         @mousedown.prevent
         @click="tool === 'link' ? openLink() : format(formatCommands[tool])"
       />
-      <span class="markdown-tooltip" aria-hidden="true">{{ label }}</span>
+      <span class="markdown-tooltip" aria-hidden="true">{{ t(label) }}</span>
     </span>
     <div
       v-if="linkOpen"
       class="markdown-link"
       role="dialog"
-      aria-label="Link einfügen"
+      :aria-label="t('markdown.insertLink')"
       @keydown.esc.stop.prevent="cancelLink"
     >
-      <label :for="linkId">Linkadresse</label>
+      <label :for="linkId">{{ t('markdown.linkAddress') }}</label>
       <input :id="linkId" v-focus v-model="href" inputmode="url" @keydown.enter.prevent="link">
-      <button type="button" aria-label="Link übernehmen" @click="link">Übernehmen</button>
-      <button type="button" @click="cancelLink">Abbrechen</button>
-      <span v-if="linkError" role="alert">{{ linkError }}</span>
+      <button type="button" :aria-label="t('markdown.applyLink')" @click="link">{{ t('action.apply') }}</button>
+      <button type="button" @click="cancelLink">{{ t('action.cancel') }}</button>
+      <span v-if="linkError" role="alert">{{ t(linkError) }}</span>
     </div>
   </div>
   <div class="markdown-writing">
@@ -131,7 +133,7 @@ export default {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--control-gap);
 }
 
 .markdown-toolbar-hidden {
@@ -191,7 +193,7 @@ export default {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.375rem;
+  gap: var(--control-gap);
   padding: 0.5rem;
   border: 1px solid currentColor;
   border-radius: 0.375rem;

@@ -70,3 +70,18 @@ test('includes new Unicode 17 emoji and German categories beyond the old symbol 
   await brix.get('[type=search]').setValue('verzerrtes Gesicht')
   expect(brix.get('[data-emoji][aria-pressed=true]').text()).toBe('🫪')
 })
+
+test('searches and labels emoji in the selected language', async () => {
+  const { applyLanguage } = await import('./i18n.js')
+  applyLanguage('en')
+  try {
+    const picker = mount(EmojiPicker, { props: { value: '' } })
+    expect(picker.get('[name=emoji-search]').element.labels[0].textContent).toContain('Search emoji')
+    await picker.get('[name=emoji-search]').setValue('house')
+    expect(picker.get('[data-emoji]').attributes('aria-label')).toBe('house')
+    expect(picker.get('[data-emoji]').text()).toBe('🏠')
+    expect(picker.get('[role=status]').text()).toMatch(/emoji found\./)
+  } finally {
+    applyLanguage('de')
+  }
+})

@@ -6,7 +6,7 @@ import { themeStyles } from './workspaceTheme.js'
 test('previews, saves and resets personal colors', async () => {
   const form = mount(WorkspaceColors, { props: { theme: { tileText: '#112233' } } })
   expect(form.findAll('label').map((field) => field.text())).toEqual([
-    'Workspace-Hintergrund', 'Kachelhintergrund', 'Kacheltext',
+    'Workspace-Hintergrund', 'Brix-Hintergrund', 'Brix-Text',
   ])
   expect(form.get('[name=tileText]').element.value).toBe('#112233')
   expect(form.get('[name=background]').element.value).toBe('#ffffff')

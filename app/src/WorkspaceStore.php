@@ -44,7 +44,7 @@ final readonly class WorkspaceStore
 
             $workspace['tabs'] = $tabs;
             if ($settings !== null) {
-                $workspace['settings'] = $settings;
+                $workspace['settings'] = $settings + array_intersect_key($workspace['settings'] ?? [], ['locale' => true]);
             }
             if ($frameGrants !== null) {
                 $workspace['frameGrants'] = $frameGrants;
@@ -55,7 +55,13 @@ final readonly class WorkspaceStore
 
     public function replaceDocument(int $revision, array $workspace): ?array
     {
-        return $this->update($revision, static fn (): array => $workspace);
+        return $this->update($revision, static function (array $previous) use ($workspace): array {
+            $locale = array_intersect_key($previous['settings'] ?? [], ['locale' => true]);
+            if ($locale !== []) {
+                $workspace['settings'] = $locale + ($workspace['settings'] ?? []);
+            }
+            return $workspace;
+        });
     }
 
     private function update(int $revision, callable $transform): ?array
