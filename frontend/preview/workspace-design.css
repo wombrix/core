@@ -299,3 +299,45 @@ body { margin: 0; }
   .comparison-bar button,
   .design-preview .brix-actions .icon-button { min-inline-size: 44px; }
 }
+
+.preview-tab-tools:not([hidden]) {
+  padding: 8px var(--gutter);
+  background: var(--chrome);
+  border-block-end: 1px solid var(--line);
+}
+
+.preview-tab-tools .tab-edit-controls {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.preview-tab-tools .icon-button:has(span),
+.design-preview .brix-editor .icon-button:has(span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  background: var(--chrome);
+  color: var(--ink);
+  text-align: start;
+}
+
+.preview-tab-tools .icon-button:has(span)::after,
+.design-preview .brix-editor .icon-button:has(span)::after { display: none; }
+
+.preview-tab-tools .brix-catalog > [aria-label] {
+  margin-block-start: 6px;
+}
+
+.design-preview .brix-panel .brix-editor {
+  margin: 0 8px 8px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--chrome);
+  color: var(--ink);
+}

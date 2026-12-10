@@ -5,6 +5,7 @@ export default {
     initialTabId: String,
     toolbarTarget: String,
     sample: Boolean,
+    createId: { type: Function, default: () => crypto.randomUUID() },
     themeDefaults: Object,
   },
 }
@@ -249,7 +250,7 @@ async function saveTitle() {
 async function addTab(title) {
   if (!canDiscard()) return
 
-  const id = crypto.randomUUID()
+  const id = props.createId()
   const tabs = [...workspace.value.tabs, { id, title, brix: [] }]
   if (await save(tabs, id)) {
     setEditor(null)
@@ -304,7 +305,7 @@ async function moveBrixToTab(index, event) {
 function add(type) {
   const initial = definitions[type].initial
   const config = { ...initial, title: t(initial.title) }
-  return replaceActiveBrix([...activeTab.value.brix, { id: crypto.randomUUID(), type, config }])
+  return replaceActiveBrix([...activeTab.value.brix, { id: props.createId(), type, config }])
 }
 
 function canDiscard() {
@@ -424,7 +425,8 @@ async function remove(index) {
         @remove="removeTab"
       />
     </nav>
-    <Teleport :to="toolbarTarget ?? 'body'" :disabled="!toolbarTarget">
+    <div v-if="toolbarTarget" :id="tabIdPrefix + '-tools'" class="preview-tab-tools" :hidden="!editing || settingsActive" />
+    <Teleport defer :to="toolbarTarget ?? 'body'" :disabled="!toolbarTarget">
       <header class="workspace-actions compact-icons" :inert.attr="maximized !== null || (toolbarTarget && busy) ? '' : null">
         <IconButton
           :icon="editing ? 'done' : 'edit'"
@@ -434,18 +436,24 @@ async function remove(index) {
           <span v-if="toolbarTarget">{{ editing ? t('action.done') : t('action.edit') }}</span>
         </IconButton>
         <slot name="account-actions" />
-        <WorkspaceColumns v-if="editing && !settingsActive" :key="activeId" :columns="activeColumns" @save="updateColumns" />
-        <div v-if="editing && !settingsActive" class="compact-icons brix-catalog">
-          <IconButton icon="plus" :label="t('brix.add')" :aria-expanded="catalogOpen" @click="catalogOpen = !catalogOpen" />
-          <div v-show="catalogOpen" :aria-label="t('brix.catalog')">
-            <template v-for="(definition, type) in definitions" :key="type">
-              <div v-if="!sample || type !== 'api-table'" class="brix-catalog-item">
-                <IconButton icon="plus" :label="t(definition.add)" @click="add(type)" />
-                <span>{{ t(definition.title) }}</span>
+        <Teleport defer :to="toolbarTarget ? '#' + tabIdPrefix + '-tools' : 'body'" :disabled="!toolbarTarget">
+          <div v-if="editing && !settingsActive" class="tab-edit-controls compact-icons" :inert.attr="maximized !== null ? '' : null">
+            <WorkspaceColumns :key="activeId" :columns="activeColumns" @save="updateColumns" />
+            <div class="compact-icons brix-catalog">
+              <IconButton icon="plus" :label="t('brix.add')" :aria-expanded="catalogOpen" @click="catalogOpen = !catalogOpen"><span v-if="toolbarTarget">{{ t('brix.add') }}</span></IconButton>
+              <div v-show="catalogOpen" :aria-label="t('brix.catalog')">
+                <template v-for="(definition, type) in definitions" :key="type">
+                  <div v-if="!sample || type !== 'api-table'" class="brix-catalog-item">
+                    <IconButton icon="plus" :label="t(definition.add)" @click="add(type)">
+                      <span v-if="toolbarTarget">{{ t(definition.title) }}</span>
+                    </IconButton>
+                    <span v-if="!toolbarTarget">{{ t(definition.title) }}</span>
+                  </div>
+                </template>
               </div>
-            </template>
+            </div>
           </div>
-        </div>
+        </Teleport>
       </header>
     </Teleport>
     <section
@@ -502,7 +510,7 @@ async function remove(index) {
               <component
                 :is="definitions[brix.type].component"
                 :config="brix.config"
-                v-bind="brix.type === 'embedded-application' ? { changePermission: (action, origin) => changeFramePermission(brix.id, action, origin) } : {}"
+                v-bind="brix.type === 'embedded-application' ? { changePermission: (action, origin) => changeFramePermission(brix.id, action, origin) } : toolbarTarget && brix.type === 'link-collection' ? { showActionLabels: true } : {}"
                 :editing="editor === brix.id"
                 @change="edit(index, $event)"
                 @dirty="updateDirty(brix.id, $event)"
@@ -655,6 +663,10 @@ article :deep(a) {
 
 .brix-panel :deep(.brix-editor > form:first-child) {
   margin-block-end: 0.375rem;
+}
+
+.tab-edit-controls {
+  display: contents;
 }
 
 .brix-catalog-item {

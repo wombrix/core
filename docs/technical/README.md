@@ -183,6 +183,9 @@ reguläre Build verwendet weiterhin `frontend/index.html`. Die Beispieldaten
 liegen im Arbeitsspeicher der Seite. Das Abmelden beendet die Vorschau und
 weder Kontositzungen noch persönliche Workspace-Daten sind beteiligt. ZIP-Transfer,
 API-Tabellen und das Laden echter Einbettungen sind in der Vorschau deaktiviert.
+Die Vorschau vergibt ihre temporären IDs innerhalb der Sitzung, damit sich Tabs
+und Brix auch über einen HTTP-Aufruf im LAN anlegen lassen. Der reguläre
+Workspace verwendet weiterhin Browser-UUIDs.
 
 Die Referenzbilder für [Desktop und Smartphone](../images/workspace-design)
 zeigen die Startansicht beider Varianten in Chromium.

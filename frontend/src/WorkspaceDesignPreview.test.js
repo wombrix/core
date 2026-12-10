@@ -81,7 +81,8 @@ test('keeps the sample transport local and records edits only for the current pr
   const request = previewRequest()
   const original = await (await request('/api/workspace')).json()
   expect(original.settings).toEqual({ title: 'Mein persönliches Dashboard', locale: 'de' })
-  expect(original.tabs.slice(0, 2).map(({ id, brix }) => [id, brix])).toEqual([['home', []], ['second', []]])
+  expect(original.tabs[0]).toMatchObject({ id: 'home', brix: [{ type: 'link-collection' }] })
+  expect(original.tabs[1]).toMatchObject({ id: 'second', brix: [] })
   const items = original.tabs[2].brix
   expect(items.every(({ id }) => id.length > 0)).toBe(true)
   expect(new Set(items.map(({ id }) => id)).size).toBe(items.length)
@@ -96,4 +97,31 @@ test('keeps the sample transport local and records edits only for the current pr
   expect(saved.tabs[2].brix.at(-1)).toEqual(document.tabs[2].brix.at(-1))
   expect(await (await previewRequest()('/api/workspace')).json()).toEqual(original)
   expect((await request('/api/workspace/frame', { method: 'POST' })).status).toBe(501)
+})
+
+test('adds and edits a link collection from the tab toolbar on HTTP LAN', async () => {
+  const previous = Object.getOwnPropertyDescriptor(crypto, 'randomUUID')
+  Object.defineProperty(crypto, 'randomUUID', { configurable: true, value: undefined })
+  try {
+    const preview = mount(Preview, { attachTo: document.body })
+    await flushPromises()
+    await preview.get('#preview-actions .icon-button').trigger('click')
+    const toolbar = preview.get('.preview-tab-tools')
+    await toolbar.get('[aria-label="Brix hinzufügen"]').trigger('click')
+    await toolbar.get('[aria-label="Link-Sammlung hinzufügen"]').trigger('click')
+    await flushPromises()
+    const collection = preview.findAll('article').at(-1)
+    expect(collection.get('h2').text()).toBe('Meine Links')
+    await collection.get('.brix-edit-button').trigger('click')
+    await collection.get('[data-add-link]').trigger('click')
+    await collection.get('[name=link-title]').setValue('WomBrix')
+    await collection.get('[name=link-url]').setValue('https://github.com/wombrix/core')
+    await collection.get('.brix-editor form').trigger('submit')
+    await flushPromises()
+    await preview.get('#preview-actions button').trigger('click')
+    expect(collection.get('.brix-content a').attributes('href')).toBe('https://github.com/wombrix/core')
+  } finally {
+    if (previous) Object.defineProperty(crypto, 'randomUUID', previous)
+    else delete crypto.randomUUID
+  }
 })

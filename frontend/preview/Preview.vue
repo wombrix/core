@@ -15,6 +15,12 @@ const variant = ref(readVariant())
 const palette = computed(() => palettes[variant.value])
 const signedIn = ref(true)
 const request = previewRequest()
+let nextId = 0
+
+function createId() {
+  // The LAN preview runs on HTTP, where randomUUID is unavailable.
+  return 'preview-' + ++nextId
+}
 
 function readVariant() {
   return new URLSearchParams(location.search).get('variant') === 'b' ? 'b' : 'a'
@@ -41,7 +47,7 @@ function selectVariant(value) {
     </div>
 
     <main v-if="signedIn">
-      <Workspace :request="request" initial-tab-id="team-neusta" toolbar-target="#preview-actions" :theme-defaults="palette" sample>
+      <Workspace :request="request" :create-id="createId" initial-tab-id="team-neusta" toolbar-target="#preview-actions" :theme-defaults="palette" sample>
         <template #heading="{ title, headingId }">
           <div class="preview-heading">
             <img :src="logo" alt="WomBrix" width="48" height="48">

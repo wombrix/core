@@ -12,7 +12,18 @@ function sampleWorkspace() {
     revision: 0,
     settings: { title: 'Mein persönliches Dashboard', locale: 'de' },
     tabs: [
-      { id: 'home', title: 'Startseite', brix: [] },
+      {
+        id: 'home',
+        title: 'Startseite',
+        brix: [{
+          id: 'project-links',
+          type: 'link-collection',
+          config: {
+            title: 'WomBrix-Links',
+            links: [{ title: 'WomBrix Core auf GitHub', url: 'https://github.com/wombrix/core', icon: 'icon:link' }],
+          },
+        }],
+      },
       { id: 'second', title: 'Zweiter Tab', brix: [] },
       {
         id: 'team-neusta',

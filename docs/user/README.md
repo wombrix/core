@@ -90,3 +90,9 @@ wechselst du über **A** und **B** zwischen den beiden Entwürfen. Der Beispield
 geöffnete Brix erhalten. Unter **Bearbeiten → Workspace-Einstellungen** kannst du
 Sprache, Farben und Hintergrundbild ausprobieren. Ein Neuladen stellt die
 Beispieldaten wieder her.
+
+Auf der **Startseite** kannst du eine Beispiel-Link-Sammlung öffnen und bearbeiten.
+Schalte **Bearbeiten** ein. Mit **Brix hinzufügen** direkt unter den Tabs fügst
+du dem aktiven Tab eine Sammlung hinzu. Im neuen Brix öffnest du den Editor
+über **Brix bearbeiten**. Dort stehen **Link hinzufügen** und **Sammlung
+speichern**. Mit **Fertig** kehrst du zur Ansicht zurück.

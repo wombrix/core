@@ -25,6 +25,7 @@ export default {
   props: {
     config: { type: Object, required: true },
     editing: Boolean,
+    showActionLabels: Boolean,
   },
   emits: ['change', 'dirty'],
   setup(props, { emit }) {
@@ -122,8 +123,8 @@ export default {
         </fieldset>
         <p v-if="error" role="alert">{{ t(error) }}</p>
         <div class="control-row">
-          <IconButton icon="plus" :label="t('links.add')" data-add-link @click="addLink" />
-          <IconButton icon="done" :label="t('links.save')" type="submit" />
+          <IconButton icon="plus" :label="t('links.add')" data-add-link @click="addLink"><span v-if="showActionLabels">{{ t('links.add') }}</span></IconButton>
+          <IconButton icon="done" :label="t('links.save')" type="submit"><span v-if="showActionLabels">{{ t('links.save') }}</span></IconButton>
         </div>
       </form>
       <slot name="settings" />
