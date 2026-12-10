@@ -17,8 +17,16 @@ test('switches the design while retaining the workspace and runs a preview-only 
   await flushPromises()
   expect(preview.attributes('data-variant')).toBe('b')
   expect(preview.get('[role=tab][aria-selected=true]').text()).toBe('Team Neusta')
-  expect(preview.findAll('article')).toHaveLength(5)
-  expect(preview.findAll('article .brix-collapsed')).toHaveLength(3)
+  expect(preview.get('h1').text()).toBe('Mein persönliches Dashboard')
+  expect(preview.findAll('[role=tab]').map(tab => tab.text())).toEqual(['Startseite', 'Zweiter Tab', 'Team Neusta'])
+  expect(preview.get('.workspace-grid').element.style.getPropertyValue('--column-count')).toBe('3')
+  expect(preview.findAll('article .brix-actions h2').map(title => title.text())).toEqual([
+    'Team Neusta lokal', 'Team Neusta CTest', 'Team Neusta PROD', 'Anwendung', 'Anwendung',
+  ])
+  expect(preview.findAll('article').map(article => article.get('button[aria-expanded]').attributes('aria-expanded')))
+    .toEqual(['false', 'false', 'false', 'true', 'true'])
+  expect(preview.findAll('article .brix-body [role=status]').map(status => status.text()))
+    .toEqual(Array(5).fill('Keine Anwendung eingerichtet.'))
 
   const collapse = preview.get('article button[aria-expanded]')
   await collapse.trigger('click')
@@ -51,6 +59,14 @@ test('switches the design while retaining the workspace and runs a preview-only 
   await flushPromises()
   expect(preview.get('h1').text()).toBe('Geänderter Titel')
   expect(preview.get('#preview-actions button').text()).toBe('Fertig')
+  await preview.get('[role=tab]:nth-child(3)').trigger('click')
+  const brix = preview.get('article')
+  await brix.get('.brix-edit-button').trigger('click')
+  await brix.get('input[type=url]').setValue('https://example.test/')
+  await brix.get('.brix-editor form').trigger('submit')
+  await flushPromises()
+  expect(brix.find('iframe').exists()).toBe(false)
+  expect(brix.get('.brix-content [role=status]').text()).toContain('Die Instanzrichtlinie sperrt')
   await preview.get('#preview-actions button').trigger('click')
   expect(preview.find('.settings-tab').exists()).toBe(false)
 
@@ -64,6 +80,12 @@ test('switches the design while retaining the workspace and runs a preview-only 
 test('keeps the sample transport local and records edits only for the current preview', async () => {
   const request = previewRequest()
   const original = await (await request('/api/workspace')).json()
+  expect(original.settings).toEqual({ title: 'Mein persönliches Dashboard', locale: 'de' })
+  expect(original.tabs.slice(0, 2).map(({ id, brix }) => [id, brix])).toEqual([['home', []], ['second', []]])
+  const items = original.tabs[2].brix
+  expect(items.every(({ id }) => id.length > 0)).toBe(true)
+  expect(new Set(items.map(({ id }) => id)).size).toBe(items.length)
+  expect(items.every(({ config }) => config.url === '' && config.frameStatus === 'empty')).toBe(true)
   const document = structuredClone(original)
   document.tabs[2].brix[0].config.url = 'https://example.test/'
   document.tabs[2].brix.push({ id: 'notes', type: 'markdown', config: { title: 'Notes', content: '' } })
