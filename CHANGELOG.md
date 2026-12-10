@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.0](https://github.com/wombrix/core/compare/v1.15.0...v1.16.0) (2026-12-10)
+
+
+### Features
+
+* Workspace-Oberfläche und Sprachwahl erweitern ([#78](https://github.com/wombrix/core/issues/78)) ([251f611](https://github.com/wombrix/core/commit/251f6112f2a3645d8302d3696668bc6622cb220f))
+
 ## [1.15.0](https://github.com/wombrix/core/compare/v1.14.0...v1.15.0) (2026-12-09)
 
 
