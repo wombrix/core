@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.0](https://github.com/wombrix/core/compare/v1.16.0...v1.17.0) (2026-12-11)
+
+
+### Features
+
+* Persönliche Workspace-Designs mit Tabler anbieten ([#81](https://github.com/wombrix/core/issues/81)) ([69b8ab6](https://github.com/wombrix/core/commit/69b8ab68f9e07c18b3d403f534e95b683b05ad0b))
+
 ## [1.16.0](https://github.com/wombrix/core/compare/v1.15.0...v1.16.0) (2026-12-10)
 
 
