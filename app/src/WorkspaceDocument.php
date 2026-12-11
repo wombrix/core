@@ -59,6 +59,7 @@ final class WorkspaceDocument
         }
 
         if (!WorkspaceBackgroundImage::isValid($settings['backgroundImage'] ?? null)
+            || (array_key_exists('design', $settings) && !is_string($settings['design']))
             || (array_key_exists('locale', $settings) && !UiLanguage::isSupported($settings['locale']))) {
             return false;
         }

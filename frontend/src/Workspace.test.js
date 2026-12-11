@@ -27,7 +27,7 @@ function button(wrapper, label) {
 
 async function startEditing(desktop) {
   const control = button(desktop, 'Workspace bearbeiten')
-  expect(control.element.closest('fieldset').disabled).toBe(false)
+  expect(desktop.get('.workspace-surface').element.disabled).toBe(false)
   expect(desktop.find('[role=alert]').exists()).toBe(false)
   await control.trigger('click')
 }
@@ -991,4 +991,27 @@ test('persists startup collapse separately from the active view and reapplies ro
   expect(thirdTile().classes()).not.toContain('brix-spanning')
   expect(fetch.mock.calls).toHaveLength(calls)
   expect(stored.tabs[0].brix[2].collapsedByDefault).toBe(true)
+})
+
+test('supports an independent workspace preview with a shared toolbar and compact Brix titles', async () => {
+  document.body.innerHTML = '<div id="preview-toolbar"></div>'
+  const sample = documentWith([{
+    id: 'example',
+    type: 'embedded-application',
+    config: { title: 'Preview application', url: '', frameStatus: 'empty' },
+  }])
+  sample.tabs.unshift({ id: 'first', title: 'First', brix: [] })
+  const request = vi.fn().mockResolvedValue({ ok: true, json: async () => sample })
+  const desktop = mount(Workspace, {
+    attachTo: document.body,
+    props: { request, initialTabId: 'workspace', toolbarTarget: '#preview-toolbar' },
+    slots: { 'account-actions': () => h('button', 'Preview logout') },
+  })
+  await flushPromises()
+  expect(request).toHaveBeenCalledWith('/api/workspace')
+  expect(desktop.get('[aria-selected=true]').text()).toBe('Workspace')
+  expect(desktop.get('.brix-actions h2').text()).toBe('Preview application')
+  const toolbar = document.querySelector('#preview-toolbar')
+  expect(toolbar.querySelector('button').getAttribute('aria-label')).toBe('Workspace bearbeiten')
+  expect(toolbar.textContent).toContain('Preview logout')
 })
