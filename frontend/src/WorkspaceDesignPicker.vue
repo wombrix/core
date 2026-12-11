@@ -1,3 +1,10 @@
+<script>
+export default {
+  props: { design: { type: String, required: true } },
+  emits: ['save'],
+}
+</script>
+
 <script setup>
 import { ref, watch } from 'vue'
 import { t } from './i18n.js'
@@ -6,8 +13,8 @@ import { themeStyles } from './workspaceTheme.js'
 import BrixPanel from './BrixPanel.vue'
 import IconButton from './IconButton.vue'
 
-const props = defineProps({ design: { type: String, required: true } })
-const emit = defineEmits(['save'])
+const props = defineProps()
+const emit = defineEmits()
 const draft = ref(props.design)
 watch(() => props.design, (design) => { draft.value = design })
 </script>

@@ -1,7 +1,10 @@
-<script setup>
+<script>
 import { t } from './i18n.js'
 
-defineProps({ title: String })
+export default {
+  props: { title: String },
+  methods: { t },
+}
 </script>
 
 <template>
