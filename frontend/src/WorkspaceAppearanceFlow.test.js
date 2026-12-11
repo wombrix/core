@@ -33,7 +33,7 @@ test('saves and reloads workspace colors and restores defaults without changing 
   const app = render(fetch)
   await flushPromises()
   const palette = () => app.get('.workspace-surface').element.style
-  expect(palette().getPropertyValue('--brix-background')).toBe('#ffffff')
+  expect(palette().getPropertyValue('--brix-background')).toBe('#fffcf6')
   await app.get('.workspace-actions button').trigger('click')
   await app.findAll('[role=tab]').find((tab) => tab.attributes('aria-label') === 'Workspace-Einstellungen').trigger('click')
   await app.get('[name=tileBackground]').setValue('#ffeecc')
@@ -51,7 +51,7 @@ test('saves and reloads workspace colors and restores defaults without changing 
   await reopened.get('form[aria-label="Workspace-Farben"] button[type=button]').trigger('click')
   await flushPromises()
   expect(stored.settings).toEqual({ title: 'Arbeit', theme: {} })
-  expect(reopened.get('.workspace-surface').element.style.getPropertyValue('--brix-background')).toBe('#ffffff')
+  expect(reopened.get('.workspace-surface').element.style.getPropertyValue('--brix-background')).toBe('#fffcf6')
 })
 
 test('replaces and removes the workspace image without resetting colors', async () => {
@@ -122,4 +122,50 @@ test('overrides Kachel colors and images independently and returns to inheritanc
   expect(stored.tabs[0].brix[0].appearance).toEqual({ background: null, image: null })
   expect(first.findAll('input[type=color]')[0].element.value).toBe('#ffeecc')
   expect(second.findAll('input[type=color]')[0].element.value).toBe('#ffeecc')
+})
+
+test('applies saved designs and preserves explicit appearance, layout and collapsed state', async () => {
+  const tabs = [{ id: 'tab', title: 'Arbeit', columns: 3, brix: [
+    { id: 'custom', type: 'markdown', width: 2, rowSpan: 2, config: { title: 'Notiz', content: 'Hallo' },
+      appearance: { background: '#003366', text: '#ffffff', image: 'data:image/png;base64,abc' } },
+    { id: 'inherited', type: 'markdown', config: { title: 'Links', content: 'Hallo' } },
+  ] }]
+  const theme = { background: '#eeccaa' }
+  let stored = { revision: 1, settings: { theme, design: 'retired-design' }, tabs }
+  const fetch = vi.fn(async (_, request) => {
+    if (request) stored = { ...JSON.parse(request.body), revision: stored.revision + 1 }
+    return { ok: true, json: async () => structuredClone(stored) }
+  })
+  const app = render(fetch)
+  await flushPromises()
+  expect(app.get('.workspace-design').attributes('data-design')).toBe('wombrix')
+  await app.get('article button[aria-expanded]').trigger('click')
+  await app.get('.workspace-actions button').trigger('click')
+  await app.get('.settings-tab').trigger('click')
+  expect(app.findAll('.design-sample h2').map(node => node.text())).toEqual(['Projektübersicht', 'Projektübersicht'])
+  expect(app.findAll('.design-sample[inert] button')).toHaveLength(4)
+  const save = app.get('.btn-primary')
+  expect(save.element.disabled).toBe(true)
+  await app.get('[name=design][value=compact]').setValue()
+  expect(save.element.disabled).toBe(false)
+  expect(app.get('.workspace-design').attributes('data-design')).toBe('wombrix')
+  await app.get('form:has([name=design])').trigger('submit')
+  await flushPromises()
+
+  expect(stored.settings).toEqual({ theme, design: 'compact' })
+  expect(stored.tabs).toEqual(tabs)
+  expect(app.get('.workspace-design').attributes('data-design')).toBe('compact')
+  expect(save.element.disabled).toBe(true)
+  const surface = app.get('.workspace-surface').element.style
+  expect(surface.getPropertyValue('--workspace-background')).toBe(theme.background)
+  expect(surface.getPropertyValue('--brix-background')).toBe('#ffffff')
+  await app.get('button[role=tab]:not(.settings-tab)').trigger('click')
+  expect(app.get('article button[aria-expanded]').attributes('aria-expanded')).toBe('false')
+  expect(app.get('article .brix-panel').element.style.getPropertyValue('--tile-background')).toBe('#003366')
+  expect(app.get('article .brix-panel').element.style.backgroundImage).toContain('data:image/png;base64,abc')
+  expect(app.get('article').element.style.gridColumn).toBe('span 2')
+  app.unmount()
+  const reopened = render(fetch)
+  await flushPromises()
+  expect(reopened.get('.workspace-design').attributes('data-design')).toBe('compact')
 })

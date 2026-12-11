@@ -7,7 +7,7 @@ afterEach(() => {
 })
 
 test('covers all application translation keys and placeholders in both languages', () => {
-  const sources = import.meta.glob(['./*.vue', '../preview/*.vue', './markdownEditor.js', './i18n.js'], { eager: true, query: '?raw', import: 'default' })
+  const sources = import.meta.glob(['./*.vue', '../preview/*.vue', './workspaceDesigns.js', './markdownEditor.js', './i18n.js'], { eager: true, query: '?raw', import: 'default' })
   const usage = Object.values(sources).join('\n')
   expect(Object.keys(catalogs.en).sort()).toEqual(Object.keys(catalogs.de).sort())
   for (const [key, german] of Object.entries(catalogs.de)) {

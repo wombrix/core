@@ -37,7 +37,7 @@ export default {
 </script>
 
 <template>
-  <button :type="type" class="icon-button" :aria-label="label" :data-tooltip="label">
+  <button :type="type" class="btn icon-button" :aria-label="label" :data-tooltip="label">
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
       <path :d="paths[icon]" />
     </svg>

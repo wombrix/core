@@ -1,16 +1,21 @@
 <script>
 import { t } from './i18n.js'
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import logoUrl from './assets/logo.png'
 import WorkspaceImage from './WorkspaceImage.vue'
 import WorkspaceColors from './WorkspaceColors.vue'
-import { defaultWorkspaceTheme } from './workspaceTheme.js'
 import Workspace from './Workspace.vue'
 
 export default {
   methods: { t },
   components: { Workspace, WorkspaceColors, WorkspaceImage },
   setup() {
+    const accountActions = ref(null)
+    onMounted(() => {
+      const logoutForm = document.querySelector('body > form[action="/logout"]')
+      if (logoutForm) accountActions.value.append(logoutForm)
+    })
+
     const pinned = ref(false)
     const dismissed = ref(false)
     const hovered = ref(false)
@@ -39,7 +44,7 @@ export default {
       dismissed.value = false
     }
 
-    return { defaultWorkspaceTheme, logoUrl, pinned, dismissed, hovered, toggleVersion, dismissVersion, resetVersion, pointAtLogo, leaveLogo }
+    return { accountActions, logoUrl, pinned, dismissed, hovered, toggleVersion, dismissVersion, resetVersion, pointAtLogo, leaveLogo }
   },
   props: {
     version: {
@@ -52,9 +57,9 @@ export default {
 
 <template>
   <main>
-    <Workspace>
+    <Workspace toolbar-target="#workspace-heading-actions">
       <template #heading="{ title, headingId }">
-        <header class="workspace-heading">
+        <header class="workspace-heading workspace-chrome">
           <h1 :id="headingId">{{ title }}</h1>
           <button
             type="button"
@@ -69,14 +74,19 @@ export default {
             @pointerenter="pointAtLogo"
             @pointerleave="leaveLogo"
           >
-            <img :src="logoUrl" alt="" width="72" height="72">
+            <img :src="logoUrl" alt="" width="48" height="48">
             <span class="logo-version" aria-hidden="true">WomBrix {{ version }}</span>
           </button>
+          <div class="workspace-heading-actions">
+            <div id="workspace-heading-actions"></div>
+            <div ref="accountActions"></div>
+          </div>
         </header>
       </template>
       <template #appearance-settings="props">
         <WorkspaceColors
-          :theme="props.settings.theme ?? defaultWorkspaceTheme"
+          :theme="props.settings.theme ?? {}"
+          :theme-defaults="props.designTheme"
           @change="props.saveSettings({ theme: $event })"
         />
         <WorkspaceImage

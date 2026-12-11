@@ -5,14 +5,12 @@ import WorkspaceColors from '../src/WorkspaceColors.vue'
 import WorkspaceImage from '../src/WorkspaceImage.vue'
 import { t } from '../src/i18n.js'
 import logo from '../src/assets/logo.png'
+import { workspaceDesigns } from '../src/workspaceDesigns.js'
 import { previewRequest } from './sampleWorkspace.js'
 
-const palettes = {
-  a: { background: '#f5f7fb', tileBackground: '#ffffff', tileText: '#182433' },
-  b: { background: '#f5f1e9', tileBackground: '#fffcf6', tileText: '#173a39' },
-}
 const variant = ref(readVariant())
-const palette = computed(() => palettes[variant.value])
+const design = computed(() => variant.value === 'b' ? 'wombrix' : 'compact')
+const palette = computed(() => workspaceDesigns[design.value].theme)
 const signedIn = ref(true)
 const request = previewRequest()
 let nextId = 0
@@ -37,7 +35,7 @@ function selectVariant(value) {
 <template>
   <div
     class="design-preview"
-    :data-variant="variant"
+    :data-variant="variant" :data-design="design"
     :style="{ '--surface': palette.background, '--panel': palette.tileBackground, '--ink': palette.tileText }"
   >
     <div class="comparison-bar" :aria-label="t('preview.comparison')" role="group">
@@ -47,9 +45,9 @@ function selectVariant(value) {
     </div>
 
     <main v-if="signedIn">
-      <Workspace :request="request" :create-id="createId" initial-tab-id="team-neusta" toolbar-target="#preview-actions" :theme-defaults="palette" sample>
+      <Workspace :request="request" :create-id="createId" initial-tab-id="team-neusta" toolbar-target="#preview-actions" :design-override="design" sample>
         <template #heading="{ title, headingId }">
-          <div class="preview-heading">
+          <div class="workspace-chrome">
             <img :src="logo" alt="WomBrix" width="48" height="48">
             <h1 :id="headingId">{{ title }}</h1>
             <div id="preview-actions"></div>
@@ -64,7 +62,7 @@ function selectVariant(value) {
         </template>
 
         <template #appearance-settings="{ settings, saveSettings }">
-          <WorkspaceColors :theme="settings.theme ?? palette" :theme-defaults="palette" @change="saveSettings({ theme: $event })" />
+          <WorkspaceColors :theme="settings.theme ?? {}" :theme-defaults="palette" @change="saveSettings({ theme: $event })" />
           <WorkspaceImage :label="t('workspace.image')" :image="settings.backgroundImage" @change="saveSettings({ backgroundImage: $event })" />
         </template>
       </Workspace>

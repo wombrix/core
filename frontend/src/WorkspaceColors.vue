@@ -20,22 +20,29 @@ export default {
   emits: ['change'],
   setup(props, { emit }) {
     const draft = ref({})
-    watch(() => JSON.stringify(props.theme), () => {
+    watch(() => JSON.stringify([props.themeDefaults, props.theme]), () => {
       draft.value = { ...props.themeDefaults, ...props.theme }
     }, { immediate: true })
+
+    function save() {
+      const colors = Object.fromEntries(Object.entries(draft.value).filter(([field, value]) =>
+        Object.hasOwn(props.theme, field) || value !== props.themeDefaults[field],
+      ))
+      emit('change', colors)
+    }
 
     function reset() {
       draft.value = { ...props.themeDefaults }
       emit('change', {})
     }
 
-    return { fields, draft, reset, themeStyles }
+    return { fields, draft, save, reset, themeStyles }
   },
 }
 </script>
 
 <template>
-  <form :aria-label="t('workspace.colors')" @submit.prevent="$emit('change', { ...draft })">
+  <form :aria-label="t('workspace.colors')" @submit.prevent="save">
     <fieldset>
       <legend>{{ t('workspace.colors') }}</legend>
       <label v-for="(label, name) in fields" :key="name">

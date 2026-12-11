@@ -22,7 +22,7 @@ Mit dem Haken **Fertig** kehrst du zur Ansicht zurück. Falls du ein Formular ge
 
 Die Symbole oben an einer Brix maximieren oder klappen die Brix ein. Maximiert füllt sie das App-Fenster. Mit dem Wiederherstellen-Symbol oder **Escape** (bei Fokus in WomBrix) kehrst du zur Rasteransicht zurück. Im eingeklappten Zustand bleiben Titel und Ansichtsaktionen erreichbar. Wenn alle Brix einer Zeile eingeklappt sind, rückt die nächste Zeile bis auf den normalen Brix-Abstand nach. Unter **Brix-Einstellungen** kannst du **Standardmäßig eingeklappt** aktivieren. Klappe eine Brix bei Bedarf auf, um die Einstellung zu erreichen. Manuelles Klappen wirkt nur in der geöffneten Ansicht.
 
-Im Bearbeitungsmodus änderst du mit **Spalten** und **Spalten speichern** die Spaltenzahl des aktuellen Tabs. Ältere Tabs ohne Einstellung und neu angelegte Tabs beginnen mit zwei Spalten. Bei wenig Platz kannst du im Tab horizontal scrollen. Unter **Brix-Einstellungen** legst du mit **Breite in Spalten** und dem Speichern-Symbol fest, wie viele Spalten die Brix belegt. Mit **Höhe in Rasterzeilen** und **Rasterhöhe speichern** legst du fest, wie viele Zeilen die aufgeklappte Brix belegt. Die separate **Inhaltshöhe** bestimmt ihre Mindesthöhe in der aufgeklappten Ansicht. Brix ohne bisher eingestellte Zeilenspanne belegen eine Zeile. Die Zahlenfelder lassen sich direkt oder mit den Pfeilen bedienen. Verkleinerst du den Tab oder verschiebst die Brix in einen schmaleren Tab, zeigen Zahlenfeld und Raster die dort mögliche Breite. Die gespeicherte Wunschbreite bleibt erhalten, bis du eine neue Breite speicherst.
+Im Bearbeitungsmodus änderst du mit **Spalten** und **Spalten speichern** die Spaltenzahl des aktuellen Tabs. Ältere Tabs ohne Einstellung und neu angelegte Tabs beginnen mit zwei Spalten. Auf schmalen Bildschirmen werden die Brix für die aktuelle Ansicht untereinander angezeigt. Unter **Brix-Einstellungen** legst du mit **Breite in Spalten** und dem Speichern-Symbol fest, wie viele Spalten die Brix belegt. Mit **Höhe in Rasterzeilen** und **Rasterhöhe speichern** legst du fest, wie viele Zeilen die aufgeklappte Brix belegt. Die separate **Inhaltshöhe** bestimmt ihre Mindesthöhe in der aufgeklappten Ansicht. Brix ohne bisher eingestellte Zeilenspanne belegen eine Zeile. Die Zahlenfelder lassen sich direkt oder mit den Pfeilen bedienen. Verkleinerst du den Tab oder verschiebst die Brix in einen schmaleren Tab, zeigen Zahlenfeld und Raster die dort mögliche Breite. Die gespeicherte Wunschbreite bleibt erhalten, bis du eine neue Breite speicherst.
 
 ### Brix über zwei Rasterzeilen platzieren
 
@@ -44,6 +44,12 @@ Persönliche iFrame-Freigaben werden beim Import neu entschieden. Importierte Ei
 
 Öffne im Bearbeitungsmodus **Workspace-Einstellungen**. Unter **Sprache** wählst du **Deutsch** oder **English** und speicherst. Die Oberfläche wechselt direkt und merkt sich die Auswahl für dein Konto. Beim Anmelden kannst du die Sprache des Anmeldeformulars unabhängig auswählen. Persönliche Texte behalten ihren Wortlaut.
 
+## Persönliches Design wählen
+
+Öffne **Workspace bearbeiten → Workspace-Einstellungen → Benutzereinstellungen → Darstellung**. Unter **Design** siehst du dieselbe Beispiel-Brix im Design **Kompakt** und im Design **WomBrix** mit den Logofarben. Wähle eine Option und klicke **Design speichern**. Der Workspace übernimmt die Auswahl sofort. Sie gilt für dein Konto, auch nach erneuter Anmeldung und auf anderen Geräten. Ohne verfügbare gespeicherte Auswahl erscheint **WomBrix**.
+
+Individuelle Workspace- und Brix-Farben sowie Hintergrundbilder behalten ihren Vorrang. Anordnung, Größen und Klappzustände bleiben beim Designwechsel erhalten. Mit **Standardfarben wiederherstellen** kannst du die Workspace-Farbvorgaben des aktuellen Designs wieder übernehmen. ZIP-Transfer übernimmt die Gestaltung des Workspace, während deine Designauswahl beim Konto bleibt.
+
 ## Workspace-Farben
 
 Unter **Einstellungen** stellst du den Workspace-Hintergrund sowie Standardwerte für Brix-Hintergrund und Brix-Text ein. Die Vorschau zeigt die gewählten Farben. Wähle **Farben speichern**, um die Änderung zu übernehmen. **Standardfarben wiederherstellen** setzt die Farbwahl zurück. Brix ohne individuelle Farbe übernehmen die Standardfarben.
@@ -54,7 +60,7 @@ Im Bearbeitungsmodus unter **Einstellungen** kannst du ein PNG-, JPEG- oder WebP
 
 ## Einzelne Brix gestalten
 
-Öffne im Bearbeitungsmodus **Brix-Einstellungen** an der gewünschten Brix. Die weiße Steuerleiste bündelt die verfügbaren Brix-Aktionen. Das weiße Formular bleibt auch bei dunklem oder bebildertem Brix-Inhalt lesbar. Wähle Farben oder ein Hintergrundbild. Die Änderung gilt nur für diese Brix. Mit **Brix-Hintergrund erben** und **Brix-Text erben** gelten wieder die Standardfarben. **Bild entfernen** zeigt wieder den Brix-Hintergrund. Die Gestaltung betrifft den Rahmen und Inhalt von WomBrix. Eine eingebettete Anwendung gestaltet ihre Oberfläche selbst.
+Öffne im Bearbeitungsmodus **Brix-Einstellungen** an der gewünschten Brix. Die Kopfzeile bündelt die Brix-Aktionen. Das Editorformular übernimmt die Farben des gewählten Designs. Wähle Farben oder ein Hintergrundbild. Die Änderung gilt nur für diese Brix. Mit **Brix-Hintergrund erben** und **Brix-Text erben** gelten wieder die Standardfarben. **Bild entfernen** zeigt wieder den Brix-Hintergrund. Die Gestaltung betrifft den Rahmen und Inhalt von WomBrix. Eine eingebettete Anwendung gestaltet ihre Oberfläche selbst.
 
 ## Link-Sammlungen
 

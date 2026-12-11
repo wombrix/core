@@ -27,7 +27,7 @@ function button(wrapper, label) {
 
 async function startEditing(desktop) {
   const control = button(desktop, 'Workspace bearbeiten')
-  expect(control.element.closest('fieldset').disabled).toBe(false)
+  expect(desktop.get('.workspace-surface').element.disabled).toBe(false)
   expect(desktop.find('[role=alert]').exists()).toBe(false)
   await control.trigger('click')
 }

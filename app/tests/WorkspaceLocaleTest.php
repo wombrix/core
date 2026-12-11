@@ -25,6 +25,11 @@ final class WorkspaceLocaleTest extends TestCase
         $this->directory = sys_get_temp_dir().'/wombrix-locale-'.bin2hex(random_bytes(6));
         mkdir($this->directory.'/workspace', 0700, true);
         mkdir($this->directory.'/accounts/ella', 0700, true);
+        $this->startBrowser();
+    }
+
+    private function startBrowser(): void
+    {
         $this->session = new Session(new MockArraySessionStorage());
         $accounts = new LocalAccounts(password_hash('password', PASSWORD_DEFAULT), [
             'ella' => password_hash('other', PASSWORD_DEFAULT),
@@ -117,6 +122,25 @@ final class WorkspaceLocaleTest extends TestCase
             file_put_contents($this->directory.'/workspace/state.json', $invalidWorkspace);
             self::assertSame('de', $this->request('/?lang=en')->headers->get('Content-Language'));
         }
+    }
+
+    public function testDesignFollowsTheAccountAcrossBrowserSessions(): void
+    {
+        $this->login('operator', 'password');
+        self::assertSame(200, $this->settings(['design' => 'compact'])->getStatusCode());
+
+        $this->startBrowser();
+        $this->login('ella', 'other');
+        self::assertArrayNotHasKey('settings', json_decode($this->request('/api/workspace')->getContent(), true));
+        self::assertSame(200, $this->settings(['design' => 'wombrix'])->getStatusCode());
+
+        $this->startBrowser();
+        $this->login('operator', 'password');
+        self::assertSame('compact', json_decode($this->request('/api/workspace')->getContent(), true)['settings']['design']);
+        self::assertSame(422, $this->settings(['design' => ['compact']])->getStatusCode());
+        self::assertSame(['title' => 'Mein Workspace', 'design' => 'compact'],
+            json_decode($this->settings(['title' => 'Mein Workspace'])->getContent(), true)['settings']);
+        self::assertSame(200, $this->settings(['design' => 'retired-design'])->getStatusCode());
     }
 
     public function testPublicEnglishLoginAndErrorsAreExplicitAndIndependentOfTheAccount(): void

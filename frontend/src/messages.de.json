@@ -1,4 +1,12 @@
 {
+  "settings.user": "Benutzereinstellungen",
+  "design.appearance": "Darstellung",
+  "design.label": "Design",
+  "design.compact": "Kompakt",
+  "design.wombrix": "WomBrix",
+  "design.sampleTitle": "Projektübersicht",
+  "design.sampleContent": "Aufgaben und Links für das Team",
+  "design.save": "Design speichern",
   "action.apply": "Übernehmen",
   "action.cancel": "Abbrechen",
   "action.done": "Fertig",

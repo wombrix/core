@@ -106,7 +106,7 @@ test('adds and edits a link collection from the tab toolbar on HTTP LAN', async 
     const preview = mount(Preview, { attachTo: document.body })
     await flushPromises()
     await preview.get('#preview-actions .icon-button').trigger('click')
-    const toolbar = preview.get('.preview-tab-tools')
+    const toolbar = preview.get('.workspace-tab-tools')
     await toolbar.get('[aria-label="Brix hinzufügen"]').trigger('click')
     await toolbar.get('[aria-label="Link-Sammlung hinzufügen"]').trigger('click')
     await flushPromises()

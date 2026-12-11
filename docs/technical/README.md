@@ -94,7 +94,7 @@ Das Workspace-Raster speichert `columns` des Tabs sowie `width` und `rowSpan` de
 
 Die Rasterbreite berücksichtigt alle konfigurierten Spalten. Angelegt werden nur CSS-Grid-Spuren, die vorhandene Brix belegen können. Bei weniger Platz scrollt der Tab horizontal. Ist eine Brix nach einem Tabwechsel oder einer Änderung der Spaltenzahl breiter als der Tab, begrenzt die Oberfläche sowohl die sichtbare Spaltenbelegung als auch den angezeigten Feldwert. Erst das explizite Speichern der Breite überschreibt den Wunschwert. Tab-Spalten und Brix-Breite teilen dieselbe numerische Formular-Komponente.
 
-Pro Brix rendert `Workspace` eine einzeilige Steuerleiste. Die Brix-Komponenten rendern ihre Felder und die gemeinsamen Brix-Einstellungen im weißen Editorbereich oberhalb des weiterhin angezeigten Inhalts. Brix-Gestaltung und Formularfarben bleiben dadurch unabhängig. `IconButton` nutzt den zugänglichen Aktionsnamen auch für den Tooltip bei Hover und sichtbarem Tastaturfokus.
+Pro Brix rendert `BrixPanel` eine Steuerleiste. Die Brix-Komponenten rendern ihre Felder und die gemeinsamen Brix-Einstellungen im Editorbereich oberhalb des weiterhin angezeigten Inhalts. Brix-Gestaltung und Formularfarben bleiben dadurch unabhängig. `IconButton` nutzt den zugänglichen Aktionsnamen auch für den Tooltip bei Hover und sichtbarem Tastaturfokus.
 
 Der Markdown-Typ speichert `title` und `content` als Titel und Markdown-Quelltext im Workspace. Die Vue-Komponente rendert den gespeicherten Inhalt mit markdown-it bei deaktiviertem HTML- und Bild-Rendering. Die Bibliothek filtert unsichere Linkprotokolle. Der visuelle Editor verwendet ProseMirror mit denselben Markdown-Tokens, wobei er Linkziele auch bei der Eingabe und beim Einfügen aus der Zwischenablage prüft.
 
@@ -162,6 +162,16 @@ Die Emoji-Auswahl verwendet die im Build enthaltenen deutschen Unicode-Emoji-17-
 
 Der Link-Sammlungstyp speichert das Symbol eines Links im bestehenden Feld `links[].icon`. Die eingebauten Kennungen mit dem Präfix `icon:` für Link, Ordner, Stern, Buch, Kalender, Brief, Haus und Globus rendert die Vue-Komponente als mitgelieferte SVG-Pfade. Andere Zeichenfolgen, einschließlich gespeicherter Symbole und Emojis, werden als Text ausgegeben. Ein leerer Wert blendet das Symbol aus. Das Symbolfeld ist in der Workspace-Schnittstelle auf 64 UTF-8-Bytes begrenzt.
 
+## Persönliches Workspace-Design
+
+`settings.design` speichert die stabile Design-ID im revisionsgeschützten Workspace-Dokument des angemeldeten Kontos. Die vorhandene API akzeptiert Zeichenketten. Das Frontend löst unbekannte oder fehlende IDs zu `wombrix` auf. Ältere Clients dürfen das Feld beim Schreiben weglassen. ZIP-Export und -Import behandeln das Design wie die persönliche Sprache. Beim Import bleibt die Wahl des Zielkontos erhalten.
+
+Die Designregistrierung in `frontend/src/workspaceDesigns.js` liefert die Optionen, Übersetzungsschlüssel und Grundfarben. `workspace-design.css` definiert die CSS-Variablen für Oberflächen, Tabs, Fokus, Abstände und Rahmen. Explizite Workspace-Farben überschreiben die Grundfarben, explizite Brix-Farben überschreiben die Workspace-Vorgaben für die jeweilige Brix. Hintergrundbilder werden am jeweiligen Element gesetzt. Workspace und Auswahlvorschauen verwenden `BrixPanel.vue` und `IconButton.vue`.
+
+Ergänze für ein weiteres Design einen Registry-Eintrag mit einer stabilen ID, den Namen in beiden Nachrichtenkatalogen und die visuellen Variablen unter `[data-design="…"]`. Die Auswahl rendert den Eintrag und seine Brix-Vorschau automatisch. Prüfe anschließend Farben, Tastaturfokus und aktive Tabs in beiden Workspace-Modi.
+
+Vite bündelt das offizielle `@tabler/core` über `frontend/src/tabler.css`. Verwende für neue Komponenten die dokumentierte Struktur und die Tabler-Klassen, etwa `btn btn-primary` für eine Aktion oder `form-select` für eine Auswahl. Binde den Zustand und Tastaturinteraktionen über Vue wie in `WorkspaceTabs.vue` und `WorkspaceDesignPicker.vue`. Die CSS-Schicht `tabler` gibt den WomBrix-Stilen und ihren Variablen Vorrang. [Tabler UI](https://docs.tabler.io/ui/)
+
 ## Workspace-Designvorschau
 
 Starte im Repository unter `frontend/` den separaten Vite-Einstieg:
@@ -178,8 +188,7 @@ Läuft Vite auf dem Pi, öffne auf deinem Rechner einen SSH-Tunnel mit
 `ssh -N -L 4173:127.0.0.1:4173 pi5` und verwende dieselben URLs.
 
 Die Vorschau verwendet die Workspace-, Tab-, Brix- und Einstellungs-Komponenten
-des Frontends und lädt ihre Stile nur über `frontend/preview/index.html`. Der
-reguläre Build verwendet weiterhin `frontend/index.html`. Die Beispieldaten
+des Frontends und lädt dieselben Design- und Tabler-Stile. Die Beispieldaten
 liegen im Arbeitsspeicher der Seite. Das Abmelden beendet die Vorschau und
 weder Kontositzungen noch persönliche Workspace-Daten sind beteiligt. ZIP-Transfer,
 API-Tabellen und das Laden echter Einbettungen sind in der Vorschau deaktiviert.

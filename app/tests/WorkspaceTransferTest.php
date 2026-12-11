@@ -164,11 +164,11 @@ final class WorkspaceTransferTest extends TestCase
         self::assertSame('pending', $repeat['tabs'][0]['brix'][2]['config']['frameStatus']);
     }
 
-    public function testLocaleOnlySettingsStayWithTheAccountWhenTransferring(): void
+    public function testPersonalPreferencesStayWithTheAccountWhenTransferring(): void
     {
         $state = $this->dir.'/workspace/state.json';
         $tabs = [['id' => 'tab', 'title' => 'Tab', 'brix' => []]];
-        file_put_contents($state, json_encode(['revision' => 0, 'tabs' => $tabs, 'settings' => ['locale' => 'en']]));
+        file_put_contents($state, json_encode(['revision' => 0, 'tabs' => $tabs, 'settings' => ['locale' => 'en', 'design' => 'compact']]));
         $this->login('operator');
 
         $download = $this->send('/api/workspace/export');
@@ -181,11 +181,11 @@ final class WorkspaceTransferTest extends TestCase
         $archive->close();
 
         $other = $this->archive(['workspace.yaml' => Yaml::dump([
-            'version' => 1, 'tabs' => $tabs, 'settings' => ['locale' => 'de'],
+            'version' => 1, 'tabs' => $tabs, 'settings' => ['locale' => 'de', 'design' => 'wombrix'],
         ], 6)]);
         $imported = $this->transfer($other, '0');
         self::assertSame(200, $imported->getStatusCode());
-        self::assertSame(['locale' => 'en'], json_decode($imported->getContent(), true)['settings']);
+        self::assertSame(['locale' => 'en', 'design' => 'compact'], json_decode($imported->getContent(), true)['settings']);
 
         $this->login('ella');
         $firstImport = $this->transfer($other, '0');

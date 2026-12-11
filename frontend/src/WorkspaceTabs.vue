@@ -65,13 +65,15 @@ export default {
 </script>
 
 <template>
-  <div ref="tablist" class="workspace-tabs compact-icons" role="tablist" :aria-label="t('tabs.list')">
+  <div ref="tablist" class="workspace-tabs nav nav-pills compact-icons" role="tablist" :aria-label="t('tabs.list')">
     <button
       v-for="(tab, index) in tabs"
       :id="idPrefix + '-tab-' + index"
       :key="tab.id"
       type="button"
+      class="nav-link"
       role="tab"
+      :class="{ active: !settingsActive && activeIndex === index }"
       :aria-selected="!settingsActive && activeIndex === index"
       :aria-controls="idPrefix + '-panel-' + index"
       :tabindex="!settingsActive && activeIndex === index ? 0 : -1"
@@ -83,7 +85,8 @@ export default {
       icon="settings"
       :label="t('workspace.settings')"
       :id="idPrefix + '-settings-tab'"
-      class="settings-tab"
+      class="settings-tab nav-link"
+      :class="{ active: settingsActive }"
       type="button"
       role="tab"
       :aria-selected="settingsActive"
@@ -110,7 +113,7 @@ export default {
   >
     <label class="title-field">
       {{ t('tabs.name') }}
-      <input ref="formControl" v-model="title" name="tab-title" required>
+      <input class="form-control" ref="formControl" v-model="title" name="tab-title" required>
     </label>
     <IconButton icon="save" :label="t('tabs.save')" type="submit" :disabled="!title.trim()" />
     <IconButton icon="cancel" :label="t('action.cancel')" @click="$emit('update:action', '')" />
@@ -119,7 +122,7 @@ export default {
   <form class="compact-icons control-row" v-else-if="action === 'remove'" :aria-label="t('tabs.transfer')" @submit.prevent="$emit('remove', target)">
     <label>
       {{ t('tabs.moveBeforeRemove') }}
-      <select ref="formControl" v-model="target" name="target-tab" required>
+      <select class="form-select" ref="formControl" v-model="target" name="target-tab" required>
         <option value="" disabled>{{ t('tabs.choose') }}</option>
         <option v-for="tab in otherTabs" :key="tab.id" :value="tab.id">{{ tab.title }}</option>
       </select>
