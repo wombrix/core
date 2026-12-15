@@ -13,7 +13,8 @@ export default {
 
 <script setup>
 import { applyLanguage, clearValidity, language, languageOptions, localizeValidity, t } from './i18n.js'
-import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
+import { computed, nextTick, onMounted, provide, ref, useId, watch } from 'vue'
+import { pendingEdits } from './usePendingEdit.js'
 import ApiTable from './ApiTable.vue'
 import BrixColors from './BrixColors.vue'
 import WorkspaceImage from './WorkspaceImage.vue'
@@ -26,12 +27,16 @@ import WorkspaceTabs from './WorkspaceTabs.vue'
 import WorkspaceTransfer from './WorkspaceTransfer.vue'
 import { imageStyle } from './imageStyle.js'
 import BrixPanel from './BrixPanel.vue'
-import WorkspaceDesignPicker from './WorkspaceDesignPicker.vue'
+import WorkspaceColors from './WorkspaceColors.vue'
+import SettingsActions from './SettingsActions.vue'
+import SettingsCard from './SettingsCard.vue'
 import { resolveDesign, workspaceDesigns } from './workspaceDesigns.js'
 import { themeStyles } from './workspaceTheme.js'
 
 const props = defineProps()
 
+const pending = new Set()
+provide(pendingEdits, pending)
 const workspace = ref(null)
 const busy = ref(true)
 const error = ref('')
@@ -231,13 +236,13 @@ function updateColumns(columns) {
 
 function selectTab(id) {
   const selected = settingsActive.value ? null : activeId.value
-  if (id === selected || !canDiscard()) return
+  if (id === selected || !canLeave()) return
 
   setEditor(null)
   tabAction.value = ''
   catalogOpen.value = false
   settingsActive.value = id === null
-  titleDraft.value = workspaceTitle.value
+  resetUser()
   if (id !== null) activeId.value = id
 }
 
@@ -245,11 +250,23 @@ function saveSettings(patch) {
   return save(workspace.value.tabs, activeId.value, { ...workspaceSettings.value, ...patch })
 }
 
-async function saveTitle() {
+const userSaved = ref(false)
+const userDirty = computed(() => titleDraft.value !== workspaceTitle.value || languageDraft.value !== language.value)
+
+function resetUser() {
+  titleDraft.value = workspaceTitle.value
+  languageDraft.value = language.value
+  userSaved.value = false
+}
+
+async function saveUser() {
   const title = titleDraft.value.trim()
-  if (title && await saveSettings({ title })) {
-    titleDraft.value = workspaceTitle.value
-  }
+  if (!title) return
+  const patch = {}
+  if (title !== workspaceTitle.value) patch.title = title
+  if (languageDraft.value !== language.value) patch.locale = languageDraft.value
+  userSaved.value = await saveSettings(patch)
+  if (userSaved.value) titleDraft.value = workspaceTitle.value
 }
 
 async function addTab(title) {
@@ -313,9 +330,13 @@ function add(type) {
   return replaceActiveBrix([...activeTab.value.brix, { id: props.createId(), type, config }])
 }
 
+function canLeave() {
+  return pending.size ? window.confirm(t('workspace.discard')) : canDiscard()
+}
+
 function canDiscard() {
-  const hasUnsavedTitle = settingsActive.value && titleDraft.value !== workspaceTitle.value
-  return (!dirty.value && !hasUnsavedTitle) || window.confirm(t('workspace.discard'))
+  const hasUnsavedSettings = settingsActive.value && userDirty.value
+  return (!dirty.value && !hasUnsavedSettings) || window.confirm(t('workspace.discard'))
 }
 
 function setEditor(id, button) {
@@ -336,7 +357,7 @@ async function openEditor(id, event) {
 
 function toggleMode() {
   if (editing.value) {
-    if (!canDiscard()) return
+    if (!canLeave()) return
     setEditor(null)
     tabAction.value = ''
     catalogOpen.value = false
@@ -585,31 +606,29 @@ async function remove(index) {
         :hidden="!settingsActive"
         tabindex="0"
       >
-        <template v-if="settingsActive">
-          <form class="control-row" :aria-label="t('workspace.title')" @submit.prevent="saveTitle">
-            <label class="title-field">
-              {{ t('workspace.title') }}
-              <input class="form-control" v-model="titleDraft" name="workspace-title" required>
-            </label>
-            <IconButton icon="save" :label="t('workspace.saveTitle')" type="submit" :disabled="!titleDraft.trim()" />
-          </form>
-          <h2>{{ t('settings.user') }}</h2>
-          <form class="control-row" :aria-label="t('language.label')" @submit.prevent="saveSettings({ locale: languageDraft })">
-            <label>
-              {{ t('language.label') }}
-              <select class="form-select" v-model="languageDraft" name="language">
-                <option v-for="(label, code) in languageOptions" :key="code" :value="code" :lang="code">{{ t(label) }}</option>
-              </select>
-            </label>
-            <IconButton icon="save" :label="t('language.save')" type="submit" :disabled="languageDraft === language" />
-          </form>
-          <section :aria-label="t('design.appearance')">
-            <h3>{{ t('design.appearance') }}</h3>
-            <WorkspaceDesignPicker v-if="!sample" :design="activeDesign" @save="saveSettings({ design: $event })" />
+        <div v-if="settingsActive" class="settings-grid">
+          <SettingsCard icon="user" :title="t('settings.user')">
+            <form :aria-label="t('settings.user')" @submit.prevent="saveUser">
+              <label class="title-field">
+                {{ t('workspace.title') }}
+                <input class="form-control" v-model="titleDraft" name="workspace-title" required>
+                <small v-if="!titleDraft.trim()" role="alert">{{ t('validation.required') }}</small>
+              </label>
+              <label class="title-field">
+                {{ t('language.label') }}
+                <select class="form-select" v-model="languageDraft" name="language">
+                  <option v-for="(label, code) in languageOptions" :key="code" :value="code" :lang="code">{{ t(label) }}</option>
+                </select>
+              </label>
+              <SettingsActions :dirty="userDirty" :saved="userSaved" :invalid="!titleDraft.trim()" @discard="resetUser" />
+            </form>
+          </SettingsCard>
+          <SettingsCard icon="palette" :title="t('design.appearance')">
+            <WorkspaceColors :settings="workspaceSettings" :design="activeDesign" :sample="sample" :save="saveSettings" @dirty="dirty = $event" />
             <slot name="appearance-settings" :settings="workspaceSettings" :design-theme="designTheme" :save-settings="saveSettings" :busy="busy" />
-          </section>
-          <WorkspaceTransfer v-if="!sample" :title="workspaceTitle" @import="importWorkspace" />
-        </template>
+          </SettingsCard>
+          <WorkspaceTransfer v-if="!sample" :title="workspaceTitle" :dirty="dirty || userDirty" :busy="busy" @import="importWorkspace" />
+        </div>
       </section>
     </fieldset>
   </div>

@@ -29,8 +29,9 @@ export default {
   <fieldset>
     <legend>{{ t('brix.colors') }}</legend>
     <div class="control-row" v-for="(field, name) in fields" :key="name">
-      <label>
+      <label class="color-field">
         {{ t(field.title) }}
+        <code>{{ values[name] }}</code>
         <input :value="values[name]" type="color" @change="$emit('change', { [name]: $event.target.value })">
       </label>
       <IconButton

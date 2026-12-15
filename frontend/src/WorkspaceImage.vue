@@ -1,5 +1,6 @@
 <script>
 import { t } from './i18n.js'
+import FileUpload from './FileUpload.vue'
 import IconButton from './IconButton.vue'
 import { ref } from 'vue'
 
@@ -8,7 +9,7 @@ const accept = 'image/png,image/jpeg,image/webp'
 
 export default {
   methods: { t },
-  components: { IconButton },
+  components: { IconButton, FileUpload },
   props: {
     image: { type: String, default: null },
     label: { type: String, required: true },
@@ -18,12 +19,7 @@ export default {
     const error = ref('')
     const reading = ref(false)
 
-    function select(event) {
-      const field = event.target
-      const [file] = field.files
-      if (!file) return
-
-      field.value = ''
+    function select(file) {
       if (file.size > maxBytes || !accept.split(',').includes(file.type)) {
         error.value = 'image.format'
         return
@@ -61,15 +57,14 @@ export default {
 </script>
 
 <template>
-  <fieldset :disabled="reading">
+  <fieldset :disabled="reading" :aria-busy="reading">
     <legend>{{ label }}</legend>
-    <div class="control-row">
-      <label>
-        {{ t('image.select') }}
-        <input :accept="accept" type="file" @change="select">
-      </label>
+    <div class="file-selection">
+      <img v-if="image" :src="image" :alt="label">
+      <FileUpload :label="t('image.select')" :accept="accept" @select="select" />
       <IconButton v-if="image" icon="remove" :label="t('image.remove')" @click="remove" />
     </div>
+    <small>{{ t('image.format') }}</small>
     <p v-if="error" role="alert">{{ t(error) }}</p>
   </fieldset>
 </template>

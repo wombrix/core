@@ -162,11 +162,23 @@ Die Emoji-Auswahl verwendet die im Build enthaltenen deutschen Unicode-Emoji-17-
 
 Der Link-Sammlungstyp speichert das Symbol eines Links im bestehenden Feld `links[].icon`. Die eingebauten Kennungen mit dem Präfix `icon:` für Link, Ordner, Stern, Buch, Kalender, Brief, Haus und Globus rendert die Vue-Komponente als mitgelieferte SVG-Pfade. Andere Zeichenfolgen, einschließlich gespeicherter Symbole und Emojis, werden als Text ausgegeben. Ein leerer Wert blendet das Symbol aus. Das Symbolfeld ist in der Workspace-Schnittstelle auf 64 UTF-8-Bytes begrenzt.
 
+## Bearbeitungsoberflächen
+
+Der System-Tab rendert drei feste `SettingsCard`-Abschnitte außerhalb der gespeicherten Brix-Liste. Ab 664 px Inhaltsbreite stehen zwei, ab 1060 px drei Bereiche nebeneinander. Die isolierte Designvorschau blendet den Transfer weiter aus.
+
+`Workspace` speichert Titel und Sprache gemeinsam. `WorkspaceColors` hält den Entwurf für Design, Farbabweichungen und Bild. Beide übergeben nur geänderte Felder an `saveSettings`, das sie mit den gespeicherten Einstellungen zusammenführt. Eine erfolgreiche Speicherung lässt den jeweils anderen Entwurf bestehen. `SettingsActions` zeigt den Zustand an. `usePendingEdit` registriert offene Tabnamen und Rasterwerte bis zum Zurücksetzen oder Aushängen. Brix-Farben und Bilder behalten ihre direkten Schreibvorgänge.
+
+`FileUpload` reicht die erste Datei aus Auswahl oder Drop weiter. `WorkspaceImage` prüft Typ, Größe und Dekodierung. `WorkspaceTransfer` zeigt den gespeicherten Zielnamen in einem modalen HTML-Dialog mit initialem Fokus auf Abbrechen. Nur die Bestätigung löst den bestehenden [Import](#workspace-transferformat) aus.
+
+Für im Core gerenderte Erweiterungen verwende den Container `.brix-editor`, beschriftete Eingaben, `.title-field` und `.control-row`. `IconButton` erwartet einen Icon-Namen und eine übersetzte Beschriftung. Die CSS-Regeln in `frontend/src/editing.css` verwenden `--panel`, `--ink`, `--line`, `--accent`, `--danger`, `--radius`, `--field-size`, `--space` und `--inset`. Die Stile gelten im Core-Dokument. Externe iFrames gestalten ihren Inhalt selbst. Komponenten bleiben gemäß ADR-0001 im Core.
+
+[Visueller Vergleich der Bearbeitungsoberflächen](../images/editing/README.md)
+
 ## Persönliches Workspace-Design
 
 `settings.design` speichert die stabile Design-ID im revisionsgeschützten Workspace-Dokument des angemeldeten Kontos. Die vorhandene API akzeptiert Zeichenketten. Das Frontend löst unbekannte oder fehlende IDs zu `wombrix` auf. Ältere Clients dürfen das Feld beim Schreiben weglassen. ZIP-Export und -Import behandeln das Design wie die persönliche Sprache. Beim Import bleibt die Wahl des Zielkontos erhalten.
 
-Die Designregistrierung in `frontend/src/workspaceDesigns.js` liefert die Optionen, Übersetzungsschlüssel und Grundfarben. `workspace-design.css` definiert die CSS-Variablen für Oberflächen, Tabs, Fokus, Abstände und Rahmen. Explizite Workspace-Farben überschreiben die Grundfarben, explizite Brix-Farben überschreiben die Workspace-Vorgaben für die jeweilige Brix. Hintergrundbilder werden am jeweiligen Element gesetzt. Workspace und Auswahlvorschauen verwenden `BrixPanel.vue` und `IconButton.vue`.
+Die Designregistrierung in `frontend/src/workspaceDesigns.js` liefert die Optionen, Übersetzungsschlüssel und Grundfarben. `workspace-design.css` definiert die CSS-Variablen für Oberflächen, Tabs, Fokus, Abstände und Rahmen. Explizite Workspace-Farben überschreiben die Grundfarben, explizite Brix-Farben überschreiben die Workspace-Vorgaben für die jeweilige Brix. Hintergrundbilder werden am jeweiligen Element gesetzt. Workspace und Auswahlvorschauen verwenden `BrixPanel.vue` und die SVG-Symbole aus `UiIcon.vue`.
 
 Ergänze für ein weiteres Design einen Registry-Eintrag mit einer stabilen ID, den Namen in beiden Nachrichtenkatalogen und die visuellen Variablen unter `[data-design="…"]`. Die Auswahl rendert den Eintrag und seine Brix-Vorschau automatisch. Prüfe anschließend Farben, Tastaturfokus und aktive Tabs in beiden Workspace-Modi.
 

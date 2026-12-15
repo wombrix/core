@@ -1,0 +1,272 @@
+.workspace-design {
+  --field-size: 36px;
+  --danger: #b42332;
+  --space: 8px;
+  --inset: 16px;
+  --editor-shadow: 0 2px 6px #142b4110;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .workspace-design { --field-size: 44px; }
+}
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.workspace-design .workspace-surface > [id$="-settings-panel"][role] {
+  container-type: inline-size;
+  background: var(--surface);
+  overflow: visible;
+  padding-block-start: 24px;
+}
+.settings-grid {
+  display: grid;
+  align-items: start;
+  gap: var(--inset);
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 664px) {
+  .settings-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .settings-card:nth-child(2) { grid-row: span 2; }
+}
+@container (min-width: 1060px) {
+  .settings-grid:has(.transfer) { grid-template-columns: 1fr 1.45fr 1.12fr; }
+  .settings-grid .settings-card:nth-child(2) { grid-row: auto; }
+}
+.settings-grid .settings-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--editor-shadow);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.settings-card > h2, .settings-card h3, .file-drop span, .overwrite, .file-selection, .design-option label {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+}
+.settings-card > h2 {
+  padding: 14px var(--inset);
+  font-size: 16px;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+}
+.settings-card > h2 svg {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-radius: var(--radius);
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+}
+.settings-card > :is(form, section) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--inset);
+  padding: var(--inset);
+  margin: 0;
+}
+.settings-card h3, .workspace-design :is(.settings-card,.brix-editor) legend {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.settings-card h3 { margin: 0; font-size: 15px; }
+.settings-card h3 svg { color: var(--accent); }
+.settings-card fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.settings-card :is(p,small), .brix-editor small { color: var(--muted); margin: 0; }
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.settings-actions small { margin-right: auto; color: var(--accent-ink); }
+.design-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 158px), 1fr));
+  gap: var(--space);
+}
+.design-option {
+  position: relative;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--chrome);
+}
+.design-option:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--accent-soft);
+}
+.design-option label { cursor: pointer; margin-bottom: 8px; }
+.design-option label::after { content: ''; position: absolute; inset: 0; }
+.design-option label svg { margin-left: auto; color: var(--accent); }
+.design-sample, .theme-preview {
+  background: var(--workspace-background) center / cover;
+  border-radius: var(--radius);
+  padding: 8px;
+}
+.theme-preview { padding: 16px; }
+.settings-card .brix-actions { min-height: 36px; }
+.settings-card .design-sample .brix-actions h2, .design-sample .brix-content { font-size: 12px; }
+.settings-card .design-sample .brix-actions { flex-wrap: wrap; }
+.settings-card .design-sample .brix-actions h2 { overflow-wrap: anywhere; }
+.workspace-design .color-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space);
+  margin-block-end: 4px;
+}
+.color-field code { margin-inline-start: auto; color: var(--muted); font-size: 12px; }
+.color-field input {
+  width: 48px;
+  height: var(--field-size);
+  padding: 3px;
+  cursor: pointer;
+  background: var(--chrome);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.color-field input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-field input::-webkit-color-swatch { border: 1px solid var(--line); border-radius: 4px; }
+.file-selection { flex-wrap: wrap; margin-block-end: 4px; }
+.file-selection img { width: 64px; height: 56px; object-fit: cover; border-radius: var(--radius); }
+.file-selection span { flex: 1; min-width: 0; }
+.workspace-design .file-drop {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  flex: 1 1 10rem;
+  padding: 12px;
+  background: var(--chrome);
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius);
+  color: var(--accent-ink);
+  cursor: pointer;
+  text-align: center;
+}
+.file-drop > * { pointer-events: none; }
+.workspace-design .file-drop:is(:hover,:focus-within,.dragging) {
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+}
+.transfer > :is(form,section) { gap: 12px; }
+.transfer form { border-top: 1px solid var(--line); }
+.transfer :is(section,form) > .btn { width: 100%; }
+.transfer .overwrite {
+  align-items: start;
+  padding: 12px;
+  background: #fff3da;
+  color: #80420b;
+  border-radius: var(--radius);
+}
+.transfer dialog {
+  width: min(420px, 92vw);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.transfer dialog p { margin-block: 16px; }
+.transfer dialog::backdrop { background: #10253370; }
+.transfer dialog .control-row { justify-content: flex-end; }
+
+.workspace-design :is(.settings-card,.brix-editor,nav,.workspace-tab-tools) label {
+  font-size: 13px;
+  font-weight: 550;
+  min-width: 0;
+}
+.workspace-design :is(.settings-card,.brix-editor,nav,.workspace-tab-tools)
+:is(input:not([type=color],[type=file],[type=checkbox],[type=radio]),select,.markdown-writing) {
+  background-color: var(--panel);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--muted) 32%, var(--panel));
+  border-radius: var(--radius);
+  min-height: var(--field-size);
+  font: inherit;
+  font-weight: 400;
+  padding: 6px 10px;
+}
+.workspace-design .form-select { padding-right: 36px; }
+.workspace-design input[type=number] { width: 5rem; }
+.workspace-design input[type=checkbox] { accent-color: var(--accent); width: 18px; height: 18px; vertical-align: middle; }
+.workspace-design .workspace-surface .icon-button,
+.workspace-design :is(.settings-card .btn,.link-symbol-controls button,.markdown-mode button,.markdown-link button,[data-frame-action]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space);
+  min-height: var(--field-size);
+  min-width: var(--field-size);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: normal;
+}
+.workspace-design :is(.btn:has(span),.settings-card .btn:not(.icon-button),.link-symbol-controls button,.markdown-mode button,.markdown-link button,[data-frame-action]) {
+  padding: 6px 12px;
+  background: var(--chrome);
+  border: 1px solid var(--line);
+  color: var(--accent-ink);
+}
+.workspace-design .workspace-surface .btn:has(span)::after,
+.workspace-design .icon-button[data-tooltip]:not(:hover,:focus-visible)::after,
+.workspace-design .markdown-tool .icon-button::after { display: none; }
+.workspace-design .workspace-surface :is(.btn-primary,.icon-button[type=submit]:not([data-icon=remove]),.markdown-mode button[aria-pressed=true],.markdown-tool button[aria-pressed=true]) {
+  color: white;
+  background: var(--accent);
+}
+.workspace-design .workspace-surface .btn-primary:hover { background: var(--accent-ink); }
+.workspace-design .workspace-surface :is([data-icon=remove],[data-frame-action=revoke]) { color: var(--danger); }
+.workspace-design .workspace-surface :is(.btn-danger,[data-icon=remove][type=submit]) { background: var(--danger); color: white; }
+.workspace-design button:disabled { opacity: .5; cursor: default; }
+.workspace-design [aria-busy=true] { cursor: progress; opacity: .65; }
+.workspace-design [role=alert], .workspace-design > [role=status] { padding: 8px 12px; border-radius: var(--radius); }
+.workspace-design [role=alert] { color: var(--danger); background: #fff0ef; }
+.workspace-design > [role=status] { color: var(--accent-ink); background: var(--accent-soft); }
+.workspace-design .workspace-tab-actions { margin: 4px 0; }
+.workspace-design nav form { padding-block: 8px; }
+.workspace-design .control-row { gap: var(--space); }
+.workspace-design .workspace-tab-tools .tab-edit-controls { align-items: center; }
+.workspace-design .brix-catalog { min-width: 0; }
+.brix-catalog > [aria-label] { display: flex; flex-wrap: wrap; gap: var(--space); }
+.workspace-design .brix-catalog .brix-catalog-item { margin: 0; }
+.workspace-design .brix-panel .brix-editor.compact-icons {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+  padding: 12px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+}
+.brix-editor summary { cursor: pointer; color: var(--accent-ink); font-weight: 650; }
+.brix-editor details > :not(summary), .brix-editor form > :is(.control-row,fieldset) { margin-top: 12px; }
+.brix-editor details > label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space); }
+.brix-editor fieldset { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); }
+.brix-editor .control-row:has(input[type=number]) { align-items: center; }
+.brix-editor .control-row label:has(input[type=number]) { flex-wrap: wrap; flex: 1; justify-content: space-between; }
+.brix-editor .markdown-tool:not(:hover,:focus-within) .markdown-tooltip { display: none; }
+.workspace-design .brix-editor .markdown-writing { padding: 0; }
+.workspace-design .workspace-tabs [role=tab] { white-space: normal; overflow-wrap: anywhere; }
+.workspace-design .workspace-surface .brix-actions [data-icon=remove] { color: var(--danger); background: var(--chrome); }
+.workspace-design .workspace-surface .btn-danger:hover { background: #931b29; }
+.workspace-design .settings-card .design-sample .brix-actions h2 { flex: 1; }
+.workspace-design .brix-editor select { max-width: 100%; }
+@media (max-width: 600px) {
+  .workspace-design .workspace-heading h1 { flex-basis: 8rem; }
+}

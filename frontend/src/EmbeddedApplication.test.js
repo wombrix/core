@@ -30,10 +30,11 @@ test('shows a normalized origin while editing and accepts only HTTPS targets wit
   expect(brix.get('.frame-origin').text()).not.toContain(':443')
   await brix.get('form').trigger('submit')
   expect(brix.emitted('change')[0][0]).toEqual({ title: 'Dateien', url: 'https://UPPER.example:443/a' })
+  await brix.get('input[required]').setValue('Portal')
   await draft.setValue('')
   expect(brix.find('.frame-origin').exists()).toBe(false)
   await brix.get('form').trigger('submit')
-  expect(brix.emitted('change')[1][0]).toEqual({ title: 'Dateien', url: '' })
+  expect(brix.emitted('change')[1][0]).toEqual({ title: 'Portal', url: '' })
 })
 
 test('requires a decision for an undecided target and remembers one load only in the open view', async () => {
