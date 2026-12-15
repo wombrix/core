@@ -27,7 +27,7 @@ const fields = {
 const design = ref()
 const overrides = ref()
 const image = ref()
-const saved = ref(false)
+const saved = ref()
 const defaults = computed(() => workspaceDesigns[design.value].theme)
 const colors = computed(() => ({ ...defaults.value, ...overrides.value }))
 const original = computed(() => props.settings.theme ?? {})

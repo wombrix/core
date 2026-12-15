@@ -28,3 +28,22 @@ test('previews only draft overrides and resets to the selected template', async 
   expect(form.emitted('dirty').at(-1)).toEqual([false])
   expect(themeStyles()['--brix-background']).toBe('#ffffff')
 })
+
+test('refreshes saved previews independently and discards a pending image removal', async () => {
+  const image = 'data:image/png;base64,abc'
+  const form = mount(WorkspaceColors, { props: {
+    settings: { backgroundImage: image }, design: 'compact', save: vi.fn(),
+  } })
+  expect(form.get('[role=status]').text()).toBe('')
+  expect(form.get('img').attributes('src')).toBe(image)
+  await form.get('[data-icon=remove]').trigger('click')
+  expect(form.find('img').exists()).toBe(false)
+  await form.get('[data-icon=cancel]').trigger('click')
+  expect(form.get('img').attributes('src')).toBe(image)
+  expect(form.get('[role=status]').text()).toBe('')
+  await form.setProps({ design: 'wombrix' })
+  expect(form.get('.theme-preview').attributes('data-design')).toBe('wombrix')
+  await form.setProps({ settings: { backgroundImage: image, theme: { tileText: '#112233' } } })
+  expect(form.get('[name=tileText]').element.value).toBe('#112233')
+  expect(form.get('[type=submit]').element.disabled).toBe(true)
+})
