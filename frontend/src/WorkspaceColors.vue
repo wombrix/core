@@ -1,3 +1,10 @@
+<script>
+export default {
+  props: { settings: Object, design: String, sample: Boolean, save: Function },
+  emits: ['dirty'],
+}
+</script>
+
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { t } from './i18n.js'
@@ -10,8 +17,8 @@ import WorkspaceImage from './WorkspaceImage.vue'
 import WorkspaceDesignPicker from './WorkspaceDesignPicker.vue'
 import SettingsActions from './SettingsActions.vue'
 
-const props = defineProps({ settings: Object, design: String, sample: Boolean, save: Function })
-const emit = defineEmits(['dirty'])
+const props = defineProps()
+const emit = defineEmits()
 const fields = {
   background: 'workspace.background',
   tileBackground: 'brix.background',

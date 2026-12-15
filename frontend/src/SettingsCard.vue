@@ -1,6 +1,12 @@
+<script>
+export default {
+  props: { icon: String, title: String },
+}
+</script>
+
 <script setup>
 import UiIcon from './UiIcon.vue'
-defineProps({ icon: String, title: String })
+defineProps()
 </script>
 
 <template>

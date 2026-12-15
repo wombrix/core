@@ -1,10 +1,17 @@
+<script>
+export default {
+  props: { label: String, accept: String, name: String },
+  emits: ['select'],
+}
+</script>
+
 <script setup>
 import { ref } from 'vue'
 import { t } from './i18n.js'
 import UiIcon from './UiIcon.vue'
 
-defineProps({ label: String, accept: String, name: String })
-const emit = defineEmits(['select'])
+defineProps()
+const emit = defineEmits()
 const field = ref()
 const dragging = ref(false)
 

@@ -112,6 +112,7 @@
 }
 .design-option label { cursor: pointer; margin-bottom: 8px; }
 .design-option label::after { content: ''; position: absolute; inset: 0; }
+.design-option input { position: relative; z-index: 1; cursor: pointer; }
 .design-option label svg { margin-left: auto; color: var(--accent); }
 .design-sample, .theme-preview {
   background: var(--workspace-background) center / cover;

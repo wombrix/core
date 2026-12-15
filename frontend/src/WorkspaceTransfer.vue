@@ -1,3 +1,10 @@
+<script>
+export default {
+  props: { title: String, dirty: Boolean, busy: Boolean },
+  emits: ['import'],
+}
+</script>
+
 <script setup>
 import { ref } from 'vue'
 import { t } from './i18n.js'
@@ -6,8 +13,8 @@ import FileUpload from './FileUpload.vue'
 import IconButton from './IconButton.vue'
 import UiIcon from './UiIcon.vue'
 
-defineProps({ title: String, dirty: Boolean, busy: Boolean })
-defineEmits(['import'])
+defineProps()
+defineEmits()
 const archive = ref(null)
 const dialog = ref()
 

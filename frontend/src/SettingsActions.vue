@@ -1,8 +1,15 @@
+<script>
+export default {
+  props: { dirty: Boolean, saved: Boolean, invalid: Boolean },
+  emits: ['discard'],
+}
+</script>
+
 <script setup>
 import { t } from './i18n.js'
 import IconButton from './IconButton.vue'
-defineProps({ dirty: Boolean, saved: Boolean, invalid: Boolean })
-defineEmits(['discard'])
+defineProps()
+defineEmits()
 </script>
 
 <template>
