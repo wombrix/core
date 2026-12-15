@@ -1,11 +1,9 @@
 <script>
-import { t } from './i18n.js'
 import { onMounted, ref } from 'vue'
 import logoUrl from './assets/logo.png'
 import Workspace from './Workspace.vue'
 
 export default {
-  methods: { t },
   components: { Workspace },
   setup() {
     const accountActions = ref(null)

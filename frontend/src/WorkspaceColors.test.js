@@ -26,7 +26,9 @@ test('previews only draft overrides and resets to the selected template', async 
   expect(form.get('[name=tileText]').element.value).toBe('#112233')
   expect(background.element.value).toBe('#f5f7fb')
   expect(form.emitted('dirty').at(-1)).toEqual([false])
-  expect(themeStyles()['--brix-background']).toBe('#ffffff')
+  expect(themeStyles()).toEqual({
+    '--workspace-background': '#ffffff', '--brix-background': '#ffffff', '--brix-text': '#202124',
+  })
 })
 
 test('refreshes saved previews independently and discards a pending image removal', async () => {

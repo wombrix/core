@@ -250,7 +250,7 @@ function saveSettings(patch) {
   return save(workspace.value.tabs, activeId.value, { ...workspaceSettings.value, ...patch })
 }
 
-const userSaved = ref(false)
+const userSaved = ref()
 const userDirty = computed(() => titleDraft.value !== workspaceTitle.value || languageDraft.value !== language.value)
 
 function resetUser() {

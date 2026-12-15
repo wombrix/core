@@ -14,7 +14,7 @@ export default {
     const formControl = ref(null)
     const title = ref('')
     const target = ref('')
-    const original = ref('')
+    const original = ref()
     usePendingEdit(() => props.action && title.value !== original.value)
 
     function focusActiveTab() {
