@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.0](https://github.com/wombrix/core/compare/v1.17.0...v1.18.0) (2026-12-15)
+
+
+### Features
+
+* Workspace-Einstellungen und Brix-Editoren vereinheitlichen ([#84](https://github.com/wombrix/core/issues/84)) ([305a214](https://github.com/wombrix/core/commit/305a214d5c84b041e5de019ab689e4b1cd94e85a))
+
 ## [1.17.0](https://github.com/wombrix/core/compare/v1.16.0...v1.17.0) (2026-12-11)
 
 
