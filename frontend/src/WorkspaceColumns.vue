@@ -1,6 +1,7 @@
 <script>
 import { t } from './i18n.js'
 import { ref, watch } from 'vue'
+import { usePendingEdit } from './usePendingEdit.js'
 import IconButton from './IconButton.vue'
 
 export default {
@@ -17,6 +18,7 @@ export default {
   emits: ['save'],
   setup(props, { emit }) {
     const value = ref(props.columns)
+    usePendingEdit(() => value.value !== props.columns)
     watch([() => props.columns, () => props.max], ([columns]) => { value.value = columns })
 
     function submit() {
@@ -31,7 +33,7 @@ export default {
 <template>
   <form class="control-row" :aria-label="formLabel ?? t('grid.tab')" @submit.prevent="submit">
     <label>{{ label ?? t('grid.columns') }} <input v-model="value" :name="name" type="number" min="1" :max="max" step="1" required></label>
-    <IconButton type="submit" icon="save" :label="saveLabel ?? t('grid.saveColumns')" />
+    <IconButton type="submit" :disabled="value === columns" icon="save" :label="saveLabel ?? t('grid.saveColumns')" />
   </form>
 </template>
 

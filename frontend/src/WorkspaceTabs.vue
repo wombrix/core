@@ -1,6 +1,7 @@
 <script>
 import { t } from './i18n.js'
 import { nextTick, ref, watch } from 'vue'
+import { usePendingEdit } from './usePendingEdit.js'
 import IconButton from './IconButton.vue'
 
 export default {
@@ -13,6 +14,8 @@ export default {
     const formControl = ref(null)
     const title = ref('')
     const target = ref('')
+    const original = ref()
+    usePendingEdit(() => props.action && title.value !== original.value)
 
     function focusActiveTab() {
       tablist.value.querySelector('[aria-selected="true"]').focus()
@@ -41,6 +44,7 @@ export default {
 
     async function openForm(action) {
       title.value = action === 'rename' ? props.tabs[props.activeIndex].title : ''
+      original.value = title.value
       target.value = ''
       emit('update:action', action)
       await nextTick()
@@ -98,11 +102,11 @@ export default {
   </div>
 
   <div v-if="editing && !settingsActive" class="workspace-tab-actions compact-icons" role="group" :aria-label="t('tabs.manage')">
-    <IconButton icon="plus" :label="t('tabs.add')" @click="openForm('add')" />
-    <IconButton icon="edit" :label="t('tabs.rename')" @click="openForm('rename')" />
+    <IconButton icon="plus" :label="t('tabs.add')" :disabled="!!action" @click="openForm('add')" />
+    <IconButton icon="edit" :label="t('tabs.rename')" :disabled="!!action" @click="openForm('rename')" />
     <IconButton icon="left" :label="t('tabs.left')" :disabled="activeIndex === 0" @click="$emit('move', activeIndex - 1)" />
     <IconButton icon="right" :label="t('tabs.right')" :disabled="activeIndex === tabs.length - 1" @click="$emit('move', activeIndex + 1)" />
-    <IconButton icon="remove" :label="t('tabs.remove')" :disabled="tabs.length === 1" @click="requestRemoval" />
+    <IconButton icon="remove" :label="t('tabs.remove')" :disabled="!!action || tabs.length === 1" @click="requestRemoval" />
   </div>
 
   <form

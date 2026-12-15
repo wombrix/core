@@ -30,7 +30,9 @@ Stelle den Tab auf drei Spalten und ordne die Brix im Bearbeitungsmodus von oben
 
 ## Workspace exportieren und importieren
 
-Öffne im Bearbeitungsmodus das Zahnrad **Workspace-Einstellungen**. Unter **Workspace-Transfer** lädt **Workspace als ZIP exportieren** deinen Workspace mitsamt Brix, Tabs, Gestaltung und Bildern herunter. Für den Import wählst du eine ZIP-Datei und anschließend **Workspace ersetzen**. WomBrix nennt deinen aktuellen Workspace und fragt nach Bestätigung. Der Import ersetzt dessen gesamten Inhalt. Bei einer fehlerhaften Datei bleiben deine bisherigen Inhalte und Bilder verfügbar.
+Öffne im Bearbeitungsmodus das Zahnrad **Workspace-Einstellungen**. Unter **Import & Export** sichert **ZIP herunterladen** den zuletzt gespeicherten Stand mit Brix, Tabs, Gestaltung und Bildern.
+
+Wähle über **ZIP-Datei auswählen** ein Archiv oder ziehe es in das Feld. Prüfe Dateiname und Ziel-Workspace. Über das Kreuz entfernst du die Auswahl. **Workspace importieren** öffnet die Rückfrage. Mit **Escape** oder **Abbrechen** kehrst du ohne Änderung zurück. Erst die rote Aktion **Workspace ersetzen** überschreibt den gesamten Inhalt einschließlich offener Entwürfe. Bei einer fehlerhaften Datei bleiben deine bisherigen Inhalte und Bilder verfügbar.
 
 Für ein eigenes Paket entpackst du beide ZIP-Dateien lokal und öffnest `workspace.yaml` in einem Texteditor. Übernimm die gewünschten Tabs aus der Liste `tabs` in der gewünschten Reihenfolge. Wenn du Brix in einem Tab zusammenführst, sortiere die Liste `brix` entsprechend. Vergib bei doppelten Tab- oder Brix-IDs eindeutige IDs. Entscheide, welche `settings` für den ganzen Workspace gelten sollen. Kopiere alle referenzierten Bilddateien in den gemeinsamen Ordner `assets/`. Packe `workspace.yaml` und `assets/` direkt in die ZIP-Wurzel. Unter Linux kannst du aus dem Paketordner `zip -X ../workspace.zip workspace.yaml assets/*` ausführen. Für einen Workspace ohne Bilder lässt du `assets/*` weg.
 
@@ -38,7 +40,7 @@ Persönliche iFrame-Freigaben werden beim Import neu entschieden. Importierte Ei
 
 ## Workspace-Titel ändern
 
-Öffne **Workspace bearbeiten** und wähle das Zahnrad **Workspace-Einstellungen** am Ende der Tab-Leiste. Gib unter **Workspace-Titel** den gewünschten Namen ein und wähle **Titel speichern**. Der Name erscheint als Überschrift und bleibt beim nächsten Öffnen deines Workspace erhalten. Der Standardtitel lautet **WomBrix**. Mit **Fertig** verlässt du die Einstellungen und kehrst zu deinem zuletzt geöffneten Inhaltstab zurück.
+Öffne **Workspace bearbeiten** und wähle das Zahnrad **Workspace-Einstellungen** am Ende der Tab-Leiste. Gib unter **Benutzereinstellungen** den Workspace-Titel ein. **Speichern** übernimmt Titel und Sprache zusammen. Das Kreuz neben der Speicheraktion verwirft die Änderungen dieses Bereichs. Der Name erscheint als Überschrift und bleibt beim nächsten Öffnen deines Workspace erhalten. Der Standardtitel lautet **WomBrix**. Mit **Fertig** verlässt du die Einstellungen und kehrst zu deinem zuletzt geöffneten Inhaltstab zurück.
 
 ## Sprache wählen
 
@@ -46,17 +48,17 @@ Persönliche iFrame-Freigaben werden beim Import neu entschieden. Importierte Ei
 
 ## Persönliches Design wählen
 
-Öffne **Workspace bearbeiten → Workspace-Einstellungen → Benutzereinstellungen → Darstellung**. Unter **Design** siehst du dieselbe Beispiel-Brix im Design **Kompakt** und im Design **WomBrix** mit den Logofarben. Wähle eine Option und klicke **Design speichern**. Der Workspace übernimmt die Auswahl sofort. Sie gilt für dein Konto, auch nach erneuter Anmeldung und auf anderen Geräten. Ohne verfügbare gespeicherte Auswahl erscheint **WomBrix**.
+Öffne **Workspace bearbeiten → Workspace-Einstellungen → Design & Farben**. Unter **Design** siehst du dieselbe Beispiel-Brix im Design **Kompakt** und im Design **WomBrix** mit den Logofarben. Klicke auf eine Vorschau oder wechsle mit den Pfeiltasten. **Speichern** übernimmt Design, Farben und Bild zusammen. Mit dem Kreuz neben **Speichern** verwirfst du diesen Entwurf. Der Workspace übernimmt die Auswahl sofort. Sie gilt für dein Konto, auch nach erneuter Anmeldung und auf anderen Geräten. Ohne verfügbare gespeicherte Auswahl erscheint **WomBrix**.
 
 Individuelle Workspace- und Brix-Farben sowie Hintergrundbilder behalten ihren Vorrang. Anordnung, Größen und Klappzustände bleiben beim Designwechsel erhalten. Mit **Standardfarben wiederherstellen** kannst du die Workspace-Farbvorgaben des aktuellen Designs wieder übernehmen. ZIP-Transfer übernimmt die Gestaltung des Workspace, während deine Designauswahl beim Konto bleibt.
 
 ## Workspace-Farben
 
-Unter **Einstellungen** stellst du den Workspace-Hintergrund sowie Standardwerte für Brix-Hintergrund und Brix-Text ein. Die Vorschau zeigt die gewählten Farben. Wähle **Farben speichern**, um die Änderung zu übernehmen. **Standardfarben wiederherstellen** setzt die Farbwahl zurück. Brix ohne individuelle Farbe übernehmen die Standardfarben.
+Unter **Design & Farben** stellst du den Workspace-Hintergrund sowie Standardwerte für Brix-Hintergrund und Brix-Text ein. Klicke auf die Farbflächen. Die Brix-Vorschau zeigt sofort die Wirkung der Farben auf dem gewählten Hintergrund. Wähle **Speichern**, um die Änderung zu übernehmen. **Standardfarben wiederherstellen** setzt die Farbwahl zurück. Brix ohne individuelle Farbe übernehmen die Standardfarben.
 
 ## Workspace-Hintergrundbild
 
-Im Bearbeitungsmodus unter **Einstellungen** kannst du ein PNG-, JPEG- oder WebP-Bild bis 2 MiB auswählen. Die Auswahl ersetzt ein vorhandenes Bild. Mit **Bild entfernen** erscheint wieder die gespeicherte Hintergrundfarbe.
+Unter **Design & Farben** kannst du ein PNG-, JPEG- oder WebP-Bild bis 2 MiB auswählen oder auf das Upload-Feld ziehen. Die Vorschau zeigt dir das neue Bild. Mit **Bild entfernen** erscheint wieder die Hintergrundfarbe. Übernimm den Entwurf mit **Speichern**.
 
 ## Einzelne Brix gestalten
 

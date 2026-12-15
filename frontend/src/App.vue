@@ -1,14 +1,10 @@
 <script>
-import { t } from './i18n.js'
 import { onMounted, ref } from 'vue'
 import logoUrl from './assets/logo.png'
-import WorkspaceImage from './WorkspaceImage.vue'
-import WorkspaceColors from './WorkspaceColors.vue'
 import Workspace from './Workspace.vue'
 
 export default {
-  methods: { t },
-  components: { Workspace, WorkspaceColors, WorkspaceImage },
+  components: { Workspace },
   setup() {
     const accountActions = ref(null)
     onMounted(() => {
@@ -83,19 +79,7 @@ export default {
           </div>
         </header>
       </template>
-      <template #appearance-settings="props">
-        <WorkspaceColors
-          :theme="props.settings.theme ?? {}"
-          :theme-defaults="props.designTheme"
-          @change="props.saveSettings({ theme: $event })"
-        />
-        <WorkspaceImage
-          :label="t('workspace.image')"
-          :image="props.settings.backgroundImage"
-          @change="props.saveSettings({ backgroundImage: $event })"
-        />
-        <slot name="appearance-settings" v-bind="props" />
-      </template>
+      <template #appearance-settings="props"><slot name="appearance-settings" v-bind="props" /></template>
     </Workspace>
   </main>
 </template>

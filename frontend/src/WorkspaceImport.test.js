@@ -27,7 +27,12 @@ async function submit(response) {
   const field = desktop.get('[name=archive]')
   Object.defineProperty(field.element, 'files', { value: [archive] })
   await field.trigger('change')
+  const dialog = desktop.get('dialog')
+  dialog.element.showModal = vi.fn()
+  dialog.element.close = vi.fn()
   await desktop.get('form[aria-label="Workspace importieren"]').trigger('submit')
+  expect(fetch).toHaveBeenCalledTimes(1)
+  await dialog.get('.btn-danger').trigger('click')
   await flushPromises()
   const [url, options] = fetch.mock.calls[1]
   expect(url).toBe('/api/workspace/import')

@@ -30,6 +30,9 @@ test('replaces an image and clears it independently', async () => {
 
   const file = new File([new Uint8Array(2 * 1024 * 1024)], 'new.png', { type: 'image/png' })
   await choose(input, [file])
+  const pending = reader
+  await view.get('.file-drop').trigger('drop', { dataTransfer: { files: [file] } })
+  expect(reader).toBe(pending)
   expect(reader.file).toBe(file)
   expect(view.get('fieldset').element.disabled).toBe(true)
   reader.onerror()

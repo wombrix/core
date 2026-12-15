@@ -1,8 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
 import Workspace from '../src/Workspace.vue'
-import WorkspaceColors from '../src/WorkspaceColors.vue'
-import WorkspaceImage from '../src/WorkspaceImage.vue'
 import { t } from '../src/i18n.js'
 import logo from '../src/assets/logo.png'
 import { workspaceDesigns } from '../src/workspaceDesigns.js'
@@ -61,10 +59,6 @@ function selectVariant(value) {
           </form>
         </template>
 
-        <template #appearance-settings="{ settings, saveSettings }">
-          <WorkspaceColors :theme="settings.theme ?? {}" :theme-defaults="palette" @change="saveSettings({ theme: $event })" />
-          <WorkspaceImage :label="t('workspace.image')" :image="settings.backgroundImage" @change="saveSettings({ backgroundImage: $event })" />
-        </template>
       </Workspace>
     </main>
 
